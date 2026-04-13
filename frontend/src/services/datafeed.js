@@ -564,7 +564,12 @@ const Datafeed = {
       //Sanket v2.0 - Stop interpolation if no ticks for 30s (market likely closed)
       if (lastTickTime > 0 && Date.now() - lastTickTime > 30000) return;
       const diff = _targetPrice - _lastInterpolatedClose;
-      if (Math.abs(diff) < 0.0001) return;
+      //Sanket v2.0 - Relative dead-zone: 0.0001% of current price so interpolation works at ALL
+      //Sanket v2.0 - price scales — FX (1.0), Gold (3300), Crypto (90000), Indices (20000), etc.
+      //Sanket v2.0 - Old absolute 0.0001 was fine for XAUUSD but equalled 1 pip on EURUSD, killing
+      //Sanket v2.0 - FX interpolation after 2-3 frames. Now: EURUSD threshold ≈ 0.0000011 (100x sub-pip).
+      const _interpDeadZone = Math.abs(_lastInterpolatedClose) * 1e-6 || 1e-9;
+      if (Math.abs(diff) < _interpDeadZone) return;
       _lastInterpolatedClose += diff * INTERPOLATION_SPEED;
       const interpolated = {
         ...currentBar,
