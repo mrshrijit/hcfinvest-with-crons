@@ -624,10 +624,9 @@ const IBPage = () => {
                   {[1, 2, 3, 4, 5].map((level) => (
                     <div
                       key={level}
-                      className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-3" : "p-4"} border text-center`}
-                    >
+                      className={`bg-white border-gray-200 shadow-sm rounded-xl ${isMobile ? "p-3" : "p-4"} border text-center`}                    >
                       <p
-                        className={`text-xs mb-1 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                       className={`text-xs mb-1 text-gray-600`}
                       >
                         Level {level} Commissions
                       </p>
@@ -637,7 +636,7 @@ const IBPage = () => {
                         {ibProfile.stats?.[`level${level}Count`] || 0}
                       </p>
                       <p
-                        className={`text-xs ${isDarkMode ? "text-gray-600" : "text-gray-500"}`}
+                        className={`text-xs text-gray-500`}
                       >
                         trades
                       </p>
@@ -655,8 +654,7 @@ const IBPage = () => {
               {/* Referrals */}
               {activeTab === "referrals" && (
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl border overflow-hidden`}
-                >
+                  className={`bg-white border-gray-200 shadow-sm rounded-xl border overflow-hidden`}                >
                   {referrals.length === 0 ? (
                     <div
                       className={`text-center ${isMobile ? "py-8" : "py-12"} text-gray-500 text-sm`}
@@ -665,13 +663,12 @@ const IBPage = () => {
                     </div>
                   ) : isMobile ? (
                     <div
-                      className={`divide-y ${isDarkMode ? "divide-gray-800" : "divide-gray-200"}`}
-                    >
+                      className={`divide-y divide-gray-200`}                    >
                       {referrals.map((ref) => (
                         <div key={ref._id} className="p-3">
                           <div className="flex justify-between items-start mb-1">
                             <p
-                              className={`text-sm font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`text-sm font-medium text-gray-900`}
                             >
                               {ref.firstName} {ref.lastName}
                             </p>
@@ -686,31 +683,31 @@ const IBPage = () => {
                   ) : (
                     <table className="w-full">
                       <thead
-                        className={isDarkMode ? "bg-dark-700" : "bg-gray-50"}
+                        className="bg-gray-50"
                       >
                         <tr>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             User
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Email
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Joined
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Volume
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Commission
                           </th>
@@ -723,22 +720,22 @@ const IBPage = () => {
                             className={`border-t ${isDarkMode ? "border-gray-800" : "border-gray-200"}`}
                           >
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`px-4 py-3 text-sm text-gray-900`}
                             >
                               {ref.firstName} {ref.lastName}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                              className={`px-4 py-3 text-sm text-gray-600`}
                             >
                               {ref.email}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                              className={`px-4 py-3 text-sm text-gray-600`}
                             >
                               {new Date(ref.createdAt).toLocaleDateString()}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`px-4 py-3 text-sm text-gray-900`}
                             >
                               -
                             </td>
@@ -757,7 +754,7 @@ const IBPage = () => {
 
               {activeTab === "commissions" && (
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl border overflow-hidden`}
+                 className={`bg-white border-gray-200 shadow-sm rounded-xl border overflow-hidden`}
                 >
                   {commissions.length === 0 ? (
                     <div
@@ -767,13 +764,13 @@ const IBPage = () => {
                     </div>
                   ) : isMobile ? (
                     <div
-                      className={`divide-y ${isDarkMode ? "divide-gray-800" : "divide-gray-200"}`}
+                      className={`divide-y divide-gray-200`}
                     >
                       {commissions.map((comm) => (
                         <div key={comm._id} className="p-3">
                           <div className="flex justify-between items-start mb-1">
                             <p
-                              className={`text-sm font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`text-sm font-medium text-gray-900`}
                             >
                               {comm.symbol}
                             </p>
@@ -805,41 +802,41 @@ const IBPage = () => {
                   ) : (
                     <table className="w-full">
                       <thead
-                        className={isDarkMode ? "bg-dark-700" : "bg-gray-50"}
+                        className="bg-gray-50"
                       >
                         <tr>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Date
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Trader
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Symbol
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Level
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Lots
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Commission
                           </th>
                           <th
-                            className={`text-left text-xs font-medium px-4 py-3 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                            className={`text-left text-xs font-medium px-4 py-3 text-gray-600`}
                           >
                             Status
                           </th>
@@ -849,30 +846,30 @@ const IBPage = () => {
                         {commissions.map((comm) => (
                           <tr
                             key={comm._id}
-                            className={`border-t ${isDarkMode ? "border-gray-800" : "border-gray-200"}`}
+                           className={`border-t border-gray-200`}
                           >
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                              className={`px-4 py-3 text-sm text-gray-600`}
                             >
                               {new Date(comm.createdAt).toLocaleDateString()}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`px-4 py-3 text-sm text-gray-900`}
                             >
                               {comm.traderUserId?.firstName || "Unknown"}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`px-4 py-3 text-sm text-gray-900`}
                             >
                               {comm.symbol}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                              className={`px-4 py-3 text-sm text-gray-600`}
                             >
                               Level {comm.level}
                             </td>
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                              className={`px-4 py-3 text-sm text-gray-900`}
                             >
                               {comm.tradeLotSize?.toFixed(2)}
                             </td>
@@ -902,7 +899,7 @@ const IBPage = () => {
 
               {activeTab === "downline" && (
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-3" : "p-5"} border`}
+                  className={`bg-white border-gray-200 shadow-sm rounded-xl ${isMobile ? "p-3" : "p-5"} border`}
                 >
                   {downline.length === 0 ? (
                     <div
@@ -920,10 +917,10 @@ const IBPage = () => {
               {activeTab === "Transfer to Wallet" && (
                 <div className={isMobile ? "" : "max-w-md"}>
                   <div
-                    className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-4" : "p-6"} border`}
+                    className={`bg-white border-gray-200 shadow-sm rounded-xl ${isMobile ? "p-4" : "p-6"} border`}
                   >
                     <h3
-                      className={`font-semibold ${isMobile ? "mb-3 text-sm" : "mb-4"} ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className={`font-semibold ${isMobile ? "mb-3 text-sm" : "mb-4"} text-gray-900`}
                     >
                       Transfer Commission to Wallet
                     </h3>
