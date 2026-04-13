@@ -1,28 +1,139 @@
 
+// // announcements_Router.js
+
+
+// import express from "express";
+// import Announcement from "../models/Announcement.js";
+
+
+// const router = express.Router()
+
+
+// // ----------------------------------------
+// //      Create New Announcement          
+// // ----------------------------------------
+
+// router.post("/create", async (req, res) => {
+//   try {
+//     const { title, description } = req.body;
+
+//     const newAnnouncement = new Announcement({
+//       title,
+//       description,
+//     });
+
+//     await newAnnouncement.save();
+
+//     res.status(201).json({
+//       message: "Announcement created successfully",
+//       data: newAnnouncement,
+//     });
+
+//   } catch (error) {
+
+//     console.log(`Error creating announcement : ${error.message}`.bgRed);
+    
+
+//     res.status(500).json({ message: `Error creating announcement : ${error.message}` });
+//   }
+// });
+
+
+
+// // ----------------------------------------
+// //      Get All Announcements
+// // ----------------------------------------
+
+// // routes/user.js
+// /* 
+// router.get("/get/announcements", async (req, res) => {
+//   try {
+//     const announcements = await Announcement.find().sort({ createdAt: -1 });
+
+//     res.json(announcements);
+
+//   } catch (error) {
+//     res.status(500).json({ message: "Error fetching announcements" });
+//   }
+// });
+//  */
+
+// router.get("/get/announcements", async (req, res) => {
+//   try {
+//     const announcements = await Announcement.find().sort({ updatedAt: -1 }); // ✅ UPDATED
+
+//     res.json(announcements);
+
+//   } catch (error) {
+//     res.status(500).json({ message: "Error fetching announcements" });
+//   }
+// });
+
+
+// // ----------------------------------------
+// // ✏️ UPDATE
+// // ----------------------------------------
+
+// router.put("/update/:id", async (req, res) => {
+//   try {
+//     const { title, description } = req.body;
+
+//     const updated = await Announcement.findByIdAndUpdate(
+//       req.params.id,
+//       { title, description },
+//       { new: true }
+//     );
+
+//     res.json(updated);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// });
+
+
+// // ----------------------------------------
+// // 🗑 DELETE
+// // ----------------------------------------
+
+// router.delete("/delete/:id", async (req, res) => {
+//   try {
+//     await Announcement.findByIdAndDelete(req.params.id);
+//     res.json({ message: "Deleted successfully" });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// });
+
+// export default router;
+
+
+
 // announcements_Router.js
-
-
 import express from "express";
 import Announcement from "../models/Announcement.js";
 
-
-const router = express.Router()
-
+const router = express.Router();
 
 // ----------------------------------------
-//      Create New Announcement          
+// 🆕 CREATE ANNOUNCEMENT
 // ----------------------------------------
-
 router.post("/create", async (req, res) => {
   try {
-    const { title, description } = req.body;
+    const { title, description, priority } = req.body;
 
     const newAnnouncement = new Announcement({
       title,
       description,
+      priority,
     });
 
     await newAnnouncement.save();
+
+    // ✅ REAL-TIME EMIT
+    const io = req.app.get("io");
+    if (io) {
+      io.emit("newAnnouncement", newAnnouncement);
+    }
 
     res.status(201).json({
       message: "Announcement created successfully",
@@ -30,39 +141,34 @@ router.post("/create", async (req, res) => {
     });
 
   } catch (error) {
+    console.log(`Error creating announcement: ${error.message}`);
 
-    console.log(`Error creating announcement : ${error.message}`.bgRed);
-    
-
-    res.status(500).json({ message: `Error creating announcement : ${error.message}` });
+    res.status(500).json({
+      message: `Error creating announcement: ${error.message}`,
+    });
   }
 });
 
 
-
 // ----------------------------------------
-//      Get All Announcements
+// 📥 GET ALL ANNOUNCEMENTS (PRIORITY + LATEST)
 // ----------------------------------------
-
-// routes/user.js
-/* 
 router.get("/get/announcements", async (req, res) => {
   try {
-    const announcements = await Announcement.find().sort({ createdAt: -1 });
+    const priorityOrder = { high: 1, medium: 2, low: 3 };
 
-    res.json(announcements);
+    const announcements = await Announcement.find();
 
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching announcements" });
-  }
-});
- */
+    // ✅ SMART SORT (priority first, then latest)
+    const sorted = announcements.sort((a, b) => {
+      const pDiff = priorityOrder[a.priority] - priorityOrder[b.priority];
 
-router.get("/get/announcements", async (req, res) => {
-  try {
-    const announcements = await Announcement.find().sort({ updatedAt: -1 }); // ✅ UPDATED
+      if (pDiff !== 0) return pDiff;
 
-    res.json(announcements);
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+
+    res.json(sorted);
 
   } catch (error) {
     res.status(500).json({ message: "Error fetching announcements" });
@@ -71,20 +177,20 @@ router.get("/get/announcements", async (req, res) => {
 
 
 // ----------------------------------------
-// ✏️ UPDATE
+// ✏️ UPDATE ANNOUNCEMENT
 // ----------------------------------------
-
 router.put("/update/:id", async (req, res) => {
   try {
-    const { title, description } = req.body;
+    const { title, description, priority } = req.body;
 
     const updated = await Announcement.findByIdAndUpdate(
       req.params.id,
-      { title, description },
+      { title, description, priority },
       { new: true }
     );
 
     res.json(updated);
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -92,17 +198,17 @@ router.put("/update/:id", async (req, res) => {
 
 
 // ----------------------------------------
-// 🗑 DELETE
+// 🗑 DELETE ANNOUNCEMENT
 // ----------------------------------------
-
 router.delete("/delete/:id", async (req, res) => {
   try {
     await Announcement.findByIdAndDelete(req.params.id);
+
     res.json({ message: "Deleted successfully" });
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
 export default router;
-

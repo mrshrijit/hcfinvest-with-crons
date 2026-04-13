@@ -24,8 +24,15 @@ const announcementSchema = new mongoose.Schema(
   {
     title: String,
     description: String,
+
+    // ✅ NEW FIELD
+    priority: {
+      type: String,
+      enum: ["high", "medium", "low"],
+      default: "low",
+    }
   },
-  { timestamps: true } // ✅ REQUIRED (adds createdAt + updatedAt)
+  { timestamps: true }
 );
 
 export default mongoose.model("Announcement", announcementSchema);
