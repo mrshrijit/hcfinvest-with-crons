@@ -578,7 +578,6 @@ import adminRoutes from './routes/admin.js'
 import accountTypesRoutes from './routes/accountTypes.js'
 import tradingAccountsRoutes from './routes/tradingAccounts.js'
 import walletRoutes from './routes/wallet.js'
-import notificationRoutes from "./routes/notificationRoutes.js";
 import paymentMethodsRoutes from './routes/paymentMethods.js'
 import tradeRoutes from './routes/trade.js'
 import walletTransferRoutes from './routes/walletTransfer.js'
