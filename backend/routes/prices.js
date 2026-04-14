@@ -500,7 +500,7 @@ router.get('/history', async (req, res) => {
 
     if (finalCandles.length > 0 && targetMinutes <= 1440) {
        const prevCount = finalCandles.length;
-       finalCandles = fillGaps(finalCandles, targetMinutes, endTime);
+       finalCandles = fillGaps(finalCandles, targetMinutes, endTime, cleanSymbol);
        if (finalCandles.length > prevCount) {
          console.log(`[History] 🔗 Continuity Fix: Filled ${finalCandles.length - prevCount} gaps in ${timeframe} data (until=${endTime})`);
        }

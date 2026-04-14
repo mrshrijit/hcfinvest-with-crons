@@ -1,3 +1,5 @@
+import { isMarketOpen } from './marketHours.js';
+
 /**
  * candleAggregator.js
  * Utility to synthesize higher timeframe candles from 1-minute raw data.
@@ -10,7 +12,7 @@
  * @param {number} timeframeMinutes - The target timeframe in minutes
  * @returns {Array} Continuous aggregated candles
  */
-export const aggregateToTimeframe = (candles1m, timeframeMinutes) => {
+export const aggregateToTimeframe = (candles1m, timeframeMinutes, symbol = null) => {
   if (!candles1m || candles1m.length === 0) return [];
   const intervalMs = timeframeMinutes * 60 * 1000;
   if (timeframeMinutes <= 1) return candles1m;
@@ -48,11 +50,16 @@ export const aggregateToTimeframe = (candles1m, timeframeMinutes) => {
     }
 
     if (!found) {
-      // Skip emitting flat candles if the gap to the next real data point is >= 12 hours (weekend)
-      if (i < sorted.length && sorted[i].time - t >= 12 * 60 * 60 * 1000) {
-        // Fast-forward t to the bucket of the next real candle
-        const nextRealCandleBucket = Math.floor(sorted[i].time / intervalMs) * intervalMs;
-        t = nextRealCandleBucket - intervalMs; // -intervalMs because the loop will += intervalMs
+      // ✅ PROFESSIONAL FIX: Skip emitting flat candles if market is closed (e.g., 21:00 UTC break)
+      const isClosed = !isMarketOpen(symbol, t);
+      const isLongGap = i < sorted.length && sorted[i].time - t >= 12 * 60 * 60 * 1000;
+
+      if (isClosed || isLongGap) {
+        // Skip this bucket if market is closed or it's a known weekend gap
+        if (isLongGap && i < sorted.length) {
+          const nextRealCandleBucket = Math.floor(sorted[i].time / intervalMs) * intervalMs;
+          t = nextRealCandleBucket - intervalMs; 
+        }
         continue;
       }
       open = high = low = close = lastClose;
@@ -82,7 +89,7 @@ export const aggregateToTimeframe = (candles1m, timeframeMinutes) => {
  * @param {number} until - Optional timestamp to fill up to (e.g., current time)
  * @returns {Array} Continuous candles
  */
-export const fillGaps = (candles, intervalMinutes, until) => {
+export const fillGaps = (candles, intervalMinutes, until, symbol = null) => {
   if (!candles || candles.length === 0) return candles;
   
   const intervalMs = intervalMinutes * 60 * 1000;
@@ -108,15 +115,19 @@ export const fillGaps = (candles, intervalMinutes, until) => {
       const nextBucket = Math.floor(nextTime / intervalMs) * intervalMs;
       let fillTime = Math.floor(currentTime / intervalMs) * intervalMs + intervalMs;
       while (fillTime < nextBucket) {
-        filled.push({
-          time: fillTime,
-          open: current.close,
-          high: current.close,
-          low: current.close,
-          close: current.close,
-          volume: 0.0001, // Micro-volume for better rendering
-          isFilled: true
-        });
+        // ✅ ELITE FIX: Do not fill gaps if the market is closed at that time
+        // This stops the backend from generating "dots" dynamically.
+        if (isMarketOpen(symbol, fillTime)) {
+          filled.push({
+            time: fillTime,
+            open: current.close,
+            high: current.close,
+            low: current.close,
+            close: current.close,
+            volume: 0.0001, // Micro-volume for better rendering
+            isFilled: true
+          });
+        }
         fillTime += intervalMs;
       }
     }
