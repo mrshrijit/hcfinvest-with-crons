@@ -133,6 +133,7 @@ router.get("/leaderboard/:competitionId", async (req, res) => {
       userId: p.userId?._id?.toString(),
       name: p.userId?.firstName || "Trader",
       email: p.userId?.email || "",
+      initialDeposit: p.initialDeposit || 0,
       profitLoss: p.profitLoss || 0,
       roi: p.roi || 0,
       equity: p.equity || 0,

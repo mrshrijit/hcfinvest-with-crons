@@ -529,13 +529,18 @@ const fetchNotifications = async () => {
             <div
               ref={notifRef}
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 mt-3 w-80 bg-white shadow-xl rounded-xl border z-50 overflow-hidden"
+              className="absolute mt-3 w-[92vw] max-w-sm 
+    left-1/2 -translate-x-1/2 
+    sm:left-auto sm:right-0 sm:translate-x-0
+    bg-white shadow-xl rounded-xl border z-50 overflow-hidden flex flex-col"
             >
+              {/* HEADER */}
               <div className="p-3 border-b font-semibold text-gray-700 bg-gray-50">
                 🔔 Notifications
               </div>
 
-              <div className="max-h-72 overflow-y-auto">
+              {/* LIST */}
+              <div className="max-h-72 overflow-y-auto flex-1">
                 {notifications.length === 0 ? (
                   <p className="p-3 text-gray-500 text-sm">No notifications</p>
                 ) : (
@@ -543,11 +548,11 @@ const fetchNotifications = async () => {
                     <div
                       key={item._id}
                       className={`p-3 border-b transition 
-    ${
-      newNotifIds.includes(item._id)
-        ? "bg-blue-50 border-l-4 border-blue-500"
-        : "hover:bg-gray-50"
-    }`}
+              ${
+                newNotifIds.includes(item._id)
+                  ? "bg-blue-50 border-l-4 border-blue-500"
+                  : "hover:bg-gray-50"
+              }`}
                     >
                       <p className="font-semibold text-sm text-gray-800 flex items-center">
                         {item.title}
@@ -569,6 +574,19 @@ const fetchNotifications = async () => {
                     </div>
                   ))
                 )}
+              </div>
+
+              {/* ✅ KNOW MORE BUTTON (ADDED HERE) */}
+              <div className="p-2 border-t bg-gray-50 text-center">
+                <button
+                  onClick={() => {
+                    navigate("/more-notifications");
+                    setNotifBellOpen(false);
+                  }}
+                  className="text-sm text-blue-600 font-semibold hover:underline"
+                >
+                  Know More →
+                </button>
               </div>
             </div>
           )}
@@ -612,7 +630,10 @@ const fetchNotifications = async () => {
           {notifOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 mt-3 w-80 bg-white shadow-xl rounded-xl border z-50 overflow-hidden"
+              className="absolute mt-3 w-[92vw] max-w-sm 
+             left-1/2 -translate-x-1/2 
+             sm:left-auto sm:right-0 sm:translate-x-0
+             bg-white shadow-xl rounded-xl border z-50 overflow-hidden"
             >
               <div className="p-3 border-b font-semibold text-gray-700 bg-gray-50">
                 📢 Announcements
