@@ -47,6 +47,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
     const [bestRank, setBestRank] = useState(null);
     const [competitionProfit, setCompetitionProfit] = useState(0);
     const [totalWinnings, setTotalWinnings] = useState(0);
+    const [userCompStats, setUserCompStats] = useState({}); // ✅ New: { compId: { rank, profit } }
     const { sidebarExpanded } = useSidebar();
   
   
@@ -116,24 +117,24 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       fetchCompetitions();
   
     }, []);
-
-    // Fetching the best rank 
+    // ✅ Unified User Stats: Fetch rank and profit once
     useEffect(() => {
-        const fetchBestRank = async () => {
+        const fetchUserStats = async () => {
           try {
             const user = JSON.parse(localStorage.getItem("user"));
             const clientId = user?._id;
 
             if (!clientId || competitions.length === 0) return;
 
-            // âœ… Get joined competitions
             const joined = competitions.filter(
               (comp) =>
                 comp.participants &&
                 comp.participants.includes(clientId)
             );
 
-            let ranks = [];
+            let statsMap = {};
+            let minRank = null;
+            let totalProfValue = 0;
 
             for (const comp of joined) {
               try {
@@ -141,83 +142,34 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                   `${API_URL}/competition/leaderboard/${comp._id}`
                 );
 
-                const leaderboard = res.data.leaderboard || [];
+                const lb = res.data.leaderboard || [];
+                // Compare IDs as strings to be safe
+                const userEntry = lb.find((u) => String(u.userId) === String(clientId));
 
-                const userEntry = leaderboard.find(
-                  (u) => u.userId === clientId
-                );
-
-                if (userEntry && userEntry.rank) {
-                  ranks.push(userEntry.rank);
+                if (userEntry) {
+                   statsMap[comp._id] = {
+                     rank: userEntry.rank,
+                     profit: userEntry.profitLoss
+                   };
+                   if (minRank === null || userEntry.rank < minRank) minRank = userEntry.rank;
+                   totalProfValue += (userEntry.profitLoss || 0);
                 }
-
               } catch (err) {
                 console.error("Leaderboard error:", err);
               }
             }
 
-            // âœ… Find best rank (minimum)
-            if (ranks.length > 0) {
-              setBestRank(Math.min(...ranks));
-            }
+            setUserCompStats(statsMap);
+            setBestRank(minRank);
+            setCompetitionProfit(totalProfValue);
 
           } catch (error) {
-            console.error("Best Rank Error:", error);
+            console.error("User Stats Error:", error);
           }
         };
 
-        fetchBestRank();
+        fetchUserStats();
       }, [competitions]); 
-    
-
-      // Fetch the profit as per the competition
-      useEffect(() => {
-  const fetchCompetitionProfit = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const clientId = user?._id;
-
-      if (!clientId || competitions.length === 0) return;
-
-      // âœ… Get joined competitions
-      const joined = competitions.filter(
-        (comp) =>
-          comp.participants &&
-          comp.participants.includes(clientId)
-      );
-
-      let totalProfit = 0;
-
-      for (const comp of joined) {
-        try {
-          const res = await axios.get(
-            `${API_URL}/competition/leaderboard/${comp._id}`
-          );
-
-          const leaderboard = res.data.leaderboard || [];
-
-          const userEntry = leaderboard.find(
-            (u) => u.userId === clientId
-          );
-
-          if (userEntry && userEntry.profitLoss) {
-            totalProfit += userEntry.profitLoss;
-          }
-
-        } catch (err) {
-          console.error("Leaderboard error:", err);
-        }
-      }
-
-      setCompetitionProfit(totalProfit);
-
-    } catch (error) {
-      console.error("Competition Profit Error:", error);
-    }
-  };
-
-  fetchCompetitionProfit();
-}, [competitions]);
 
     
     useEffect(() => {
@@ -257,11 +209,13 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
 
   
-    const getCountdown = (startDate) => {
+    const getCountdown = (startDate, endDate, status) => {
+      const targetDate = status === "live" ? endDate : startDate;
+      if (!targetDate) return "-";
+
+      const diff = new Date(targetDate).getTime() - currentTime;
   
-      const diff = new Date(startDate).getTime() - currentTime;
-  
-      if (diff <= 0) return "-";
+      if (diff <= 0) return status === "live" ? "Ended" : "Live Soon";
   
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -497,10 +451,10 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         </div>
 
         {/* â³ Countdown */}
-        <div className="flex items-center gap-1 text-red-400">
+        <div className="flex items-center gap-1 text-red-400 min-w-fit">
           <Clock size={16} />
           {selectedBannerComp
-            ? getCountdown(selectedBannerComp.startDate)
+            ? getCountdown(selectedBannerComp.startDate, selectedBannerComp.endDate, selectedBannerComp.competitionStatus)
             : "-"}
         </div>
       </div>
@@ -528,12 +482,12 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
   </div>
 
   <h2 className="text-3xl font-bold">
-    #{selectedBannerComp?.yourRank || "-"}
+    #{selectedBannerComp?._id ? (userCompStats[selectedBannerComp._id]?.rank || "-") : "-"}
   </h2>
 
   <p className="text-gray-400 text-sm mt-3">Your Profit</p>
   <p className="text-blue-600 text-lg font-semibold">
-    ${selectedBannerComp?.yourProfit || "0.00"}
+    ${selectedBannerComp?._id ? (userCompStats[selectedBannerComp._id]?.profit || 0).toFixed(2) : "0.00"}
   </p>
 
 </div>
@@ -557,7 +511,9 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
             <div className="flex justify-between">
               <div>
                 <p className="text-gray-400 text-sm">Best Rank</p>
-                <h2 className="text-xl font-bold mt-1 text-blue-600">{bestRank}</h2>
+                <h2 className="text-xl font-bold mt-1 text-blue-600">
+                  {bestRank || "-"}
+                </h2>
               </div>
               <Medal className="text-blue-700" />
             </div>
@@ -567,7 +523,9 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
             <div className="flex justify-between">
               <div>
                 <p className="text-gray-400 text-sm">Total Winnings</p>
-                <h2 className="text-xl font-bold mt-1">{totalWinnings.toFixed(2)}</h2>
+                <h2 className="text-xl font-bold mt-1">
+                  ${(Number(totalWinnings) || 0).toFixed(2)}
+                </h2>
               </div>
               <DollarSign className="text-blue-600" />
             </div>
@@ -578,7 +536,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
               <div>
                 <p className="text-gray-400 text-sm">Competition Profit</p>
                 <h2 className="text-xl font-bold mt-1 text-blue-700">
-                  {competitionProfit}
+                  ${(Number(competitionProfit) || 0).toFixed(2)}
                 </h2>
               </div>
               <TrendingUp className="text-blue-700" />
@@ -713,10 +671,10 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
                         {/* RIGHT */}
                         <div className="flex items-center gap-4">
-                          <div className="text-right">
+                           <div className="text-right">
                             <p className="text-sm text-gray-400">Your Rank</p>
                             <p className="text-xl font-bold text-gray-800">
-                              #{comp.yourRank || "-"}
+                              #{userCompStats[comp._id]?.rank || "-"}
                             </p>
                           </div>
 
