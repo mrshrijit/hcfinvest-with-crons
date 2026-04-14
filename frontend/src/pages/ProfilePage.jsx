@@ -1,4 +1,4 @@
-﻿// New_Profile.jsx
+// New_Profile.jsx
 
 import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
@@ -28,6 +28,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
+import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { useSidebar } from "../context/SidebarContext";
 
 // Animation styles
@@ -533,22 +534,19 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
       <div className="min-h-screen flex bg-[#F8F8F8] text-gray-800">    
 
         {!isMobile && <Sidebar activeMenu="Profile" />}
+        {isMobile && <MobilePageHeader title="Profile" />}
 
         {/* Main Content - Scrollable */}
-        {/* <main
-          className={`flex-1 p-6 overflow-y-auto ${isMobile ? "pt-14" : ""}`}
-        > */}
-
           <main
-            className={`flex-1 p-6 overflow-y-auto transition-all duration-300 ${
+            className={`flex-1 overflow-y-auto transition-all duration-300 ${
               isMobile
-                ? "pt-14"
+                ? "p-4 pt-20"
                 : sidebarExpanded
-                ? "ml-[280px]"
-                : "ml-[64px]"
+                ? "p-6 ml-[280px]"
+                : "p-6 ml-[64px]"
             }`}
           >
-          <div className={`${isMobile ? "p-4" : ""} space-y-6`}>
+          <div className={`space-y-6`}>
             {/* Success/Error Messages */}
             {success && (
               <div className="p-3 bg-green-500/20 border border-green-500/50 rounded-lg text-green-500 flex items-center gap-2 text-sm">
@@ -561,18 +559,6 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                 {error}
               </div>
             )}
-
-            {/* ================= UI START ================= */}
-
-            {/* Header */}
-            {/* <div>
-              <h1 className="text-xl font-bold text-gray-900">
-                Profile & Security
-              </h1>
-              <p className="text-gray-500">
-                Manage your account settings and verification status.
-              </p>
-            </div> */}
 
             {!isMobile && (
               <NavbarClient

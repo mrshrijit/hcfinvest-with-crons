@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
+import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
@@ -337,21 +338,24 @@ const WalletPage = () => {
 
   return (
     <div className="min-h-screen flex bg-[#f4f6fb] text-gray-800">
-      <Sidebar activeMenu="Wallet" />
+      {!isMobile && <Sidebar activeMenu="Wallet" />}
+      {isMobile && <MobilePageHeader title="Funds & Wallet" />}
 
       <main
-        className={`flex-1 p-6 overflow-y-auto transition-all duration-300 ${
+        className={`flex-1 overflow-y-auto transition-all duration-300 ${
           isMobile
-            ? "pt-14"
+            ? "p-4 pt-20"
             : sidebarExpanded
-            ? "ml-[280px]"
-            : "ml-[64px]"
+            ? "p-6 ml-[280px]"
+            : "p-6 ml-[64px]"
         }`}
       >
-        <NavbarClient
-          title="Funds & Wallet"
-          subtitle="Manage your funds easily"
-        />
+        {!isMobile && (
+          <NavbarClient
+            title="Funds & Wallet"
+            subtitle="Manage your funds easily"
+          />
+        )}
 
 
         {/* CARDS */}

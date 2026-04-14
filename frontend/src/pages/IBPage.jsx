@@ -999,6 +999,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
+import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { useSidebar } from "../context/SidebarContext";
 
 const IBPage = () => {
@@ -1216,26 +1217,21 @@ const IBPage = () => {
 
   return (
     <div className="flex min-h-screen bg-[#f4f6fb] text-gray-800">
-      {/* Sidebar */}
-      <Sidebar activeMenu="IB" />
+      {!isMobile && <Sidebar activeMenu="IB" />}
+      {isMobile && <MobilePageHeader title="IB Dashboard" />}
 
-      {/* Main */}
-      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 flex flex-col"> */}
       <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 flex flex-col transition-all duration-300 ${
+        className={`flex-1 overflow-y-auto flex flex-col transition-all duration-300 ${
           isMobile
-            ? ""
+            ? "p-4 pt-20"
             : sidebarExpanded
-            ? "ml-[280px]"
-            : "ml-[64px]"
+            ? "p-6 pt-6 ml-[280px]"
+            : "p-6 pt-6 ml-[64px]"
         }`}
       >
-        {/* Header */}
-        {/* <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-6 text-white">
-          <h1 className="text-lg font-semibold">Introducing Broker (IB)</h1>
-        </div> */}
-
-        <NavbarClient title="Introducing Broker (IB) Dashboard"  subtitle="Manage your referrals and earnings"/>
+        {!isMobile && (
+          <NavbarClient title="Introducing Broker (IB) Dashboard"  subtitle="Manage your referrals and earnings"/>
+        )}
 
         {/* Content */}
         <main className="flex-1 overflow-auto ">
