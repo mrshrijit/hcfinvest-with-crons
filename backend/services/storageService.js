@@ -793,32 +793,48 @@ class StorageService extends EventEmitter {
     if (this.isSyncing) return;
     this.isSyncing = true;
     
-    console.log('[StorageService] 🔄 Starting slow sync for all symbols...');
-    
+    // Distributed leader lock: ensures only ONE instance in a cluster runs the background sync
+    const lockKey = StorageService.SYNC_LOCK_KEY;
+    const acquired = await leaderLock.tryAcquire(lockKey, StorageService.SYNC_LOCK_TTL_MS);
+
+    if (!acquired) {
+      console.log('[StorageService] ⏩ Another instance is already running the background sync. Skipping.');
+      this.isSyncing = false;
+      return;
+    }
+
     try {
       const symbols = alltickApiService.getSupportedSymbols();
-      const timeframes = ['1m', '5m', '15m', '1h', '1d'];
+      // Optimization: Only sync 1m and 5m in background to keep account healthy
+      const timeframes = ['1m', '5m'];
       
+      console.log(`[StorageService] 🔄 Background sync started for ${symbols.length} symbols...`);
+
       for (const symbol of symbols) {
         for (const tf of timeframes) {
+          // Heartbeat/Renewal: extend lock so we don't lose it during a long sync
+          await leaderLock.renew(lockKey, StorageService.SYNC_LOCK_TTL_MS);
+
           // Check if we hit cooldown during sync
           if (Date.now() < alltickApiService.restCooldownUntil) {
             console.warn('[StorageService] ❄️ Sync paused due to Cooldown');
-            await new Promise(r => setTimeout(r, 10000));
+            await new Promise(r => setTimeout(r, 15000));
             continue;
           }
           
           await this.syncCandles(symbol, tf);
-          // Wait 5s between symbols in background sync to prioritize chart requests
-          await new Promise(r => setTimeout(r, 5000));
+          // Wait 10s between symbols in background sync to stay under rate limits
+          await new Promise(r => setTimeout(r, 10000));
         }
       }
       console.log('[StorageService] ✅ Slow sync cycle completed.');
     } catch (err) {
       console.error('[StorageService] Sync Error:', err.message);
     } finally {
+      await leaderLock.release(lockKey);
       this.isSyncing = false;
     }
+
   }
 
   /**

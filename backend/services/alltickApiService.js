@@ -292,6 +292,12 @@ class AllTickApiService {
       return;
     }
 
+    if (Date.now() < this.wsCooldownUntil) {
+      const wait = Math.round((this.wsCooldownUntil - Date.now()) / 1000);
+      console.warn(`[AllTick] ❄️ WS Connection paused due to 429 Cooldown. Waiting ${wait}s...`);
+      return;
+    }
+
     const token = ALLTICK_TOKEN();
     if (!token) {
         console.error('[AllTick] Missing AllTick token in .env');
@@ -300,6 +306,7 @@ class AllTickApiService {
 
     const wsUrl = `wss://quote.alltick.io/quote-b-ws-api?token=${token}`;
     console.log(`[AllTick] Connecting to WebSocket (${wsUrl})...`);
+
     
     try {
       this.ws = new WebSocket(wsUrl);
@@ -331,9 +338,11 @@ class AllTickApiService {
         console.error('[AllTick] WebSocket error:', err.message);
         // Handle 429 specifically on socket upgrade
         if (err.message.includes('429')) {
-          console.error('[AllTick] 🚨 WS Rate limit hit (429). Entering 60s cooldown.');
-          this.wsCooldownUntil = Date.now() + 60000;
+          console.error('[AllTick] 🚨 WS Rate limit hit (429). Entering 120s cooldown.');
+          this.wsCooldownUntil = Date.now() + 120000;
+          this.restCooldownUntil = Date.now() + 120000; // Block REST too
         }
+
       });
     } catch (err) {
       console.error('[AllTick] Connection failed:', err.message);
@@ -576,10 +585,12 @@ class AllTickApiService {
 
           if (response.status === 429) {
             attempts++;
-            console.warn(`[AllTick] 🚨 Rate limit hit (429). Retrying...`);
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            console.warn(`[AllTick] 🚨 Rate limit hit (429). Entering 60s REST cooldown.`);
+            this.restCooldownUntil = Date.now() + 60000;
+            await new Promise(resolve => setTimeout(resolve, 5000));
             continue;
           }
+
 
           //Sanket v2.0 - AllTick returns HTTP 600 for unsupported symbols (e.g. XAGUSD not on this plan)
           if (response.status === 600 || !response.ok) {
