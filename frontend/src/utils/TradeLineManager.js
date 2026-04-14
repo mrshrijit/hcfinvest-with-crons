@@ -1,4 +1,4 @@
-﻿import { API_URL } from '../config/api';
+import { API_URL } from '../config/api';
 import { getInstrumentInfo, roundPrice } from './precision';
 import { canonicalSymbol } from './symbolUtils';
 
@@ -15,7 +15,6 @@ import { canonicalSymbol } from './symbolUtils';
  */
 // Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡ Auth Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡
 window.TRADE_ENGINE_VERSION = '7.53-ACTIVE';
-// console.log("%c [TradeManager] v7.53 SL/TP ENGINE ACTIVE ", "background: #1a1a1a; color: #00ff00; font-weight: bold; padding: 4px; border-radius: 4px;");
 
 const normalizeToken = (raw) => {
   if (!raw || typeof raw !== 'string') return '';
@@ -339,7 +338,7 @@ export class TradeLineManager {
     }
 
     const curSym = canonicalSymbol(symbol);
-    const visible = this.trades.filter(t => canonicalSymbol(t.symbol) === curSym && !String(t._id || t.id).startsWith('temp_'));
+    const visible = this.trades.filter(t => canonicalSymbol(t.symbol) === curSym);
     const visibleIds = new Set(visible.map(t => String(t._id || t.id)));
     const allAccountTradeIds = new Set(this.trades.map(t => String(t._id || t.id)));
 

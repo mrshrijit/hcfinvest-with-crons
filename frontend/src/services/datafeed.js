@@ -244,8 +244,6 @@ const Datafeed = {
         volume_precision: 2,
         data_status: 'streaming'
       };
-      // console.log(`[v7.77] resolveSymbol: ${symbolName} using session ${session} and pricescale ${pricescale}`);
-      console.log(`[CHART-DIAG] resolveSymbol: name="${symbolInfo.name}" ticker="${symbolInfo.ticker}" pricescale=${pricescale}`);
       setTimeout(() => onSymbolResolvedCallback(symbolInfo), 0);
     } catch (err) {
       console.error(`[DATAFEED] resolveSymbol failed for ${symbolName}:`, err.message);
@@ -279,11 +277,9 @@ const Datafeed = {
       params.set('v', '3'); // ðŸ”¥ THE FIX: Bust Browser HTTP Cache so TradingView pulls the newly pruned payload
       const url = `${API_URL}/prices/history?${params.toString()}`;
       
-      // console.log(`[DATAFEED] getBars: ${symbolInfo.name} (${resolution}â†’${timeframe}) from=${from} to=${to} limit=${limit}`);
-      
       const res = await fetch(url);
       if (!res.ok) {
-        console.error(`[DATAFEED] âŒ getBars HTTP ${res.status} for ${symbolInfo.name}`);
+        console.error(`[DATAFEED] â Œ getBars HTTP ${res.status} for ${symbolInfo.name}`);
         // CRITICAL: Call onError instead of onHistory([], {noData: true})
         // This prevents TradingView from permanently marking this timeframe as "EMPTY"
         // if we are just experiencing a temporary 429 rate limit.
@@ -293,7 +289,6 @@ const Datafeed = {
 
       const result = await res.json();
       const candleCount = result.candles?.length || 0;
-      // console.log(`[DATAFEED] âœ“ getBars received ${candleCount} candles for ${symbolInfo.name}`);
 
       let bars = [];
       if (result.success && result.candles && result.candles.length > 0) {
@@ -326,7 +321,6 @@ const Datafeed = {
       }
 
       if (bars.length === 0) {
-          // console.log(`[DATAFEED] âš ï¸ No valid bars for ${symbolInfo.name}. Returning noData.`);
           onHistoryCallback([], { noData: true });
       } else {
           //Sanket v2.0 - Inject ONLY recentClosed (completed bars from Redis ZSET) to fill the gap between
@@ -357,7 +351,6 @@ const Datafeed = {
                       }
                     }
                     bars.sort((a, b) => a.time - b.time);
-                    // console.log(`[DATAFEED] âœ… Merged ${recentClosed.length} Redis closed candles for ${symbolInfo.name}`);
                   }
                 }
               }
@@ -382,13 +375,9 @@ const Datafeed = {
               bars.pop();
               _stripped++;
             }
-            if (_stripped > 0) {
-              console.log(`[CHART-DEBUG] getBars STRIPPED ${_stripped} bars, bucket=${_currentBucket} nowMs=${_nowMs}`);
-            }
           }
 
           if (bars.length === 0) {
-            // console.log(`[DATAFEED] âš ï¸ All bars were current-bucket â€” returning noData`);
             onHistoryCallback([], { noData: true });
           } else {
             Datafeed._lastHistoryBars = Datafeed._lastHistoryBars || {};
@@ -401,12 +390,11 @@ const Datafeed = {
             if (!Datafeed._lastHistoryBars[historyKey] || candidateBar.time > Datafeed._lastHistoryBars[historyKey].time) {
               Datafeed._lastHistoryBars[historyKey] = { ...candidateBar };
             }
-            console.log(`[CHART-DEBUG] getBars DONE ${symbolInfo.name} bars=${bars.length} lastBar.time=${candidateBar.time} (${new Date(candidateBar.time).toISOString()}) lastBar.close=${candidateBar.close}`);
             onHistoryCallback(bars, { noData: false });
           }
       }
     } catch (err) {
-      console.error("[DATAFEED] âŒ getBars Exception:", err.message);
+      console.error("[DATAFEED] â Œ getBars Exception:", err.message);
       onErrorCallback(err);
     }
   },
@@ -438,7 +426,6 @@ const Datafeed = {
     if (seededBar && Number.isFinite(seededBar.time)) {
       currentBar = { ...seededBar };
     }
-    console.log(`[CHART] subscribeBars ${symbolInfo.name} res=${resolution} seeded=${currentBar ? new Date(currentBar.time).toISOString() : 'null'}`);
 
     //Sanket v2.0 - Diagnostic: wrap TV's onRealtimeCallback to detect silent rejections
     const _origCallback = onRealtimeCallback;
@@ -460,9 +447,6 @@ const Datafeed = {
       //Sanket v2.0 - CRITICAL: always push a fresh copy — TV mutates the object (adds isLastBar, isBarClosed)
       //Sanket v2.0 - Pushing the same reference causes TV to see stale flags and reject updates
       const clean = { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume || 0 };
-      if (_pushCount <= 5) {
-        console.log(`[CHART-DIAG] pushBar#${_pushCount} sym="${symbolInfo.name}" bar=`, JSON.stringify(clean));
-      }
       _wrappedCallback(clean);
     };
     //Sanket v2.0 - Bootstrap: fetch current running candle from backend so chart doesn't start empty
@@ -492,7 +476,6 @@ const Datafeed = {
             Datafeed._lastHistoryBars = Datafeed._lastHistoryBars || {};
             Datafeed._lastHistoryBars[historyKey] = { ...currentBar };
             pushBar(currentBar);
-            console.log(`[CHART] ${symbolInfo.name} bootstrap time=${new Date(bar.time).toISOString()} close=${bar.close}`);
           }
         }
       } catch (_e) { /* non-fatal */ }
@@ -550,10 +533,6 @@ const Datafeed = {
 
       //Sanket v2.0 - Push to TradingView on EVERY tick - single path, no intermediaries
       pushBar(currentBar);
-
-      if (tickCount <= 3 || tickCount % 200 === 0) {
-        console.log(`[CHART] ${symbolInfo.name} tick#${tickCount} time=${currentBar.time} close=${currentBar.close.toFixed(2)} bucket=${bucketTime}`);
-      }
     };
 
     //Sanket v2.0 - Smooth chart interpolation: re-push currentBar every 200ms so candle moves fluidly

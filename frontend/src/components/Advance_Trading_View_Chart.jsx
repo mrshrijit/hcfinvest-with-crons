@@ -237,6 +237,7 @@ const Advance_Trading_View_Chart = ({
         datafeed: Datafeed,
         client_id: 'hcf_trading_v2',
         user_id: userId || 'anonymous',
+        debug: false, // 🛡️ Suppress library-internal console noise
         disabled_features: [
           "header_saveload",
           "use_localstorage_for_settings"

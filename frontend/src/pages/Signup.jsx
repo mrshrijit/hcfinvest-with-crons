@@ -385,7 +385,7 @@ const Signup = () => {
                 }
               }
             });
-          console.log('Referral registered:', referralCode)
+          // Referral registered
         } catch (refError) {
           console.error('Error registering referral:', refError)
         }

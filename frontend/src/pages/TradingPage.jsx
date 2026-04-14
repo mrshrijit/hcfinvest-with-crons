@@ -4393,7 +4393,25 @@ const TradingPage = () => {
       const res = await fetch(`${API_URL}/trade/pending/${accountId}`)
       const data = await res.json()
       if (data.success) {
-        setPendingOrders(data.trades || [])
+        const serverPending = data.trades || []
+        setPendingOrders(prev => {
+          // Keep any optimistic pending orders that haven't appeared in the server response yet
+          const optimistic = prev.filter(t => t.isOptimistic)
+          if (optimistic.length === 0) return serverPending
+          
+          const kept = optimistic.filter(opt => {
+            // Match based on symbol, side, price and quantity
+            const match = serverPending.find(st =>
+              st.symbol === opt.symbol &&
+              Math.abs(Number(st.pendingPrice || st.openPrice || st.price) - opt.openPrice) < 0.0001 &&
+              Math.abs(st.quantity - opt.quantity) < 0.001
+            )
+            return !match
+          })
+          
+          if (kept.length === 0) return serverPending
+          return [...kept, ...serverPending]
+        })
       }
     } catch (error) {
       console.error('Error fetching pending orders:', error)
@@ -4565,6 +4583,8 @@ const TradingPage = () => {
       side,
       quantity: parseFloat(volume),
       openPrice: executionPrice,
+      stopLoss: showStopLoss && stopLoss ? parseFloat(stopLoss) : 0,
+      takeProfit: showTakeProfit && takeProfit ? parseFloat(takeProfit) : 0,
       contractSize: optimisticContractSize,
       openedAt: new Date().toISOString(),
       commission: 0,
@@ -4601,8 +4621,8 @@ const TradingPage = () => {
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        //Sanket v2.0 - Clear optimistic flag before fetching so fetchOpenTrades replaces it with real data
-        setOpenTrades(prev => prev.filter(t => t._id !== tradeId))
+        // Success: Refetch list. The optimistic trade is removed by fetchOpenTrades' merge logic
+        // once the real trade appears in the response. No more flicker!
         fetchOpenTrades()
         fetchAccountSummary()
         setStopLoss('')
@@ -4664,11 +4684,13 @@ const TradingPage = () => {
 
       if (!Number.isFinite(pendingPrice) || pendingPrice <= 0) {
         setTradeError('Please enter a valid entry price for pending order.')
+        setIsExecutingTrade(false)
         return
       }
 
       if (!Number.isFinite(currentBid) || !Number.isFinite(currentAsk) || currentBid <= 0 || currentAsk <= 0) {
         setTradeError('Live market price is unavailable. Try again in a moment.')
+        setIsExecutingTrade(false)
         return
       }
 
@@ -4681,10 +4703,35 @@ const TradingPage = () => {
 
       if (validationFailed) {
         setTradeError(`Invalid ${pendingOrderType} price against market (Bid ${currentBid.toFixed(5)} / Ask ${currentAsk.toFixed(5)}).`)
+        setIsExecutingTrade(false)
         return
       }
       
-      const res = await fetch(`${API_URL}/trade/open`, {
+      // INSTANT: Optimistic UI for Pending Order
+      const tradeId = `temp_pending_${Date.now()}`
+      const optimisticPending = {
+        _id: tradeId,
+        symbol: selectedInstrument.symbol,
+        side,
+        quantity: parseFloat(volume),
+        openPrice: pendingPrice,
+        price: pendingPrice,
+        pendingPrice: pendingPrice,
+        stopLoss: showStopLoss && stopLoss ? parseFloat(stopLoss) : 0,
+        takeProfit: showTakeProfit && takeProfit ? parseFloat(takeProfit) : 0,
+        orderType: orderType,
+        status: 'PENDING',
+        openedAt: new Date().toISOString(),
+        isOptimistic: true,
+        isPendingLine: true // Force TradeLineManager to treat as line
+      }
+      
+      setTradeSuccess(`${pendingOrderType} placed @ ${pendingPrice.toFixed(5)}`)
+      setPendingOrders(prev => [optimisticPending, ...prev])
+      setIsExecutingTrade(true)
+
+      // Fire in background
+      fetch(`${API_URL}/trade/open`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -4702,20 +4749,29 @@ const TradingPage = () => {
           tp: showTakeProfit && takeProfit ? parseFloat(takeProfit) : null
         })
       })
-
-      const data = await res.json()
-
-      if (data.success) {
-        setTradeSuccess(`${pendingOrderType} order placed successfully!`)
-        fetchPendingOrders()
-        setEntryPrice('')
-      } else {
-        setTradeError(data.message || 'Failed to place order')
-      }
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          fetchPendingOrders()
+          setEntryPrice('')
+        } else {
+          // Rollback ghost pending order on failure
+          setPendingOrders(prev => prev.filter(t => t._id !== tradeId))
+          setTradeSuccess('')
+          setTradeError(data.message || 'Failed to place order')
+        }
+      })
+      .catch(error => {
+        setPendingOrders(prev => prev.filter(t => t._id !== tradeId))
+        setTradeSuccess('')
+        console.error('Error placing pending order:', error)
+        setTradeError('Failed to place order. Please try again.')
+      })
+      .finally(() => {
+        setIsExecutingTrade(false)
+      })
     } catch (error) {
-      console.error('Error placing pending order:', error)
-      setTradeError('Failed to place order. Please try again.')
-    } finally {
+      console.error('Error in executePendingOrder:', error)
       setIsExecutingTrade(false)
     }
     

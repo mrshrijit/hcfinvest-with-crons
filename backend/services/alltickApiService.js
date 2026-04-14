@@ -22,7 +22,8 @@ class AllTickApiService {
     this.isConnected = false;
     this.reconnectAttempts = 0;
     this.seqId = 1; // 32-bit sequence counter
-    this.maxReconnectAttempts = 20; 
+    this.maxReconnectAttempts = 999999; 
+    this.lastMessageTime = Date.now();
     
     // ✅ ELITE Resilience: Initialize memory cache (v7.77)
     this.prices = {};
@@ -316,6 +317,7 @@ class AllTickApiService {
         console.log('[AllTick] ✅ WebSocket Connected successfully to', wsUrl);
         this.isConnected = true;
         this.reconnectAttempts = 0;
+        this.lastMessageTime = Date.now(); // Reset on connect
         this.startHeartbeat();
         this.resubscribeAll();
       });
@@ -356,15 +358,27 @@ class AllTickApiService {
 
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       this.reconnectAttempts++;
-      const delay = Math.min(2000 * Math.pow(1.5, this.reconnectAttempts), 60000);
-      console.log(`[AllTick] Reconnecting in ${Math.round(delay/1000)}s...`);
+      // Exponential backoff capped at 30s (Faster recovery for production systems)
+      const delay = Math.min(2000 * Math.pow(1.5, this.reconnectAttempts), 30000);
+      console.log(`[AllTick] 🔄 Reconnecting in ${Math.round(delay/1000)}s... (Attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
       setTimeout(() => this.connect(), delay);
+    } else {
+      console.error('[AllTick] ❌ Max reconnection attempts reached. Please restart the backend.');
     }
   }
 
   startHeartbeat() {
     this.stopHeartbeat();
     this.heartbeatInterval = setInterval(() => {
+      const now = Date.now();
+      
+      // ✅ Deadlock Detection: If no message (tick or heartbeat response) for 35s, force reconnect
+      if (this.isConnected && (now - this.lastMessageTime > 35000)) {
+        console.warn(`[AllTick] ⚠️ Connection deadlock detected (No data for 35s). Forcing reconnect...`);
+        if (this.ws) this.ws.close();
+        return;
+      }
+
       if (this.isConnected && this.ws.readyState === WebSocket.OPEN) {
         // Correct AllTick heartbeat: cmd_id 22000, must include data: {}
         this.ws.send(JSON.stringify({
@@ -386,6 +400,9 @@ class AllTickApiService {
 
   handleMessage(data) {
     if (!data) return;
+
+    // Reset watchdog on every message from server
+    this.lastMessageTime = Date.now();
 
     const cmdId = data.cmd_id;
     

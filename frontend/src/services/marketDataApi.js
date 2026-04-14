@@ -67,7 +67,6 @@ class MarketDataApiService {
 
   connect(symbolsToSubscribe = []) {
     this.isConnected = true
-    console.log('[MarketData] Connected (prices streamed via Socket.IO)')
   }
 
   subscribe(symbol, callback) {
@@ -81,7 +80,6 @@ class MarketDataApiService {
   disconnect() {
     this.subscribers.clear()
     this.isConnected = false
-    console.log('[MarketData] Disconnected')
   }
 
   getPrice(symbol) {

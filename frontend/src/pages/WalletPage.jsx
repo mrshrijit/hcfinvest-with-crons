@@ -439,10 +439,6 @@ const WalletPage = () => {
               <button
                 disabled={!selectedPaymentMethod || amount <= 0 || !user?._id}
                 onClick={() => {
-                  console.log("Clicked Continue");
-                  console.log("Amount:", amount);
-                  console.log("Method:", selectedPaymentMethod);
-
                   if (!selectedPaymentMethod) {
                     setError("Firstly Select Payment Method");
                     return;
@@ -593,7 +589,6 @@ const WalletPage = () => {
                   });
 
                   const data = await res.json();
-                  console.log("DEPOSIT RESPONSE:", data);
 
                   if (res.ok) {
                     alert("Deposit Success");
@@ -1047,7 +1042,7 @@ const PaymentItem = ({ method, selected, onSelect }) => {
   return (
     <div
       onClick={() => {
-        console.log("Selected:", method);
+        // Selected method
         onSelect(method);
       }}
       className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition
