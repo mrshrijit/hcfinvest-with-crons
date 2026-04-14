@@ -588,15 +588,15 @@ class AllTickApiService {
       
       while (attempts <= maxRetries) {
         try {
-          // Mandatory throttle (e.g. 1.5s between requests)
-          await new Promise(resolve => setTimeout(resolve, 1500));
+          // Mandatory throttle (e.g. 2s between requests)
+          await new Promise(resolve => setTimeout(resolve, 2000));
           
           const response = await fetch(url);
 
           if (response.status === 429) {
             attempts++;
-            console.warn(`[AllTick] 🚨 Rate limit hit (429). Entering 60s REST cooldown.`);
-            this.restCooldownUntil = Date.now() + 60000;
+            console.warn(`[AllTick] 🚨 Rate limit hit (429) for ${alltickSymbol}. Entering 30s REST cooldown.`);
+            this.restCooldownUntil = Date.now() + 30000;
             await new Promise(resolve => setTimeout(resolve, 5000));
             continue;
           }

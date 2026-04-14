@@ -1,4 +1,4 @@
-﻿// // NavbarClient.jsx
+// // NavbarClient.jsx
 
 // import { User, LogOut, Bell, Megaphone } from "lucide-react";
 // import { useNavigate } from "react-router-dom";
@@ -322,7 +322,9 @@ const fetchNotifications = async () => {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   useEffect(() => {
-    if (user?._id) {
+    // Robust check: ensure user._id exists and is not the string "undefined" or "null"
+    const isValidId = user?._id && user._id !== "undefined" && user._id !== "null";
+    if (isValidId) {
       fetchNotifications();
     }
   }, [user?._id]);

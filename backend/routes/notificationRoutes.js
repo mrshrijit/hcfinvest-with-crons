@@ -25,6 +25,10 @@ router.get("/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
 
+    if (!userId || userId === 'undefined' || userId === 'null') {
+       return res.status(400).json({ success: false, message: "Invalid User ID" });
+    }
+
     console.log("📥 Fetch notifications for user:", userId);
 
     const notifications = await Notification.find({ userId })
