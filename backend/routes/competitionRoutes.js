@@ -250,109 +250,6 @@ router.get("/:id", async (req, res) => {
 });
 
 // CREATE COMPETITION
-/* 
-router.post("/create", async (req, res) => {
-
-  try {
-
-    const data = req.body;
-
-    const status = getCompetitionStatus(
-      data.startDate,
-      data.endDate
-    );
-
-    const competition = new Competition({
-      ...data,
-      competitionStatus: status
-    });
-
-    await competition.save();
-
-    res.status(201).json({
-      success: true,
-      message: "Competition created successfully",
-      data: competition
-    });
-
-  } catch (error) {
-
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server error"
-    });
-
-  }
-
-});
- */
-/* 
-router.post("/create", async (req, res) => {
-<<<<<<< HEAD
-  try {
-    const data = req.body;
-
-    const status = getCompetitionStatus(data.startDate, data.endDate);
-
-    const competition = new Competition({
-      ...data,
-      competitionStatus: status,
-    });
-
-    await competition.save();
-
-    // 🔔 CREATE NOTIFICATION FOR ALL USERS
-    try {
-      const users = await User.find({}, "_id");
-
-      if (users.length > 0) {
-        const notifications = users.map((user) => ({
-          userId: user._id,
-          title: "New Competition Available 🚀",
-          message: `New competition "${competition.competitionName}" is now available. Join now!`,
-          type: "SYSTEM",
-          meta: {
-            competitionId: competition._id,
-          },
-        }));
-
-        await Notification.insertMany(notifications);
-
-        console.log("✅ Competition Notifications Sent");
-      }
-
-      // ⚡ SOCKET SAFE CHECK
-      const io = req.app.get("io");
-
-      if (io) {
-        users.forEach((user) => {
-          io.to(user._id.toString()).emit("newNotification", {
-            title: "New Competition Available 🚀",
-            message: `New competition "${competition.competitionName}" is now available.`,
-          });
-        });
-      }
-    } catch (err) {
-      console.error("❌ Notification Error:", err.message);
-    }
-
-    res.status(201).json({
-      success: true,
-      message: "Competition created successfully",
-      data: competition,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-});
- */
 
 router.post("/create", async (req, res) => {
   try {
@@ -473,7 +370,6 @@ router.post("/createParticipant", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server error",
->>>>>>> origin/Prod_Diptesh
     });
   }
 });
