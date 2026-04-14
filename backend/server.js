@@ -47,6 +47,7 @@ import competitionEmailRoutes from "./routes/emailRoutes.js";
 import "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js"; 
 import notificationRoutes from "./routes/notifications.js";
+import chartRoutes from "./routes/chart.js";
 
 
 const __filename = fileURLToPath(import.meta.url)
