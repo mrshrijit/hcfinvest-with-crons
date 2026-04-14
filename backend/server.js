@@ -9,6 +9,7 @@ import adminRoutes from './routes/admin.js'
 import accountTypesRoutes from './routes/accountTypes.js'
 import tradingAccountsRoutes from './routes/tradingAccounts.js'
 import walletRoutes from './routes/wallet.js'
+import notificationRoutes from "./routes/notificationRoutes.js";
 import paymentMethodsRoutes from './routes/paymentMethods.js'
 import tradeRoutes from './routes/trade.js'
 import walletTransferRoutes from './routes/walletTransfer.js'
@@ -48,7 +49,7 @@ import "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js"; 
 import notificationRoutes from "./routes/notificationRoutes.js";
 import chartRoutes from "./routes/chart.js";
-
+import colors from "colors";
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -521,7 +522,6 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'auth-token']
 }
-
 app.use(cors(corsOptions))
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ limit: '50mb', extended: true }))

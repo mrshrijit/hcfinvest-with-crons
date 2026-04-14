@@ -21,8 +21,10 @@ import {
   XCircle,
   FileCheck,
   Check,
+    ShieldCheck, Lock
   
 } from "lucide-react";
+// import { User, ShieldCheck, Lock } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
@@ -655,30 +657,34 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
             </div>
 
             {/* Tabs */}
-            <div className="inline-flex h-9 items-center rounded-lg p-[3px] w-full justify-start overflow-x-auto bg-[#f1f5f9] text-[#64748b]">
+            <div className="inline-flex h-9 items-center rounded-lg p-[3px] justify-start overflow-x-auto bg-[#f1f5f9] text-[#64748b]">
               {[
-                { id: "profile", label: "Profile" },
-                { id: "kyc", label: "KYC Verification" },
-                { id: "security", label: "Security" },
-              ].map((tab) => (
+                  { id: "profile", label: "Profile", icon: User },
+                  { id: "kyc", label: "KYC Verification", icon: ShieldCheck },
+                  { id: "security", label: "Security", icon: Lock },
+                ].map((tab) => (
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`
-        flex-1 inline-flex items-center justify-center text-bold
-        rounded-md border border-transparent 
-        px-2 py-1 text-sm font-medium 
-        whitespace-nowrap transition-all gap-1.5
-        
-        ${
-          activeTab === tab.id
-            ? "bg-white text-[#0f172a] shadow-sm"
-            : "text-[#64748b] hover:text-[#0f172a]"
-        }
-      `}
-                >
-                  {tab.label}
-                </button>
+  key={tab.id}
+  onClick={() => setActiveTab(tab.id)}
+  className={`
+    flex-1 inline-flex items-center justify-center text-bold
+    rounded-md border border-transparent 
+    px-2 py-1 text-sm font-medium 
+    whitespace-nowrap transition-all gap-1.5
+    
+    ${
+      activeTab === tab.id
+        ? "bg-white text-[#0f172a] shadow-sm"
+        : "text-[#64748b] hover:text-[#0f172a]"
+    }
+  `}
+>
+  {/* ICON */}
+  <tab.icon size={16} />
+
+  {/* TEXT */}
+  {tab.label}
+</button>
               ))}
             </div>
 
@@ -686,11 +692,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
             {activeTab === "profile" && (
               <div className="flex flex-col gap-5">
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"}`}
+                  className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <div className="flex flex-row justify-between">
                     <h3
-                      className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 text-gray-900`}
                     >
                       <User size={18} className="text-accent-green" /> Personal
                       Information
@@ -734,7 +740,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   >
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         Full Name
                       </label>
@@ -749,7 +755,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.fullName || "-"}
                         </p>
@@ -758,12 +764,12 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium flex items-center gap-2 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium flex items-center gap-2 text-gray-600"
                       >
                         <Mail size={14} className="text-blue-400" /> Email
                       </label>
                       <p
-                        className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                        className="py-2 text-gray-900"
                       >
                         {profile.email}
                       </p>
@@ -771,7 +777,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium flex items-center gap-2 ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium flex items-center gap-2 text-gray-600"
                       >
                         <Phone size={14} className="text-green-400" /> Phone
                       </label>
@@ -782,11 +788,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           onChange={(e) =>
                             setProfile({ ...profile, phone: e.target.value })
                           }
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white" : "bg-gray-50 border-gray-300 text-gray-900"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.phone || "-"}
                         </p>
@@ -797,10 +803,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                 {/* Bank Details Section */}
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"}`}
+                  className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <h3
-                    className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                    className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 text-gray-900`}
                   >
                     <Building2 size={18} className="text-blue-400" /> Bank
                     Details (For Withdrawals)
@@ -811,7 +817,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   >
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         Bank Name
                       </label>
@@ -829,11 +835,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             })
                           }
                           placeholder="e.g., HDFC Bank"
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.bankDetails?.bankName || "-"}
                         </p>
@@ -842,7 +848,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         Account Holder Name
                       </label>
@@ -860,11 +866,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             })
                           }
                           placeholder="Name as per bank account"
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.bankDetails?.accountHolderName || "-"}
                         </p>
@@ -873,7 +879,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         Account Number
                       </label>
@@ -891,11 +897,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             })
                           }
                           placeholder="Enter account number"
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.bankDetails?.accountNumber || "-"}
                         </p>
@@ -904,7 +910,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                     <div className="space-y-1.5">
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         IFSC Code
                       </label>
@@ -922,11 +928,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             })
                           }
                           placeholder="e.g., HDFC0001234"
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none uppercase ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none uppercase bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.bankDetails?.ifscCode || "-"}
                         </p>
@@ -937,7 +943,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                       className={`${isMobile ? "" : "col-span-2"} space-y-1.5`}
                     >
                       <label
-                        className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                        className="text-sm font-medium block text-gray-600"
                       >
                         Branch Name
                       </label>
@@ -955,11 +961,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             })
                           }
                           placeholder="e.g., Mumbai Main Branch"
-                          className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                          className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
                         <p
-                          className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                          className="py-2 text-gray-900"
                         >
                           {profile.bankDetails?.branchName || "-"}
                         </p>
@@ -970,10 +976,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                 {/* UPI Section */}
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"}`}
+                  className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <h3
-                    className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                    className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 text-gray-900`}
                   >
                     <Smartphone size={18} className="text-purple-400" /> UPI
                     Details
@@ -981,7 +987,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                   <div className="space-y-1.5">
                     <label
-                      className={`text-sm font-medium block ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                      className="text-sm font-medium block text-gray-600"
                     >
                       UPI ID
                     </label>
@@ -993,11 +999,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           setProfile({ ...profile, upiId: e.target.value })
                         }
                         placeholder="e.g., yourname@upi"
-                        className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"}`}
+                        className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                       />
                     ) : (
                       <p
-                        className={`py-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                        className="py-2 text-gray-900"
                       >
                         {profile.upiId || "-"}
                       </p>
@@ -1008,12 +1014,12 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     !profile.bankDetails?.accountNumber &&
                     !profile.upiId && (
                       <div
-                        className={`mt-4 p-4 rounded-xl border ${isDarkMode ? "bg-yellow-500/10 border-yellow-500/30" : "bg-yellow-50 border-yellow-200"}`}
+                        className="mt-4 p-4 rounded-xl border bg-yellow-50 border-yellow-200"
                       >
                         <p
-                          className={`text-sm ${isDarkMode ? "text-yellow-500" : "text-yellow-700"}`}
+                          className="text-sm text-yellow-700"
                         >
-                          âš ï¸ Please add your bank details or UPI ID to receive
+                          Please add your bank details or UPI ID to receive
                           withdrawals. Click "Edit Profile" to add.
                         </p>
                       </div>
@@ -1022,13 +1028,13 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                 {/* Withdrawal Accounts Section */}
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"}`}
+                  className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <div
                     className={`flex ${isMobile ? "flex-col gap-3" : "items-center justify-between"} mb-4`}
                   >
                     <h3
-                      className={`font-semibold flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className="font-semibold flex items-center gap-2 text-gray-900"
                     >
                       <CreditCard size={18} className="text-orange-400" />{" "}
                       Withdrawal Accounts
@@ -1042,7 +1048,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </div>
 
                   <p
-                    className={`text-sm mb-4 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                    className="text-sm mb-4 text-gray-600"
                   >
                     Add bank accounts or UPI IDs for withdrawals. Accounts
                     require admin approval before use.
@@ -1050,16 +1056,14 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                   {userBankAccounts.length === 0 ? (
                     <div
-                      className={`p-6 rounded-xl text-center ${isDarkMode ? "bg-dark-700" : "bg-gray-50"}`}
+                      className="p-6 rounded-xl text-center bg-gray-50"
                     >
                       <CreditCard
                         size={32}
                         className={`mx-auto mb-2 ${isDarkMode ? "text-gray-600" : "text-gray-400"}`}
                       />
                       <p
-                        className={
-                          isDarkMode ? "text-gray-500" : "text-gray-600"
-                        }
+                        className="text-gray-600"
                       >
                         No withdrawal accounts added yet
                       </p>
@@ -1069,7 +1073,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                       {userBankAccounts.map((acc) => (
                         <div
                           key={acc._id}
-                          className={`p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] ${isDarkMode ? "bg-dark-700 border-gray-700" : "bg-gray-50 border-gray-200"}`}
+                          className="p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] bg-gray-50 border-gray-200"
                         >
                           <div
                             className={`flex ${isMobile ? "flex-col gap-3" : "items-start justify-between"}`}
@@ -1093,7 +1097,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span
-                                    className={`font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                                    className="font-medium text-gray-900"
                                   >
                                     {acc.type === "Bank Transfer"
                                       ? acc.bankName
@@ -1113,7 +1117,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                                 </div>
                                 {acc.type === "Bank Transfer" ? (
                                   <p
-                                    className={`text-sm mt-0.5 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                                    className="text-sm mt-0.5 text-gray-600"
                                   >
                                     A/C: {acc.accountNumber} | IFSC:{" "}
                                     {acc.ifscCode}
@@ -1133,7 +1137,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                             {acc.status !== "Approved" && (
                               <button
                                 onClick={() => handleDeleteBankAccount(acc._id)}
-                                className={`${isMobile ? "self-end" : ""} p-2 rounded-lg transition-all duration-200 ${isDarkMode ? "text-gray-500 hover:text-red-500 hover:bg-red-500/10" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}
+                                className={`${isMobile ? "self-end" : ""} p-2 rounded-lg transition-all duration-200 text-gray-400 hover:text-red-500 hover:bg-red-50`}
                               >
                                 <X size={16} />
                               </button>
@@ -1152,10 +1156,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
           {activeTab === "kyc" && (
             <div
-              className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"} mt-5`}
+              className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200 mt-5`}
             >
               <h3
-                className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-4"} flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-4"} flex items-center gap-2 text-gray-900`}
               >
                 <FileCheck size={18} className="text-cyan-400" /> KYC
                 Verification
@@ -1444,25 +1448,25 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           {/* activeTab === Security   */}
           {activeTab === "security" && (
             <div
-              className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg ${isDarkMode ? "hover:shadow-black/20" : "hover:shadow-gray-200"} mt-5`}
+              className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200 mt-5`}
             >
               <h3
-                className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-4"} flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-4"} flex items-center gap-2 text-gray-900`}
               >
                 <Shield size={18} className="text-red-400" /> Security
               </h3>
               <div className="space-y-2">
                 <div
-                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 ${isDarkMode ? "bg-dark-700/50 hover:bg-dark-700" : "bg-gray-50 hover:bg-gray-100"}`}
+                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
                     <p
-                      className={`font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className="font-medium text-gray-900"
                     >
                       Password
                     </p>
                     <p
-                      className={`text-sm ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                     className="text-sm text-gray-600"
                     >
                       Last changed: Never
                     </p>
@@ -1475,16 +1479,16 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </button>
                 </div>
                 <div
-                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 ${isDarkMode ? "bg-dark-700/50 hover:bg-dark-700" : "bg-gray-50 hover:bg-gray-100"}`}
+                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
                     <p
-                      className={`font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className="font-medium text-gray-900"
                     >
                       Two-Factor Authentication
                     </p>
                     <p
-                      className={`text-sm ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                      className="text-sm text-gray-600"
                     >
                       Add an extra layer of security
                     </p>
@@ -1499,16 +1503,16 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </button>
                 </div>
                 <div
-                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 ${isDarkMode ? "bg-dark-700/50 hover:bg-dark-700" : "bg-gray-50 hover:bg-gray-100"}`}
+                  className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
                     <p
-                      className={`font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className="font-medium text-gray-900"
                     >
                       Login History
                     </p>
                     <p
-                      className={`text-sm ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                      className="text-sm text-gray-600"
                     >
                       View recent login activity
                     </p>
@@ -1531,19 +1535,19 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           {showBankForm && (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-[fadeIn_0.2s_ease-out]">
               <div
-                className={`${isDarkMode ? "bg-dark-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl w-full max-w-md border shadow-2xl animate-[scaleIn_0.2s_ease-out]`}
+                className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl animate-[scaleIn_0.2s_ease-out]"
               >
                 <div
-                  className={`p-4 border-b flex items-center justify-between ${isDarkMode ? "border-gray-700" : "border-gray-200"}`}
+                  className="p-4 border-b flex items-center justify-between border-gray-200"
                 >
                   <h3
-                    className={`font-semibold ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                    className="font-semibold text-gray-900"
                   >
                     Add Withdrawal Account
                   </h3>
                   <button
                     onClick={() => setShowBankForm(false)}
-                    className={`p-2 rounded-lg transition-colors ${isDarkMode ? "text-gray-400 hover:text-white hover:bg-dark-700" : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"}`}
+                    className="p-2 rounded-lg transition-colors text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                   >
                     <X size={20} />
                   </button>
@@ -1709,13 +1713,13 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           {showPasswordModal && (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
               <div
-                className={`${isDarkMode ? "bg-dark-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]`}
+                className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]"
               >
                 <div
-                  className={`flex items-center justify-between p-4 border-b ${isDarkMode ? "border-gray-700" : "border-gray-200"}`}
+                  className="flex items-center justify-between p-4 border-b border-gray-200"
                 >
                   <h3
-                    className={`font-semibold ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                    className="font-semibold text-gray-900"
                   >
                     Change Password
                   </h3>
@@ -1733,7 +1737,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   >
                     <X
                       size={18}
-                      className={isDarkMode ? "text-gray-400" : "text-gray-500"}
+                      className="text-gray-500"
                     />
                   </button>
                 </div>
@@ -1747,7 +1751,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   )}
                   <div className="space-y-1.5">
                     <label
-                      className={`block text-sm font-medium ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                      className="block text-sm font-medium text-gray-600"
                     >
                       Current Password
                     </label>
@@ -1766,7 +1770,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </div>
                   <div className="space-y-1.5">
                     <label
-                      className={`block text-sm font-medium ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                      className="block text-sm font-medium text-gray-600"
                     >
                       New Password
                     </label>
@@ -1785,7 +1789,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </div>
                   <div className="space-y-1.5">
                     <label
-                      className={`block text-sm font-medium ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
+                      className="block text-sm font-medium text-gray-600"
                     >
                       Confirm New Password
                     </label>
@@ -1813,7 +1817,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                         });
                         setPasswordMessage({ type: "", text: "" });
                       }}
-                      className={`flex-1 py-3 rounded-xl font-medium transition-all duration-200 active:scale-98 ${isDarkMode ? "bg-green-600 text-gray-400 hover:bg-green-700" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}
+                      className="flex-1 py-3 rounded-xl font-medium transition-all duration-200 active:scale-98 bg-gray-200 text-gray-600 hover:bg-gray-300"
                     >
                       Cancel
                     </button>
@@ -1837,30 +1841,30 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         {showLoginHistoryModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
             <div
-              className={`${isDarkMode ? "bg-dark-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]`}
+              className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]"
             >
               <div
-                className={`flex items-center justify-between p-4 border-b ${isDarkMode ? "border-gray-700" : "border-gray-200"}`}
+                className="flex items-center justify-between p-4 border-b border-gray-200"
               >
                 <h3
-                  className={`font-semibold ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                  className="font-semibold text-gray-900"
                 >
                   Login History
                 </h3>
                 <button
                   onClick={() => setShowLoginHistoryModal(false)}
-                  className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-dark-700" : "hover:bg-gray-100"}`}
+                  className="p-2 rounded-lg transition-colors hover:bg-gray-100"
                 >
                   <X
                     size={18}
-                    className={isDarkMode ? "text-gray-400" : "text-gray-500"}
+                    className="text-gray-500"
                   />
                 </button>
               </div>
               <div className="p-4 max-h-96 overflow-y-auto">
                 {loginHistory.length === 0 ? (
                   <div
-                    className={`text-center py-8 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                    className="text-center py-8 text-gray-600"
                   >
                     <Clock size={48} className="mx-auto mb-3 opacity-50" />
                     <p>Login history tracking coming soon</p>
@@ -1873,22 +1877,22 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     {loginHistory.map((item, index) => (
                       <div
                         key={index}
-                        className={`p-3 rounded-xl ${isDarkMode ? "bg-dark-700" : "bg-gray-50"}`}
+                        className="p-3 rounded-xl bg-gray-50"
                       >
                         <div className="flex items-center justify-between">
                           <span
-                            className={`text-sm font-medium ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                            className="text-sm font-medium text-gray-900"
                           >
                             {item.device || "Unknown Device"}
                           </span>
                           <span
-                            className={`text-xs ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
+                            className="text-xs text-gray-600"
                           >
                             {new Date(item.timestamp).toLocaleString()}
                           </span>
                         </div>
                         <p
-                          className={`text-xs mt-1 ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}
+                          className="text-xs mt-1 text-gray-500"
                         >
                           {item.ip || "Unknown IP"} â€¢{" "}
                           {item.location || "Unknown Location"}
@@ -1899,11 +1903,11 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                 )}
               </div>
               <div
-                className={`p-4 border-t ${isDarkMode ? "border-gray-700" : "border-gray-200"}`}
+                className="p-4 border-t border-gray-200"
               >
                 <button
                   onClick={() => setShowLoginHistoryModal(false)}
-                  className={`w-full py-3 rounded-xl font-medium transition-all duration-200 active:scale-98 ${isDarkMode ? "bg-dark-700 text-gray-400 hover:bg-dark-600" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}
+                  className="w-full py-3 rounded-xl font-medium transition-all duration-200 active:scale-98 bg-gray-200 text-gray-600 hover:bg-gray-300"
                 >
                   Close
                 </button>

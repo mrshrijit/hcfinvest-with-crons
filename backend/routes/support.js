@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import Notification from "../models/Notification.js";
 import emailService from "../services/emailService.js";
 
+
 const router = express.Router();
 
 // Helper to validate MongoDB ObjectId
@@ -85,6 +86,7 @@ router.post("/create", async (req, res) => {
       updateType: 'created',
       message: 'Your support ticket has been created successfully. Our team will review it shortly.'
     }).catch((emailError) => console.error('Support ticket create email failed:', emailError.message))
+
 
     res.json({
       success: true,
@@ -222,6 +224,7 @@ router.post("/reply/:ticketId", async (req, res) => {
       }).catch((emailError) => console.error('Support reply email failed:', emailError.message))
     }
 
+
     res.json({
       success: true,
       message: "Reply added successfully",
@@ -304,6 +307,7 @@ router.put("/admin/status/:ticketId", async (req, res) => {
         message: `Your support ticket status is now ${status}.`
       }).catch((emailError) => console.error('Support status email failed:', emailError.message))
     }
+
 
     res.json({
       success: true,

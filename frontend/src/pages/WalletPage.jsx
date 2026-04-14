@@ -439,6 +439,7 @@ const WalletPage = () => {
               <button
                 disabled={!selectedPaymentMethod || amount <= 0 || !user?._id}
                 onClick={() => {
+
                   if (!selectedPaymentMethod) {
                     setError("Firstly Select Payment Method");
                     return;
@@ -589,6 +590,7 @@ const WalletPage = () => {
                   });
 
                   const data = await res.json();
+
 
                   if (res.ok) {
                     alert("Deposit Success");

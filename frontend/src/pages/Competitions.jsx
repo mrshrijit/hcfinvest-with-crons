@@ -742,7 +742,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                         ByteX
                       </p> */}
 
-                      {top3[2] && (
+                      {top3[1] && (
                         <p className="text-sm font-semibold text-slate-100">
                           {top3[1].name}
                         </p>
@@ -920,115 +920,13 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                     <tr className="border-b border-[#1b2f4b] text-gray-800">
                       <th className="text-left p-2 w-14">Rank</th>
                       <th className="text-left p-2">User Name</th>
-                      <th className="text-left p-2">24h Return</th>
-                      <th className="text-right p-2">User Rating</th>
+                      <th className="text-left p-2">Starting Balance</th>
+                      <th className="text-left p-2">Equity</th>
+                      <th className="text-left p-2">Profit/Loss</th>
+                      <th className="text-left p-2">ROI</th>
                     </tr>
                   </thead>
-
-                  {/* BODY */}
-                  {/* 
-                  <tbody>
-                    {[
-                      {
-                        rank: "#1",
-                        name: "Hawk",
-                        username: "@hawkfx",
-                        return: "+124.5%",
-                        rating: "68,950",
-                        img: "/stock-broker-3d-icon-png-download-5625740.webp",
-                      },
-                      {
-                        rank: "#2",
-                        name: "ByteX",
-                        username: "@bytex",
-                        return: "+102.8%",
-                        rating: "51,420",
-                        img: "/trader-3d-icon-png-download-4403852.webp",
-                      },
-                      {
-                        rank: "#3",
-                        name: "Voyager",
-                        username: "@voyager",
-                        return: "+89.2%",
-                        rating: "42,360",
-                        img: "/crypto-trader-3d-icon-png-download-12328244.webp",
-                      },
-                    ].map((user, i) => (
-                      <tr
-                        key={i}
-                        className="border-b border-[#1b2f4b] hover:bg-[#0d1d38] transition"
-                      >
-                        {/* RANK *}
-                        <td className="p-2 font-semibold text-blue-500">
-                          {user.rank}
-                        </td>
-
-                        {/* USER *}
-                        <td className="p-2">
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={user.img}
-                              alt={user.name}
-                              className="w-7 h-7 rounded-full"
-                            />
-
-                            <div>
-                              <p className="text-sm font-medium text-blue-500">
-                                {user.name}
-                              </p>
-                              <p className="text-xs text-slate-400">
-                                {user.username}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* RETURN *}
-                        <td className="p-2 text-blue-500 font-medium">
-                          {user.return}
-                        </td>
-
-                        {/* RATING *}
-                        <td className="p-2 text-right font-semibold text-blue-500">
-                          {user.rating}
-                        </td>
-                      </tr>
-                    ))}
-
-                    {/* YOU ROW *}
-                    <tr className="border-b border-[#1b2f4b] bg-[#12294a]">
-                      <td className="p-2 font-semibold text-slate-100">#9</td>
-
-                      <td className="p-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#132948] flex items-center justify-center text-xs">
-                            UA
-                          </div>
-
-                          <div>
-                            <p className="text-sm font-medium text-cyan-300">
-                              You
-                            </p>
-                            <p className="text-xs text-slate-400">@you</p>
-                          </div>
-
-                          <span className="text-xs bg-cyan-400/15 text-cyan-200 px-2 py-0.5 rounded border border-cyan-300/30">
-                            You
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="p-2 text-emerald-400 font-medium">
-                        +36.8%
-                      </td>
-
-                      <td className="p-2 text-right font-semibold text-slate-100">
-                        17,920
-                      </td>
-                    </tr>
-                  </tbody>
- */}
-
+                          {/* Body */}
                   <tbody>
                     {leaderboard.slice(0, 10).map((user) => (
                       <tr
@@ -1045,17 +943,29 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                           </p>
                         </td>
 
+                        <td className="p-2">
+                          ${user.initialDeposit?.toFixed(2)}
+                        </td>
+
+                        <td className="p-2">
+                          ${user.equity?.toFixed(2)}
+                        </td>
+
+                        <td
+                          className={`p-2 font-medium ${
+                            user.profitLoss >= 0 ? "text-green-500" : "text-red-500"
+                          }`}
+                        >
+                          ${user.profitLoss?.toFixed(2)}
+                        </td>
+
                         <td
                           className={`p-2 font-medium ${
                             user.roi >= 0 ? "text-green-500" : "text-red-500"
                           }`}
                         >
-                          {user.roi >= 0 ? "+" : ""}
-                          {user.roi.toFixed(2)}%
-                        </td>
-
-                        <td className="p-2 text-right font-semibold">
-                          ${user.profitLoss.toFixed(2)}
+                          {user.roi >= 0 ? "+" : "-"}
+                          {user.roi?.toFixed(2)}%
                         </td>
                       </tr>
                     ))}
