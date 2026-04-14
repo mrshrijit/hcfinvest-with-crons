@@ -3,8 +3,9 @@ import fetch from 'node-fetch';
 import { v4 as uuidv4 } from 'uuid';
 import dotenv from 'dotenv';
 import redisClient from './redisClient.js';
-import { updateCandleListWithTick } from '../utils/candleAggregator.js';
+import { isMarketOpen } from '../utils/marketHours.js';
 import priceNormalizer from './priceNormalizer.js';
+
 import { SYMBOL_REGISTRY, normalizeSymbol as canonicalNormalize } from '../config/symbols.js';
 
 dotenv.config();
@@ -402,8 +403,17 @@ class AllTickApiService {
         if (registryEntry) appSymbol = registryEntry[0];
 
         if (tick.code === 'XAUUSD' || appSymbol.includes('XAUUSD')) {
+            // Check if market is open before logging or processing
+            if (!isMarketOpen(appSymbol)) {
+              if (Math.random() < 0.001) console.log(`[AllTick] 🚪 Market Closed: Skipping ${appSymbol} tick.`);
+              return;
+            }
             console.log(`[AllTick] 📥 LIVE TICK: ${tick.code} -> ${appSymbol} @ ${tick.price}`);
+        } else {
+            if (!isMarketOpen(appSymbol)) return;
         }
+
+
         const lastPrice = parseFloat(tick.price) || 0;
         
         let tickMs = parseInt(tick.tick_time);

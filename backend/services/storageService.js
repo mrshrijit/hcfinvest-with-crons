@@ -551,6 +551,11 @@ class StorageService extends EventEmitter {
   async ingestTick(symbol, priceData) {
     if (!symbol || !priceData) return;
 
+    // 🚀 THE FIX: Skip ingestion if market is closed (e.g., during daily breaks)
+    // Prevents stray "dots" and flat candles on the chart history.
+    if (!isMarketOpen(symbol)) return;
+
+
     const resolvedSymbol = this.resolveStorageSymbol(symbol);
     const bid = Number(priceData.bid);
     const ask = Number(priceData.ask);

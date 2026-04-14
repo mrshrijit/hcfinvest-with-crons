@@ -3,6 +3,12 @@
  * Handles market open/close state based on UTC time
  */
 
+// 🚀 DAILY MAINTENANCE BREAKS (UTC)
+const DAILY_BREAKS = {
+  METALS: { start: 21, end: 22 },   // XAU, XAG daily break
+  INDICES: { start: 21, end: 22 },  // US30, US100, US500, GER40 daily break (standardized)
+};
+
 export const isMarketOpen = (symbol, time = null) => {
   if (!symbol) return false;
   
@@ -11,24 +17,41 @@ export const isMarketOpen = (symbol, time = null) => {
   const utcDay = now.getUTCDay(); // 0 = Sunday, 6 = Saturday
   const utcHour = now.getUTCHours();
   
-  // 🚀 CRYPTO: Always Open (24bit/7D)
+  // 🚀 CRYPTO: Always Open (24/7)
   const cryptos = ['BTC', 'ETH', 'LTC', 'XRP', 'BCH', 'BNB', 'SOL', 'ADA', 'DOGE', 'DOT', 'MATIC', 'AVAX', 'LINK'];
   if (cryptos.some(c => normalizedSymbol.startsWith(c))) {
     return true;
   }
 
-  // 🚀 FOREX & METALS: Closed Friday 22:00 UTC to Sunday 22:00 UTC
+  // 🚀 WEEKEND CLOSURE (Forex, Metals, Indices)
   // Friday After 22:00 UTC
   if (utcDay === 5 && utcHour >= 22) return false;
   
-  // Saturday
+  // Saturday: All Day
   if (utcDay === 6) return false;
   
   // Sunday Before 22:00 UTC
   if (utcDay === 0 && utcHour < 22) return false;
+
+  // 🚀 DAILY MAINTENANCE BREAKS (Mon-Fri)
+  // Metals (XAU, XAG)
+  if (normalizedSymbol.startsWith('XAU') || normalizedSymbol.startsWith('XAG')) {
+    if (utcHour >= DAILY_BREAKS.METALS.start && utcHour < DAILY_BREAKS.METALS.end) {
+      return false;
+    }
+  }
+
+  // Indices (US30, US100, US500, GER, UK)
+  const indices = ['US', 'UK', 'GER', 'FRA', 'SPA', 'NAS', 'SPX', 'DOW'];
+  if (indices.some(i => normalizedSymbol.startsWith(i))) {
+    if (utcHour >= DAILY_BREAKS.INDICES.start && utcHour < DAILY_BREAKS.INDICES.end) {
+      return false;
+    }
+  }
   
   return true;
 };
+
 
 /**
  * Validates price freshness (MAX_AGE in seconds)
