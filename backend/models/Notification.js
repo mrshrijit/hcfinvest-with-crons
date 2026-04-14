@@ -1,54 +1,54 @@
-/**
- * Notification Model
- * Holds individual alerts, system messages, and trade results for users.
- */
-import mongoose from "mongoose";
 
-const notificationSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      index: true
-    },
-    title: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    message: {
-      type: String,
-      required: true
-    },
-    priority: {
-      type: String,
-      enum: ["low", "medium", "high"],
-      default: "low"
-    },
-    type: {
-      type: String,
-      enum: ["system", "trade", "deposit", "withdrawal", "competition"],
-      default: "system"
-    },
-    isRead: {
-      type: Boolean,
-      default: false,
-      index: true
-    },
-    metadata: {
-      type: Map,
-      of: String
-    }
+// Notification.js
+
+import mongoose from 'mongoose'
+
+const notificationSchema = new mongoose.Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
   },
-  {
-    timestamps: true
+
+  title: {
+    type: String,
+    required: true
+  },
+
+  message: {
+    type: String,
+    required: true
+  },
+
+  type: {
+    type: String,
+    enum: [
+      'TRANSFER',
+      'DEPOSIT',
+      'WITHDRAWAL',
+      'ACCOUNT',
+      'ADMIN',
+      'SYSTEM'
+    ],
+    default: 'SYSTEM'
+  },
+
+  isRead: {
+    type: Boolean,
+    default: false
+  },
+
+  transactionId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Transaction',
+    default: null
+  },
+
+  meta: {
+    type: Object,
+    default: {}
   }
-);
 
-// 🚀 Performance: Compound index for fast fetching of unread notifications
-notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
+}, { timestamps: true })
 
-const Notification = mongoose.model("Notification", notificationSchema);
-
-export default Notification;
+export default mongoose.model('Notification', notificationSchema)

@@ -46,7 +46,7 @@ import competitionLeaderboard from "./routes/competitionLeaderboard.js";
 import competitionEmailRoutes from "./routes/emailRoutes.js";
 import "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js"; 
-import notificationRoutes from "./routes/notifications.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 import chartRoutes from "./routes/chart.js";
 
 
