@@ -476,6 +476,10 @@ router.get('/open/:tradingAccountId', async (req, res) => {
   try {
     const { tradingAccountId } = req.params
 
+    if (!tradingAccountId || tradingAccountId === 'undefined' || tradingAccountId === 'null') {
+      return res.status(400).json({ success: false, message: "Invalid Trading Account ID" });
+    }
+
     const trades = await Trade.find({ 
       tradingAccountId, 
       status: 'OPEN' 
@@ -499,6 +503,10 @@ router.get('/pending/:tradingAccountId', async (req, res) => {
   try {
     const { tradingAccountId } = req.params
 
+    if (!tradingAccountId || tradingAccountId === 'undefined' || tradingAccountId === 'null') {
+      return res.status(400).json({ success: false, message: "Invalid Trading Account ID" });
+    }
+
     const trades = await Trade.find({ 
       tradingAccountId, 
       status: 'PENDING' 
@@ -521,6 +529,11 @@ router.get('/pending/:tradingAccountId', async (req, res) => {
 router.get('/history/:tradingAccountId', async (req, res) => {
   try {
     const { tradingAccountId } = req.params
+    
+    if (!tradingAccountId || tradingAccountId === 'undefined' || tradingAccountId === 'null') {
+      return res.status(400).json({ success: false, message: "Invalid Trading Account ID" });
+    }
+
     const { limit, offset = 0, startDate, endDate, filter } = req.query
 
     // Build date filter
@@ -600,6 +613,11 @@ router.get('/history/:tradingAccountId', async (req, res) => {
 router.get('/transactions/:tradingAccountId', async (req, res) => {
   try {
     const { tradingAccountId } = req.params
+    
+    if (!tradingAccountId || tradingAccountId === 'undefined' || tradingAccountId === 'null') {
+      return res.status(400).json({ success: false, message: "Invalid Trading Account ID" });
+    }
+
     const { limit = 50, offset = 0, startDate, endDate, filter } = req.query
 
     // Build date filter
@@ -685,6 +703,11 @@ router.get('/transactions/:tradingAccountId', async (req, res) => {
 router.post('/summary/:tradingAccountId', async (req, res) => {
   try {
     const { tradingAccountId } = req.params
+    
+    if (!tradingAccountId || tradingAccountId === 'undefined' || tradingAccountId === 'null') {
+       return res.status(400).json({ success: false, message: "Invalid Trading Account ID" });
+    }
+
     const { prices } = req.body // Prices object from request body
 
     // Check for regular trading account first

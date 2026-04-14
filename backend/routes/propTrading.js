@@ -122,6 +122,9 @@ router.get('/my-accounts/:userId', async (req, res) => {
 router.get('/account/:accountId', async (req, res) => {
   try {
     const { accountId } = req.params
+    if (!isValidObjectId(accountId)) {
+      return res.status(400).json({ success: false, message: 'Invalid Account ID' })
+    }
     const dashboard = await propTradingEngine.getAccountDashboard(accountId)
     
     if (!dashboard) {

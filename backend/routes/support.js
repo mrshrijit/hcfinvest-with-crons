@@ -101,7 +101,7 @@ router.post("/create", async (req, res) => {
 router.get("/user/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
-    if (!isValidObjectId(userId)) {
+    if (!isValidObjectId(userId) || userId === 'undefined' || userId === 'null') {
       return res
         .status(400)
         .json({ success: false, message: "Invalid user ID" });
