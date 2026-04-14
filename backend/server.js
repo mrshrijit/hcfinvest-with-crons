@@ -494,12 +494,30 @@ io.on("connection", (socket) => {
 app.set('io', io)
 
 // Middleware - CORS configuration for production
+const allowedOrigins = [
+  'https://trade.hcfinvest.com',
+  'https://heddgecapitals.com',
+  'https://www.heddgecapitals.com',
+  'http://localhost:5173',
+  'http://localhost:3000'
+];
+
 const corsOptions = {
-  origin: '*',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps or curl)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1 || origin.startsWith('http://localhost')) {
+      callback(null, true);
+    } else {
+      console.warn(`[CORS] Blocked request from origin: ${origin}`);
+      callback(new Error('CORS policy: Origin not allowed'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'auth-token']
 }
+
 app.use(cors(corsOptions))
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ limit: '50mb', extended: true }))
@@ -538,7 +556,7 @@ app.use('/api/banners', bannerRoutes)
 app.use('/api/carousel', carouselRoutes)
 app.use("/api/binance", binanceRoutes);
 app.use("/api/transfer", internalTransferRoutes);
-app.use("/api/admin", adminUserRoutes);
+app.use("/api/admin-users-action", adminUserRoutes);
 app.use("/api/competitions", competitionRoutes);
 app.use("/api/competition", competitionLeaderboard);
 app.use("/api/competition-email", competitionEmailRoutes);

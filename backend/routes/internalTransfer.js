@@ -4,21 +4,22 @@ import Wallet from "../models/Wallet.js";
 import TradingAccount from "../models/TradingAccount.js";
 import Transaction from "../models/Transaction.js";
 import { createNotification } from "../services/notificationService.js";
-import colors from "colors";
+
 
 const router = express.Router();
 
 router.post("/internal-transfer", async (req, res) => {
-  console.log("🚀 STEP 1: API HIT".bgGreen);
+  console.log("🚀 STEP 1: API HIT");
 
   const { userId, fromAccount, toAccount, amount } = req.body;
 
-  console.log("📦 STEP 2: Request Data:".bgGreen, {
+  console.log("📦 STEP 2: Request Data:", {
     userId,
     fromAccount,
     toAccount,
     amount,
   });
+
 
   try {
     // ✅ Normalize values (IMPORTANT FIX)
@@ -118,7 +119,7 @@ router.post("/internal-transfer", async (req, res) => {
        TRANSACTION HISTORY
     ======================== */
 
-    console.log("🧾 STEP 15: Saving transaction".bgGreen);
+    console.log("🧾 STEP 15: Saving transaction");
 
     // ✅ Wallet → Account
     if (normalizedFrom === "wallet" && normalizedTo !== "wallet") {
@@ -217,14 +218,14 @@ router.post("/internal-transfer", async (req, res) => {
       });
     }
 
-    console.log("✅ STEP 16: Transfer completed".bgGreen);
+    console.log("✅ STEP 16: Transfer completed");
 
     res.json({
       success: true,
       message: "Transfer completed successfully",
     });
   } catch (err) {
-    console.error(`🔥 ERROR: ${err.message}`.bgRed);
+    console.error(`🔥 ERROR: ${err.message}`);
 
     res.status(400).json({
       success: false,
