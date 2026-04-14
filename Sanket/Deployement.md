@@ -10,7 +10,13 @@ Login command: ssh hcfinvest@206.189.142.175
 
 testing =   hcFinvest.com2026march
 
----
+----------------------------------------------------
+143.198.106.204
+
+user - root 
+pass - hcFinvest.com2026march
+
+----------------------------------------------------
 
 
 Branch & Remote Architecture

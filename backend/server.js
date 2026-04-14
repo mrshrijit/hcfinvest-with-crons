@@ -496,11 +496,15 @@ app.set('io', io)
 // Middleware - CORS configuration for production
 const allowedOrigins = [
   'https://trade.hcfinvest.com',
+  'https://testing.hcfinvest.com',
+  'https://hcfinvest.com',
+  'https://www.hcfinvest.com',
   'https://heddgecapitals.com',
   'https://www.heddgecapitals.com',
   'http://localhost:5173',
   'http://localhost:3000'
 ];
+
 
 const corsOptions = {
   origin: (origin, callback) => {
