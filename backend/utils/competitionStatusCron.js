@@ -1,4 +1,14 @@
 import cron from "node-cron";
+
+// ─── Cron Health State (exported for /api/health/cron) ───────────────────────
+export const cronHealth = {
+  registered: true,
+  runCount: 0,
+  lastRunAt: null,
+  lastRunDurationMs: null,
+  lastError: null,
+  lastErrorAt: null
+};
 import mongoose from "mongoose";
 import axios from "axios";
 import Competition from "../models/Compitition.js";
@@ -107,6 +117,8 @@ const syncCompetitionLeaderboard = async (competitionId) => {
 
 // ✅ EVERY MINUTE CRON
 cron.schedule("* * * * *", async () => {
+  const _cronStart = Date.now();
+  cronHealth.runCount += 1;
   // console.log("🔥 MINUTE CRON STARTED:", new Date());
 
   try {
@@ -142,5 +154,10 @@ cron.schedule("* * * * *", async () => {
 
   } catch (error) {
     console.error("❌ CRON ERROR:", error);
+    cronHealth.lastError = error.message;
+    cronHealth.lastErrorAt = new Date().toISOString();
+  } finally {
+    cronHealth.lastRunAt = new Date().toISOString();
+    cronHealth.lastRunDurationMs = Date.now() - _cronStart;
   }
 });

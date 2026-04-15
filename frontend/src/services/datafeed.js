@@ -12,13 +12,13 @@ import { sanitizeBatch } from "../utils/chartSanitizer";
 // Moved to shared eventSystem.js to break circular dependency
 
 const configurationData = {
-  supported_resolutions: ["1", "5", "15", "30", "60", "120", "240", "1D", "1W", "1M"]
+  supported_resolutions: ["1", "3", "5", "15", "30", "60", "120", "240", "1D", "1W", "1M"]
 };
 
 // //sanket - Map TradingView resolution to backend timeframe format
 const formatResolution = (res) => {
   const map = {
-    '1': '1m', '5': '5m', '15': '15m', '30': '30m',
+    '1': '1m', '3': '3m', '5': '5m', '15': '15m', '30': '30m',
     '60': '1h', '120': '2h', '240': '4h', 'D': '1d', '1D': '1d', 'W': '1w', '1W': '1w', 'M': '1M', '1M': '1M'
   };
   return map[res] || res;
@@ -237,7 +237,7 @@ const Datafeed = {
         minmov: 1,
         pricescale: pricescale,
         has_intraday: true,
-        intraday_multipliers: ['1', '5', '15', '30', '60', '120', '240'],
+        intraday_multipliers: ['1', '3', '5', '15', '30', '60', '120', '240'],
         has_daily: true,
         has_weekly_and_monthly: true,
         supported_resolutions: configurationData.supported_resolutions,
@@ -366,7 +366,7 @@ const Datafeed = {
           //Sanket v2.0 - the current bucket here, subscribeBars/bootstrapLiveBar can push it as a genuinely
           //Sanket v2.0 - NEW bar that TV fully accepts for live open/high/low/close updates.
           if (firstDataRequest && bars.length > 0) {
-            const _resMsLookup = { '1m': 60000, '5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000, '2h': 7200000, '4h': 14400000, '1d': 86400000, '1w': 604800000, '1M': 2592000000 };
+            const _resMsLookup = { '1m': 60000, '3m': 180000, '5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000, '2h': 7200000, '4h': 14400000, '1d': 86400000, '1w': 604800000, '1M': 2592000000 };
             const _resMs = _resMsLookup[timeframe] || 60000;
             const _nowMs = Date.now() + (Datafeed._serverTimeOffsetMs || 0);
             const _currentBucket = Math.floor(_nowMs / _resMs) * _resMs;

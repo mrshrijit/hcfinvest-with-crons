@@ -566,12 +566,16 @@ class AllTickApiService {
     }
 
     //Sanket v2.0 - Added 2h timeframe mapping (AllTick doesn't have native 2h, use 1h and double count)
+    //Sanket v2.0 - Added 3m timeframe mapping (AllTick has no native 3m, fetch 1m and aggregate)
     const timeframeMap = {
-      '1m': 1, '5m': 2, '15m': 3, '30m': 4, '1h': 5, '2h': 5, '4h': 6, '1d': 7, '1w': 8, '1M': 9
+      '1m': 1, '3m': 1, '5m': 2, '15m': 3, '30m': 4, '1h': 5, '2h': 5, '4h': 6, '1d': 7, '1w': 8, '1M': 9
     };
     const klineType = timeframeMap[timeframe] || 1;
     //Sanket v2.0 - For 2h: fetch double the 1h candles so we can aggregate them
-    const adjustedLimit = timeframe === '2h' ? Math.min(limit * 2, 5000) : limit;
+    //Sanket v2.0 - For 3m: fetch triple the 1m candles so we can aggregate them
+    const adjustedLimit = timeframe === '2h' ? Math.min(limit * 2, 5000)
+      : timeframe === '3m' ? Math.min(limit * 3, 5000)
+      : limit;
 
     const cacheKey = `${alltickSymbol}|${timeframe}|${effectiveEndTime || 'latest'}|${limit}`;
     if (this.historyCache.has(cacheKey)) {
@@ -687,6 +691,26 @@ class AllTickApiService {
               }
             }
             candles = aggregated;
+          }
+
+          //Sanket v2.0 - Aggregate 1m candles into 3m buckets since AllTick has no native 3m kline
+          //Sanket v2.0 - Uses bucket-based aggregation (not pair-based) for clock-aligned 3m candles
+          if (timeframe === '3m' && candles.length > 1) {
+            const THREE_MIN_MS = 3 * 60 * 1000;
+            const buckets = new Map();
+            for (const c of candles) {
+              const bucket = Math.floor(c.time / THREE_MIN_MS) * THREE_MIN_MS;
+              const ex = buckets.get(bucket);
+              if (!ex) {
+                buckets.set(bucket, { time: bucket, open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume || 0 });
+              } else {
+                ex.high = Math.max(ex.high, c.high);
+                ex.low = Math.min(ex.low, c.low);
+                ex.close = c.close;
+                ex.volume += c.volume || 0;
+              }
+            }
+            candles = Array.from(buckets.values()).sort((a, b) => a.time - b.time);
           }
 
           this.historyCache.set(cacheKey, {

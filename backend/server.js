@@ -45,7 +45,7 @@ import internalTransferRoutes from "./routes/internalTransfer.js";
 import redisClient from './services/redisClient.js';
 import competitionLeaderboard from "./routes/competitionLeaderboard.js";
 import competitionEmailRoutes from "./routes/emailRoutes.js";
-import "./utils/competitionStatusCron.js";
+import { cronHealth } from "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js"; 
 import chartRoutes from "./routes/chart.js";
 import colors from "colors";
@@ -582,11 +582,30 @@ app.get('/', (req, res) => {
 
 // Health check for CI/CD pipeline
 app.get('/api/health', (req, res) => {
+  const now = Date.now();
+  const lastRunMs = cronHealth.lastRunAt ? new Date(cronHealth.lastRunAt).getTime() : null;
+  const secondsSinceLastRun = lastRunMs ? Math.floor((now - lastRunMs) / 1000) : null;
+  const cronStatus = !cronHealth.lastRunAt
+    ? 'pending' // not fired yet (within first minute of boot)
+    : secondsSinceLastRun < 90
+      ? 'healthy'
+      : 'stale'; // missed more than one cycle
+
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    version: '1.0.0'
+    uptime: Math.floor(process.uptime()),
+    version: '1.0.0',
+    cron: {
+      status: cronStatus,
+      registered: cronHealth.registered,
+      runCount: cronHealth.runCount,
+      lastRunAt: cronHealth.lastRunAt,
+      secondsSinceLastRun,
+      lastRunDurationMs: cronHealth.lastRunDurationMs,
+      lastError: cronHealth.lastError,
+      lastErrorAt: cronHealth.lastErrorAt
+    }
   })
 })
 
