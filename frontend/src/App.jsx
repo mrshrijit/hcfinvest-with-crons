@@ -54,6 +54,7 @@ import AdminCompetitionDetails from './pages/AdminCompititionDetails.jsx'
 import Switch_Account from "./pages/Switch_Account";
 import New_Dashboard from './pages/New_Dashboard.jsx'
 import Admin_Announcement from './pages/Admin_Announcement.jsx'
+import More_Notification from './pages/More_Notification.jsx'
 
 
 // ðŸ›¡ï¸ Guard to restrict admin access to admin.hcfinvest.com
@@ -179,6 +180,7 @@ function App() {
         <Route path="/challenge-dashboard" element={<ChallengeDashboardPage />} />
         <Route path="/:slug/login" element={<BrandedLogin />} />
         <Route path="/:slug/signup" element={<BrandedSignup />} />
+        <Route path="/more-notifications" element={<More_Notification />} />
       </Routes>
     </Router>
   )

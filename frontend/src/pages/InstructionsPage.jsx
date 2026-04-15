@@ -431,6 +431,8 @@
 
 // InstructionsPage.jsx
 
+// InstructionsPage.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -442,7 +444,6 @@ import {
 import { useTheme } from '../context/ThemeContext'
 import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
-import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { useSidebar } from "../context/SidebarContext";
 
 const InstructionsPage = () => {
@@ -673,21 +674,88 @@ const InstructionsPage = () => {
 
     return (
   <div className="flex min-h-screen bg-gray-100">
-    {!isMobile && <Sidebar activeMenu="Instructions" />}
-    {isMobile && <MobilePageHeader title="Instructions" />}
 
+    {/* Sidebar */}
+    <Sidebar activeMenu="Instructions" />
+
+    {/* MAIN CONTENT */}
+    {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
     <div
-      className={`flex-1 overflow-y-auto transition-all duration-300 ${
+      className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
         isMobile
-          ? "p-4 pt-20"
+          ? ""
           : sidebarExpanded
-          ? "p-6 pt-6 ml-[280px]"
-          : "p-6 pt-6 ml-[64px]"
+          ? "ml-[280px]"
+          : "ml-[64px]"
       }`}
     >
-      {!isMobile && (
-        <NavbarClient title="Instructions"  subtitle="Follow the guidelines to use the platform effectively"/>
-      )}
+
+      {/* TOP BAR */}
+      {/* {!isMobile && (
+        <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-6 text-white">
+          <h1 className="text-lg font-semibold">Instructions & Guide</h1>
+        </div>
+      )} */}
+
+                    {/* <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-3 sm:px-6 text-white">
+                      <div className="font-semibold text-sm sm:text-base">
+                        Instructions
+                      </div>
+            
+                      <div className="flex items-center gap-4 sm:gap-5">
+                        <RefreshCw size={18} className="cursor-pointer" />
+            
+                        <div className="relative">
+                          <Settings
+                            size={20}
+                            className="cursor-pointer hover:text-blue-300 transition"
+                            onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+                          />
+            
+                          {showSettingsMenu && (
+                            <div className="absolute right-0 mt-3 w-44 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-50">
+                            
+                              <button
+                                onClick={() => navigate("/profile")}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
+                              >
+                                <User size={16} />
+                                Profile
+                              </button>
+            
+                         
+                              <button className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                                <ShieldCheck size={16} />
+                                KYC
+                              </button>
+            
+                          
+                              <button
+                                onClick={toggleDarkMode}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
+                              >
+                                {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
+                                Theme
+                              </button>
+            
+                           
+                              <div className="border-t border-gray-200"></div>
+            
+                            
+                              <button
+                                onClick={handleLogout}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition"
+                              >
+                                <LogOut size={16} />
+                                Logout
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div> */}
+
+      <NavbarClient title="Instructions"  subtitle="“Follow the guidelines to use the platform effectively"/>
 
       {/* PAGE CONTENT */}
       <div className="flex-1 sm:p-6 space-y-6 overflow-y-auto">
@@ -791,4 +859,3 @@ const InstructionsPage = () => {
 }
 
 export default InstructionsPage
-

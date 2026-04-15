@@ -588,8 +588,6 @@
 
 
 
-// Account.jsx
-
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -597,18 +595,18 @@ import { TrendingUp } from "lucide-react";
 import { API_URL } from "../config/api";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
- import { useSidebar } from "../context/SidebarContext";
+import { useSidebar } from "../context/SidebarContext";
 
 export default function Account() {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
-  const { sidebarExpanded } = useSidebar();
 
   const [accounts, setAccounts] = useState([]);
   const [openTrades, setOpenTrades] = useState([]);
   const [loadingTrades, setLoadingTrades] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const { sidebarExpanded } = useSidebar();
 
   const [wallet, setWallet] = useState(null);
 
@@ -806,7 +804,7 @@ export default function Account() {
                 </button>
 
                 {showAccountDropdown && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white border rounded-xl shadow-xl z-50 overflow-hidden">
+                  <div className="absolute right-0 mt-2 w-56 bg-white border rounded-lg shadow-lg z-50">
                     {/* ✅ If no accounts */}
                     {sortedAccounts.length === 0 ? (
                       <div className="px-4 py-3 text-sm text-gray-600 text-center">
@@ -843,13 +841,8 @@ export default function Account() {
                           }`}
                         >
                           {/* Account Type */}
-                          <div className="font-medium flex items-center gap-2">
-                            {acc.isCompetition && (
-                              <span className="flex-shrink-0 bg-gradient-to-r from-amber-50 to-amber-100 text-amber-600 text-[9px] px-2 py-0.5 rounded-full border border-amber-200 font-bold tracking-wider">
-                                🏆 COMP
-                              </span>
-                            )}
-                            <span className="truncate">{acc.accountTypeId?.name || "Account"}</span>
+                          <div className="font-medium">
+                            {acc.accountTypeId?.name || "Account"}
                           </div>
 
                           {/* Account Number */}

@@ -991,10 +991,10 @@ const OrderBook = () => {
   const [customEndDate, setCustomEndDate] = useState('')
     // const { isDarkMode, toggleDarkMode } = useTheme();
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const { sidebarExpanded } = useSidebar();
   const itemsPerPage = 20
 
   const user = JSON.parse(localStorage.getItem('user') || '{}')
-  const { sidebarExpanded } = useSidebar();
 
 /* 
   useEffect(() => {
@@ -1330,6 +1330,7 @@ const OrderBook = () => {
       
       {/* Main Content */}
       {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
+
       <div
         className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
           sidebarExpanded ? "ml-[280px]" : "ml-[64px]"

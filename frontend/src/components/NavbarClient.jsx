@@ -1,4 +1,4 @@
-// NavbarClient.jsx
+﻿// NavbarClient.jsx
 
 // import { User, LogOut, Bell, Megaphone } from "lucide-react";
 // import { useNavigate } from "react-router-dom";
@@ -242,6 +242,8 @@
 
 // NavbarClient.jsx
 
+// NavbarClient.jsx
+
 import { User, LogOut, Bell, Megaphone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -334,9 +336,16 @@ const fetchNotifications = async () => {
   // ─── User re-declared here removed (moved above) ─────────────────────────────
 
   useEffect(() => {
+<<<<<<< Updated upstream
     const isValidId = user?._id && user._id !== "undefined" && user._id !== "null";
     if (isValidId) fetchNotifications();
   }, []);
+=======
+    if (user?._id) {
+      fetchNotifications();
+    }
+  }, [user?._id]);
+>>>>>>> Stashed changes
 
   const initial =
     `${user?.firstName || ""} ${user?.lastName || ""}`
@@ -590,6 +599,7 @@ const fetchNotifications = async () => {
                   ))
                 )}
               </div>
+
               {/* ✅ KNOW MORE BUTTON (ADDED HERE) */}
               <div className="p-2 border-t bg-gray-50 text-center">
                 <button

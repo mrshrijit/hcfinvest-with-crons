@@ -949,6 +949,7 @@
 
 
 // SupportPage.jsx
+// SupportPage.jsx
 
 import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
@@ -964,7 +965,6 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
-import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { useSidebar } from "../context/SidebarContext";
 
 const SupportPage = () => {
@@ -1545,24 +1545,26 @@ const SupportPage = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100">
-      {!isMobile && <Sidebar activeMenu="Support" />}
-      {isMobile && <MobilePageHeader title="Support" />}
+  {/* Sidebar */}
+  <Sidebar activeMenu="Support" />
 
-      <div
-        className={`flex-1 overflow-y-auto transition-all duration-300 ${
-          isMobile
-            ? "p-4 pt-20"
-            : sidebarExpanded
-            ? "p-6 pt-6 ml-[280px]"
-            : "p-6 pt-6 ml-[64px]"
-        }`}
-      >
-        {!isMobile && (
-          <NavbarClient
-            title="Support"
-            subtitle="Get help and resolve your queries quickly"
-          />
-        )}
+      {/* Main Content */}
+     {/* Main Content */}
+  {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
+    <div
+      className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
+        isMobile
+          ? ""
+          : sidebarExpanded
+          ? "ml-[280px]"
+          : "ml-[64px]"
+      }`}
+    >
+    
+    <NavbarClient
+      title="Support"
+      subtitle="Get help and resolve your queries quickly"
+    />
 
         {/* PAGE CONTENT */}
         <div className="space-y-6">
