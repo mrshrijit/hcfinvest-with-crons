@@ -600,6 +600,7 @@ import { useSidebar } from "../context/SidebarContext";
 export default function Account() {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
+  const [livePrices, setLivePrices] = useState({})
 
   const [accounts, setAccounts] = useState([]);
   const [openTrades, setOpenTrades] = useState([]);
@@ -691,6 +692,59 @@ export default function Account() {
       fetchOpenTrades();
     }
   }, [selectedAccount]);
+
+  useEffect(() => {
+  const fetchPrices = async () => {
+    const symbols = [...new Set(openTrades.map(t => t.symbol))]
+    if (symbols.length === 0) return
+
+    try {
+      const res = await fetch(`${API_URL}/prices/batch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbols }),
+      })
+
+      const data = await res.json()
+
+      if (data.success && data.prices) {
+        setLivePrices(data.prices)
+      }
+    } catch (e) {
+      console.error("Error fetching prices:", e)
+    }
+  }
+
+  fetchPrices()
+  const interval = setInterval(fetchPrices, 3000)
+
+  return () => clearInterval(interval)
+}, [openTrades])
+
+const calculateFloatingPnl = (trade) => {
+  const prices = livePrices[trade.symbol]
+  if (!prices || !prices.bid) return 0
+
+  const currentPrice =
+    trade.side === "BUY" ? prices.bid : prices.ask
+
+  const contractSize = getContractSize(trade.symbol)
+
+  const pnl =
+    trade.side === "BUY"
+      ? (currentPrice - trade.openPrice) * trade.quantity * contractSize
+      : (trade.openPrice - currentPrice) * trade.quantity * contractSize
+
+  return pnl - (trade.commission || 0) - (trade.swap || 0)
+}
+
+const getContractSize = (symbol) => {
+  if (symbol === "XAUUSD") return 100
+  if (symbol === "XAGUSD") return 5000
+  if (["BTCUSD", "ETHUSD"].includes(symbol)) return 1
+  return 100000
+}
+
 
   const balance = selectedAccount?.balance || 0;
   const credit = selectedAccount?.credit || 0;
@@ -926,71 +980,84 @@ export default function Account() {
                 </button>
               </div>
 
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="border-b text-gray-500">
+            <table className="w-full text-sm min-w-[600px]">
+              <thead className="border-b text-gray-500">
+                <tr>
+                  <th className="text-left py-2 px-3">Symbol</th>
+                  <th className="text-center py-2 px-3">Type</th>
+                  <th className="text-center py-2 px-3">Lots</th>
+                  <th className="text-center py-2 px-3">Entry Price</th>
+                  <th className="text-center py-2 px-3">SL / TP</th>
+                  <th className="text-center py-2 px-3">Profit</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {loadingTrades ? (
                   <tr>
-                    <th className="text-left py-2">Symbol</th>
-                    <th>Type</th>
-                    <th>Lots</th>
-                    <th>Entry Price</th>
-                    <th>SL / TP</th>
-                    <th>Profit</th>
+                    <td colSpan="6" className="text-center py-4 text-gray-500">
+                      Loading trades...
+                    </td>
                   </tr>
-                </thead>
+                ) : openTrades.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="text-center py-4 text-gray-500">
+                      No open positions
+                    </td>
+                  </tr>
+                ) : (
+                  openTrades.map((trade) => (
+                    <tr key={trade._id} className="border-b hover:bg-gray-50">
 
-                <tbody>
-                  {loadingTrades ? (
-                    <tr>
+                      {/* Symbol */}
+                      <td className="text-left px-3 py-2">{trade.symbol}</td>
+
+                      {/* Type */}
                       <td
-                        colSpan="6"
-                        className="text-center py-4 text-gray-500"
+                        className={`text-center px-3 py-2 ${
+                          trade.side === "BUY"
+                            ? "text-green-500"
+                            : "text-red-500"
+                        }`}
                       >
-                        Loading trades...
+                        {trade.side}
                       </td>
-                    </tr>
-                  ) : openTrades.length === 0 ? (
-                    <tr>
+
+                      {/* Lots */}
+                      <td className="text-center px-3 py-2">
+                        {trade.quantity}
+                      </td>
+
+                      {/* Entry Price */}
+                      <td className="text-center px-3 py-2">
+                        {trade.openPrice?.toFixed(5)}
+                      </td>
+
+                      {/* SL / TP */}
+                      <td className="text-center px-3 py-2">
+                        SL: {trade.stopLoss || "-"} <br />
+                        TP: {trade.takeProfit || "-"}
+                      </td>
+
+                      {/* Profit (LIVE PnL) */}
                       <td
-                        colSpan="6"
-                        className="text-center py-4 text-gray-500"
+                        className={`text-center px-3 py-2 font-medium ${
+                          calculateFloatingPnl(trade) >= 0
+                            ? "text-green-500"
+                            : "text-red-500"
+                        }`}
                       >
-                        No open positions
+                        {(() => {
+                          const pnl = calculateFloatingPnl(trade)
+                          return `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`
+                        })()}
                       </td>
+
                     </tr>
-                  ) : (
-                    openTrades.map((trade) => (
-                      <tr key={trade._id} className="border-b">
-                        <td>{trade.symbol}</td>
-
-                        <td
-                          className={
-                            trade.side === "BUY"
-                              ? "text-green-500"
-                              : "text-red-500"
-                          }
-                        >
-                          {trade.side}
-                        </td>
-
-                        <td>{trade.quantity}</td>
-
-                        <td>{trade.openPrice?.toFixed(5)}</td>
-
-                        <td>
-                          SL: {trade.stopLoss || "-"} <br />
-                          TP: {trade.takeProfit || "-"}
-                        </td>
-
-                        <td className="text-blue-500">
-                          {trade.realizedPnl
-                            ? `$${trade.realizedPnl.toFixed(2)}`
-                            : "Live"}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                  ))
+                )}
+              </tbody>
+            </table>
             </div>
 
             {/* ACCOUNT INFO */}

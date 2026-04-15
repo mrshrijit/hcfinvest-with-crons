@@ -1767,10 +1767,10 @@ const CopyTradePage = () => {
                     <NavbarClient title="Copy Trade" subtitle="Manage your copy trading activity"/>
         )} */}
 
-        <NavbarClient 
-  title="Copy Trade" 
-  subtitle="Manage your copy trading activity" 
-/>
+                <NavbarClient 
+                  title="Copy Trade" 
+                  subtitle="Manage your copy trading activity" 
+                />
 
         <div>
           {/* Become a Master Banner */}
@@ -1870,19 +1870,34 @@ const CopyTradePage = () => {
 
           {/* Tabs - Scrollable on mobile */}
           <div className={`flex ${isMobile ? 'gap-2 overflow-x-auto pb-2' : 'gap-4'} mb-4`}>
-            {['discover', 'subscriptions', 'trades', ...(myMasterProfile?.status === 'ACTIVE' ? ['my-followers'] : [])].map(tab => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`${isMobile ? 'px-3 py-1.5 text-xs whitespace-nowrap' : 'px-4 py-2'} rounded-lg font-medium transition-colors ${
-                  activeTab === tab ? 'bg-accent-green text-black' : isDarkMode ? 'bg-dark-800 text-gray-400 hover:text-white' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200'
-                }`}
-              >
-                {tab === 'discover' ? 'Discover' : 
-                 tab === 'subscriptions' ? 'Subscriptions' : 
-                 tab === 'trades' ? 'Trades' : 'Followers'}
-              </button>
-            ))}
+{[
+  'discover',
+  'subscriptions',
+  'trades',
+  ...(myMasterProfile?.status === 'ACTIVE' ? ['my-followers'] : [])
+].map(tab => (
+  <button
+    key={tab}
+    onClick={() => setActiveTab(tab)}
+    className={`${
+      isMobile
+        ? 'px-3 py-1.5 text-xs whitespace-nowrap'
+        : 'px-4 py-2'
+    } rounded-lg font-medium transition-all duration-200 ${
+      activeTab === tab
+        ? ' bg-blue-500 text-white '
+        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+    }`}
+  >
+    {tab === 'discover'
+      ? 'Discover'
+      : tab === 'subscriptions'
+      ? 'Subscriptions'
+      : tab === 'trades'
+      ? 'Trades'
+      : 'Followers'}
+  </button>
+))}
           </div>
 
           {/* Discover Masters */}
@@ -1910,62 +1925,95 @@ const CopyTradePage = () => {
                   <p className="text-gray-600 text-sm mt-2">Check back later for trading experts to follow</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredMasters.map(master => {
-                    const isFollowing = mySubscriptions.some(sub => sub.masterId?._id === master._id || sub.masterId === master._id)
-                    return (
-                      <div key={master._id} className={`${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'} rounded-xl p-5 border`}>
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="w-12 h-12 bg-accent-green/20 rounded-full flex items-center justify-center">
-                            <span className="text-accent-green font-bold">{master.displayName?.charAt(0)}</span>
-                          </div>
-                          <div className="flex-1">
-                            <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{master.displayName}</h3>
-                            <p className="text-gray-500 text-sm">{master.stats?.activeFollowers || 0} followers</p>
-                          </div>
-                          {isFollowing && (
-                            <span className="px-2 py-1 bg-green-500/20 text-green-500 text-xs rounded-full font-medium">
-                              Following
-                            </span>
-                          )}
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 mb-4">
-                          <div className={`${isDarkMode ? 'bg-dark-700' : 'bg-gray-50'} rounded-lg p-3`}>
-                            <p className="text-gray-500 text-xs">Win Rate</p>
-                            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{master.stats?.winRate?.toFixed(1) || 0}%</p>
-                          </div>
-                          <div className={`${isDarkMode ? 'bg-dark-700' : 'bg-gray-50'} rounded-lg p-3`}>
-                            <p className="text-gray-500 text-xs">Total Trades</p>
-                            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{master.stats?.totalTrades || 0}</p>
-                          </div>
-                          <div className={`${isDarkMode ? 'bg-dark-700' : 'bg-gray-50'} rounded-lg p-3`}>
-                            <p className="text-gray-500 text-xs">Commission</p>
-                            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{master.approvedCommissionPercentage || 0}%</p>
-                          </div>
-                          <div className={`${isDarkMode ? 'bg-dark-700' : 'bg-gray-50'} rounded-lg p-3`}>
-                            <p className="text-gray-500 text-xs">Profit</p>
-                            <p className="text-accent-green font-semibold">${master.stats?.totalProfitGenerated?.toFixed(2) || '0.00'}</p>
-                          </div>
-                        </div>
-                        {isFollowing ? (
-                          <button
-                            onClick={() => setActiveTab('subscriptions')}
-                            className="w-full bg-green-500/20 text-green-500 py-2 rounded-lg font-medium border border-green-500/50 hover:bg-green-500/30"
-                          >
-                            ✓ Following
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => { setSelectedMaster(master); setShowFollowModal(true) }}
-                            className="w-full bg-accent-green text-black py-2 rounded-lg font-medium hover:bg-accent-green/90"
-                          >
-                            Follow
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {filteredMasters.map(master => {
+    const isFollowing = mySubscriptions.some(
+      sub => sub.masterId?._id === master._id || sub.masterId === master._id
+    )
+
+    return (
+      <div
+        key={master._id}
+        className="bg-white border-gray-200 shadow-sm rounded-xl p-5 border hover:shadow-md transition"
+      >
+        {/* HEADER */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+            <span className="text-blue-600 font-bold">
+              {master.displayName?.charAt(0)}
+            </span>
+          </div>
+
+          <div className="flex-1">
+            <h3 className="font-semibold text-gray-900">
+              {master.displayName}
+            </h3>
+            <p className="text-gray-500 text-sm">
+              {master.stats?.activeFollowers || 0} followers
+            </p>
+          </div>
+
+          {isFollowing && (
+            <span className="px-2 py-1 bg-green-100 text-green-600 text-xs rounded-full font-medium">
+              Following
+            </span>
+          )}
+        </div>
+
+        {/* STATS */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="bg-gray-50 rounded-lg p-3">
+            <p className="text-gray-500 text-xs">Win Rate</p>
+            <p className="font-semibold text-gray-900">
+              {master.stats?.winRate?.toFixed(1) || 0}%
+            </p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-3">
+            <p className="text-gray-500 text-xs">Total Trades</p>
+            <p className="font-semibold text-gray-900">
+              {master.stats?.totalTrades || 0}
+            </p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-3">
+            <p className="text-gray-500 text-xs">Commission</p>
+            <p className="font-semibold text-gray-900">
+              {master.approvedCommissionPercentage || 0}%
+            </p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-3">
+            <p className="text-gray-500 text-xs">Profit</p>
+            <p className="text-green-600 font-semibold">
+              ${master.stats?.totalProfitGenerated?.toFixed(2) || "0.00"}
+            </p>
+          </div>
+        </div>
+
+        {/* BUTTON */}
+        {isFollowing ? (
+          <button
+            onClick={() => setActiveTab("subscriptions")}
+            className="w-full bg-green-100 text-green-600 py-2 rounded-lg font-medium border border-green-300 hover:bg-green-200 transition"
+          >
+            ✓ Following
+          </button>
+        ) : (
+          <button
+            onClick={() => {
+              setSelectedMaster(master)
+              setShowFollowModal(true)
+            }}
+            className="w-full bg-blue-500 text-white py-2 rounded-lg font-medium hover:bg-blue-600 transition"
+          >
+            Follow
+          </button>
+        )}
+      </div>
+    )
+  })}
+</div>
               )}
             </div>
           )}
@@ -2185,86 +2233,114 @@ const CopyTradePage = () => {
 
       {/* Follow Modal */}
       {showFollowModal && selectedMaster && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className={`bg-dark-800 rounded-xl ${isMobile ? 'p-4' : 'p-6'} w-full max-w-md border border-gray-700 max-h-[90vh] overflow-y-auto`}>
-            <h2 className="text-xl font-semibold text-white mb-4">Follow {selectedMaster.displayName}</h2>
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
+          <div className={`bg-white rounded-xl ${isMobile ? 'p-4' : 'p-6'} w-full max-w-md border border-gray-200 shadow-lg max-h-[90vh] overflow-y-auto`}>
             
+            {/* TITLE */}
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              Follow {selectedMaster.displayName}
+            </h2>
+
             <div className="space-y-4">
+
+              {/* ACCOUNT */}
               <div>
-                <label className="text-gray-400 text-sm mb-1 block">Trading Account</label>
+                <label className="text-gray-600 text-sm mb-1 block">
+                  Trading Account
+                </label>
                 <select
                   value={selectedAccount}
                   onChange={(e) => setSelectedAccount(e.target.value)}
-                  className="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-400"
                 >
                   {accounts.map(acc => (
-                    <option key={acc._id} value={acc._id}>{acc.accountId} - ${acc.balance?.toFixed(2)}</option>
+                    <option key={acc._id} value={acc._id}>
+                      {acc.accountId} - ${acc.balance?.toFixed(2)}
+                    </option>
                   ))}
                 </select>
               </div>
 
+              {/* COPY MODE */}
               <div>
-                <label className="text-gray-400 text-sm mb-1 block">Copy Mode</label>
+                <label className="text-gray-600 text-sm mb-1 block">
+                  Copy Mode
+                </label>
                 <select
                   value={copyMode}
                   onChange={(e) => {
                     setCopyMode(e.target.value)
-                    // Set appropriate default value based on mode
                     if (e.target.value === 'FIXED_LOT') setCopyValue('0.01')
                     else if (e.target.value === 'MULTIPLIER') setCopyValue('1')
-                    else setCopyValue('10') // Max lot size for balance/equity based
+                    else setCopyValue('10')
                   }}
-                  className="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-400"
                 >
                   <option value="FIXED_LOT">Fixed Lot Size</option>
-                  <option value="BALANCE_BASED">Balance Based (Proportional)</option>
-                  <option value="EQUITY_BASED">Equity Based (Proportional)</option>
+                  <option value="BALANCE_BASED">Balance Based</option>
+                  <option value="EQUITY_BASED">Equity Based</option>
                   <option value="MULTIPLIER">Multiplier</option>
                 </select>
+
                 <p className="text-gray-500 text-xs mt-1">
-                  {copyMode === 'FIXED_LOT' && 'Use a fixed lot size for every copied trade'}
-                  {copyMode === 'BALANCE_BASED' && 'Lot = Master Lot × (Your Balance / Master Balance)'}
-                  {copyMode === 'EQUITY_BASED' && 'Lot = Master Lot × (Your Equity / Master Equity)'}
-                  {copyMode === 'MULTIPLIER' && 'Lot = Master Lot × Your Multiplier'}
+                  {copyMode === 'FIXED_LOT' && 'Use fixed lot size for each trade'}
+                  {copyMode === 'BALANCE_BASED' && 'Based on your balance proportion'}
+                  {copyMode === 'EQUITY_BASED' && 'Based on your equity proportion'}
+                  {copyMode === 'MULTIPLIER' && 'Multiply master lot'}
                 </p>
               </div>
 
+              {/* VALUE INPUT */}
               <div>
-                <label className="text-gray-400 text-sm mb-1 block">
-                  {copyMode === 'FIXED_LOT' ? 'Lot Size' : 
-                   copyMode === 'MULTIPLIER' ? 'Multiplier Value' : 'Max Lot Size'}
+                <label className="text-gray-600 text-sm mb-1 block">
+                  {copyMode === 'FIXED_LOT'
+                    ? 'Lot Size'
+                    : copyMode === 'MULTIPLIER'
+                    ? 'Multiplier'
+                    : 'Max Lot Size'}
                 </label>
+
                 <input
                   type="number"
                   value={copyValue}
                   onChange={(e) => setCopyValue(e.target.value)}
                   min={copyMode === 'MULTIPLIER' ? '0.1' : '0.01'}
                   step={copyMode === 'MULTIPLIER' ? '0.1' : '0.01'}
-                  className="w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-400"
                 />
+
                 <p className="text-gray-500 text-xs mt-1">
-                  {copyMode === 'FIXED_LOT' && 'Each copied trade will use this fixed lot size'}
-                  {copyMode === 'BALANCE_BASED' && 'Maximum lot size limit (e.g., Master $1000 trades 1 lot, you have $500 → you get 0.5 lot)'}
-                  {copyMode === 'EQUITY_BASED' && 'Maximum lot size limit (e.g., Master $1000 equity trades 1 lot, you have $1500 → you get 1.5 lot)'}
-                  {copyMode === 'MULTIPLIER' && 'Multiply master lot by this value (e.g., 2 = double the lot size)'}
+                  {copyMode === 'FIXED_LOT' && 'Fixed lot per trade'}
+                  {copyMode === 'BALANCE_BASED' && 'Max lot based on balance'}
+                  {copyMode === 'EQUITY_BASED' && 'Max lot based on equity'}
+                  {copyMode === 'MULTIPLIER' && 'Multiplier applied to master'}
                 </p>
               </div>
 
-              <div className="bg-dark-700 rounded-lg p-3">
-                <p className="text-gray-400 text-sm">Commission: <span className="text-white">{selectedMaster.approvedCommissionPercentage}%</span> of daily profit</p>
+              {/* COMMISSION */}
+              <div className="bg-gray-50 rounded-lg p-3 border">
+                <p className="text-gray-600 text-sm">
+                  Commission:{" "}
+                  <span className="text-gray-900 font-medium">
+                    {selectedMaster.approvedCommissionPercentage}%
+                  </span>{" "}
+                  of daily profit
+                </p>
               </div>
             </div>
 
+            {/* BUTTONS */}
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowFollowModal(false)}
-                className="flex-1 bg-dark-700 text-white py-2 rounded-lg hover:bg-dark-600"
+                className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition"
               >
                 Cancel
               </button>
+
               <button
                 onClick={handleFollow}
-                className="flex-1 bg-accent-green text-black py-2 rounded-lg font-medium hover:bg-accent-green/90"
+                className="flex-1 bg-blue-500 text-white py-2 rounded-lg font-medium hover:bg-blue-600 transition"
               >
                 Start Following
               </button>

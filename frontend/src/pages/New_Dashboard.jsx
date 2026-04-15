@@ -1973,8 +1973,8 @@ const defaultBanner = [
                 <CircleDollarSign className="text-green-600" />
               </div>
             </div>
-            <h3 className="text-gray-500 text-sm">Total Balance</h3>
-            <p className="text-xl font-bold">
+            <h3 className="text-gray-500 text-sm font-bold">Total Balance</h3>
+            <p className="text-2xl font-bold">
               ${totalLiveBalance.toLocaleString()}
             </p>
           </div>
@@ -1986,8 +1986,8 @@ const defaultBanner = [
                 <BarChart2 className="text-blue-600" />
               </div>
             </div>
-            <h3 className="text-gray-500 text-sm">Current Equity</h3>
-            <p className="text-xl font-bold">
+            <h3 className="text-gray-500 text-sm font-bold">Current Equity</h3>
+            <p className="text-2xl font-bold">
               ${totalLiveEquity.toLocaleString()}
             </p>
           </div>
@@ -1999,8 +1999,8 @@ const defaultBanner = [
                 <Wallet className="text-orange-600" />
               </div>
             </div>
-            <h3 className="text-gray-500 text-sm">Wallet Balance</h3>
-            <p className="text-xl font-bold">${walletBalance}</p>
+            <h3 className="text-gray-500 text-sm font-bold">Wallet Balance</h3>
+            <p className="text-2xl font-bold">${walletBalance}</p>
           </div>
         </div>
 
@@ -2023,7 +2023,7 @@ const defaultBanner = [
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-green-100 text-green-600">
                     ↓
                   </div>
-                  <p className="text-sm font-medium">Deposit</p>
+                  <p className="text-sm font-bold ">Deposit</p>
                   <p className="text-xs text-gray-500">Add funds instantly</p>
                 </div>
 
@@ -2035,7 +2035,7 @@ const defaultBanner = [
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-blue-100 text-blue-600">
                     ↑
                   </div>
-                  <p className="text-sm font-medium">Withdraw</p>
+                  <p className="text-sm font-bold">Withdraw</p>
                   <p className="text-xs text-gray-500">Cash out your profits</p>
                 </div>
 
@@ -2047,7 +2047,7 @@ const defaultBanner = [
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-orange-100 text-orange-600">
                     ⇄
                   </div>
-                  <p className="text-sm font-medium">Transfer</p>
+                  <p className="text-sm font-bold">Transfer</p>
                   <p className="text-xs text-gray-500">Between accounts</p>
                 </div>
 
@@ -2064,7 +2064,7 @@ const defaultBanner = [
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-purple-100 text-purple-600">
                     👤
                   </div>
-                  <p className="text-sm font-medium">Account</p>
+                  <p className="text-sm font-bold">Account</p>
                   <p className="text-xs text-gray-500">Manage your accounts</p>
                 </div>
               </div>

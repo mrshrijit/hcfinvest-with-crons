@@ -1523,25 +1523,25 @@ const OrderBook = () => {
                       </div>
 
                       {/* Date Filters */}
-                      {[
-                        { key: 'all', label: 'All' },
-                        { key: 'today', label: 'Today' },
-                        { key: 'week', label: 'This Week' },
-                        { key: 'month', label: 'This Month' },
-                        { key: 'year', label: 'This Year' }
-                      ].map(filter => (
-                        <button
-                          key={filter.key}
-                          onClick={() => { setHistoryFilter(filter.key); setCurrentPage(1) }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                            historyFilter === filter.key 
-                              ? 'bg-accent-green text-black' 
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
-                        >
-                          {filter.label}
-                        </button>
-                      ))}
+                    {[
+                      { key: 'all', label: 'All' },
+                      { key: 'today', label: 'Today' },
+                      { key: 'week', label: 'This Week' },
+                      { key: 'month', label: 'This Month' },
+                      { key: 'year', label: 'This Year' }
+                    ].map(filter => (
+                      <button
+                        key={filter.key}
+                        onClick={() => { setHistoryFilter(filter.key); setCurrentPage(1) }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          historyFilter === filter.key 
+                            ? 'bg-blue-500 text-white' 
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    ))}
                       
                       {/* Custom Date Picker */}
                       <div className="flex items-center gap-2 ml-2">
@@ -1594,62 +1594,130 @@ const OrderBook = () => {
                               <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">P&L/Amount</th>
                             </tr>
                           </thead>
-                          <tbody>
-                            {getPaginatedHistory().map((item) => (
-                              <tr key={item._id} className="border-b border-gray-200 hover:bg-gray-50">
-                                <td className="py-3 px-4 text-gray-400 text-xs">{formatDate(item.closedAt || item.createdAt)}</td>
-                                <td className="py-3 px-4">
-                                  {item.historyType === 'trade' ? (
-                                    <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-xs">Trade</span>
-                                  ) : (
-                                    <span className={`px-2 py-1 rounded text-xs ${
-                                      item.type === 'Deposit' ? 'bg-green-500/20 text-green-400' :
-                                      item.type === 'Withdrawal' ? 'bg-red-500/20 text-red-400' :
-                                      'bg-blue-500/20 text-blue-400'
-                                    }`}>{item.type}</span>
-                                  )}
-                                </td>
-                                <td className="py-3 px-4 text-white font-medium">
-                                  {item.historyType === 'trade' ? item.symbol : (item.paymentMethod || 'Wallet')}
-                                </td>
-                                <td className="py-3 px-4">
-                                  {item.historyType === 'trade' ? (
-                                    <span className={`flex items-center gap-1 ${item.side === 'BUY' ? 'text-green-500' : 'text-red-500'}`}>
-                                      {item.side === 'BUY' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-                                      {item.side}
-                                    </span>
-                                  ) : (
-                                    <span className="text-gray-400">{item.paymentMethod || '-'}</span>
-                                  )}
-                                </td>
-                                <td className="py-3 px-4 text-white">
-                                  {item.historyType === 'trade' ? item.quantity : `$${item.amount?.toFixed(2)}`}
-                                </td>
-                                <td className="py-3 px-4 text-gray-400">
-                                  {item.historyType === 'trade' ? item.openPrice?.toFixed(5) : (
-                                    <span className={`px-2 py-0.5 rounded text-xs ${
-                                      item.status === 'Approved' || item.status === 'Completed' ? 'bg-green-500/20 text-green-400' :
-                                      item.status === 'Rejected' ? 'bg-red-500/20 text-red-400' :
-                                      'bg-yellow-500/20 text-yellow-400'
-                                    }`}>{item.status}</span>
-                                  )}
-                                </td>
-                                <td className="py-3 px-4 text-gray-400">
-                                  {item.historyType === 'trade' ? item.closePrice?.toFixed(5) : '-'}
-                                </td>
-                                <td className={`py-3 px-4 font-medium ${
-                                  item.historyType === 'trade' 
-                                    ? ((item.realizedPnl || 0) >= 0 ? 'text-green-500' : 'text-red-500')
-                                    : (item.type === 'Deposit' || item.type === 'Transfer_From_Account' ? 'text-green-500' : 'text-red-500')
-                                }`}>
-                                  {item.historyType === 'trade' 
-                                    ? `${(item.realizedPnl || 0) >= 0 ? '+' : ''}$${(item.realizedPnl || 0).toFixed(2)}`
-                                    : `${item.type === 'Deposit' || item.type === 'Transfer_From_Account' ? '+' : '-'}$${item.amount?.toFixed(2)}`
-                                  }
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
+                            <tbody>
+                              {getPaginatedHistory().map((item) => (
+                                <tr
+                                  key={item._id}
+                                  className="border-b border-gray-200 hover:bg-gray-50"
+                                >
+                                  {/* DATE */}
+                                  <td className="py-3 px-4 text-gray-500 text-xs">
+                                    {formatDate(item.closedAt || item.createdAt)}
+                                  </td>
+
+                                  {/* TYPE */}
+                                  <td className="py-3 px-4">
+                                    {item.historyType === "trade" ? (
+                                      <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs">
+                                        Trade
+                                      </span>
+                                    ) : (
+                                      <span
+                                        className={`px-2 py-1 rounded text-xs ${
+                                          item.type === "Deposit"
+                                            ? "bg-green-100 text-green-600"
+                                            : item.type === "Withdrawal"
+                                            ? "bg-red-100 text-red-600"
+                                            : "bg-blue-100 text-blue-600"
+                                        }`}
+                                      >
+                                        {item.type}
+                                      </span>
+                                    )}
+                                  </td>
+
+                                  {/* SYMBOL / DETAILS */}
+                                  <td className="py-3 px-4 text-gray-900 font-medium">
+                                    {item.historyType === "trade"
+                                      ? item.symbol
+                                      : item.paymentMethod || "Wallet"}
+                                  </td>
+
+                                  {/* SIDE / METHOD */}
+                                  <td className="py-3 px-4">
+                                    {item.historyType === "trade" ? (
+                                      <span
+                                        className={`flex items-center gap-1 ${
+                                          item.side === "BUY"
+                                            ? "text-green-600"
+                                            : "text-red-600"
+                                        }`}
+                                      >
+                                        {item.side === "BUY" ? (
+                                          <TrendingUp size={14} />
+                                        ) : (
+                                          <TrendingDown size={14} />
+                                        )}
+                                        {item.side}
+                                      </span>
+                                    ) : (
+                                      <span className="text-gray-600">
+                                        {item.paymentMethod || "-"}
+                                      </span>
+                                    )}
+                                  </td>
+
+                                  {/* QTY / AMOUNT */}
+                                  <td className="py-3 px-4 text-gray-900">
+                                    {item.historyType === "trade"
+                                      ? item.quantity
+                                      : `$${item.amount?.toFixed(2)}`}
+                                  </td>
+
+                                  {/* OPEN / STATUS */}
+                                  <td className="py-3 px-4 text-gray-600">
+                                    {item.historyType === "trade" ? (
+                                      item.openPrice?.toFixed(5)
+                                    ) : (
+                                      <span
+                                        className={`px-2 py-0.5 rounded text-xs ${
+                                          item.status === "Approved" ||
+                                          item.status === "Completed"
+                                            ? "bg-green-100 text-green-600"
+                                            : item.status === "Rejected"
+                                            ? "bg-red-100 text-red-600"
+                                            : "bg-yellow-100 text-yellow-600"
+                                        }`}
+                                      >
+                                        {item.status}
+                                      </span>
+                                    )}
+                                  </td>
+
+                                  {/* CLOSE */}
+                                  <td className="py-3 px-4 text-gray-600">
+                                    {item.historyType === "trade"
+                                      ? item.closePrice?.toFixed(5)
+                                      : "-"}
+                                  </td>
+
+                                  {/* P&L */}
+                                  <td
+                                    className={`py-3 px-4 font-medium ${
+                                      item.historyType === "trade"
+                                        ? (item.realizedPnl || 0) >= 0
+                                          ? "text-green-600"
+                                          : "text-red-600"
+                                        : item.type === "Deposit" ||
+                                          item.type === "Transfer_From_Account"
+                                        ? "text-green-600"
+                                        : "text-red-600"
+                                    }`}
+                                  >
+                                    {item.historyType === "trade"
+                                      ? `${(item.realizedPnl || 0) >= 0 ? "+" : ""}$${(
+                                          item.realizedPnl || 0
+                                        ).toFixed(2)}`
+                                      : `${
+                                          item.type === "Deposit" ||
+                                          item.type === "Transfer_From_Account"
+                                            ? "+"
+                                            : "-"
+                                        }$${item.amount?.toFixed(2)}`}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
                         </table>
 
                         {/* Pagination */}

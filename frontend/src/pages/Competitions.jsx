@@ -1,4 +1,4 @@
-// New_Compition.jsx
+﻿// New_Compition.jsx
 import {
   Trophy,
   Users,
@@ -1111,49 +1111,49 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
           )}
 
 
-{insufficientDialogOpen && (
-  <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-    
-    <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[360px]">
-      
-      <h2 className="text-xl font-bold text-red-600 mb-4">
-        âŒ Insufficient Balance
-      </h2>
+          {insufficientDialogOpen && (
+            <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+              
+              <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[360px]">
+                
+                <h2 className="text-xl font-bold text-red-600 mb-4">
+                  ! Insufficient Balance
+                </h2>
 
-      <p className="text-gray-700 mb-4">
-        You don't have enough balance to join this competition.
-      </p>
+                <p className="text-gray-700 mb-4">
+                  You don't have enough balance to join this competition.
+                </p>
 
-      <p className="text-sm text-gray-500">
-        Please add funds to your wallet and try again.
-      </p>
+                <p className="text-sm text-gray-500">
+                  Please add funds to your wallet and try again.
+                </p>
 
-      <div className="flex gap-3 mt-5">
-        
-        {/* Close Button */}
-        <button
-          onClick={() => setInsufficientDialogOpen(false)}
-          className="flex-1 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
-        >
-          Cancel
-        </button>
+                <div className="flex gap-3 mt-5">
+                  
+                  {/* Close Button */}
+                  <button
+                    onClick={() => setInsufficientDialogOpen(false)}
+                    className="flex-1 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
+                  >
+                    Cancel
+                  </button>
 
-        {/* Add Funds Button */}
-        <button
-          onClick={() => {
-            setInsufficientDialogOpen(false);
-            navigate("/wallet"); // ðŸ”¥ change route if needed
-          }}
-          className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-        >
-          Add Funds
-        </button>
+                  {/* Add Funds Button */}
+                  <button
+                    onClick={() => {
+                      setInsufficientDialogOpen(false);
+                      navigate("/wallet"); // ðŸ”¥ change route if needed
+                    }}
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
+                    Add Funds
+                  </button>
 
-      </div>
+                </div>
 
-    </div>
-  </div>
-)}
+              </div>
+            </div>
+          )}
           
 
             {/* ðŸ”¥ LEADERBOARD HEADER */}
@@ -1803,7 +1803,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         )}
       </div>
 
-{/* ðŸ”¥ RULES DIALOG */}
+{/* RULES DIALOG */}
 {openRules && (
   <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
     
@@ -1821,7 +1821,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         
         {/* LEFT */}
         <div className="bg-gray-50 border rounded-xl p-4">
-          <h3 className="font-semibold mb-3 text-lg">Competition Rules</h3>
+          <h3 className="font-semibold mb-3 text-lg text-red-500">Competition Rules</h3>
 
           <ul className="text-sm text-gray-600 space-y-1">
             {[
@@ -1835,7 +1835,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
               "KYC required for winners",
               "Organizer may update rules anytime"
             ].map((rule, i) => (
-              <li key={i}>â€¢ {rule}</li>
+              <li className="font-bold" key={i}>•  {rule}</li>
             ))}
           </ul>
         </div>
@@ -1855,7 +1855,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
               "Bug exploitation = disqualification",
               "Suspicious activity may remove user"
             ].map((rule, i) => (
-              <li key={i}>â€¢ {rule}</li>
+              <li className="font-bold" key={i}>•  {rule}</li>
             ))}
           </ul>
         </div>
