@@ -264,9 +264,12 @@ const NavbarClient = ({ title, subtitle }) => {
 
   const [newNotifIds, setNewNotifIds] = useState([]);
   const [hasNewNotif, setHasNewNotif] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0); // ✅ driven from DB, not localStorage
 
   const notifRef = useRef(null);
   const bellRef = useRef(null);
+  const announcementBtnRef = useRef(null);
+  const announcementDropRef = useRef(null);
 
   /* 
 const fetchNotifications = async () => {
@@ -292,42 +295,48 @@ const fetchNotifications = async () => {
     }
   };
 
+  // ─── User (declared first so fetchNotifications can safely reference it) ──────
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem("user") || "{}");
+  } catch {
+    user = {};
+  }
+
   const fetchNotifications = async () => {
     try {
-      const res = await axios.get(`${API_URL}/notifications/${user?._id}`);
+      const isValidId = user?._id && user._id !== "undefined" && user._id !== "null";
+      if (!isValidId) return;
 
-      const data = res.data || [];
+      const res = await axios.get(`${API_URL}/notifications/${user._id}`);
+
+      // ✅ Bug #4 Fixed: new route returns { notifications, unreadCount }
+      const { notifications: data = [], unreadCount = 0 } = res.data || {};
       setNotifications(data);
 
-      const lastSeen = localStorage.getItem("lastSeenNotification");
-
-      if (data.length > 0) {
-        const latest = new Date(data[0].createdAt).getTime();
-
-        if (!lastSeen || latest > Number(lastSeen)) {
-          setHasNewNotif(true);
-
-          const newItems = data.filter(
-            (item) =>
-              new Date(item.createdAt).getTime() > Number(lastSeen || 0),
-          );
-
-          setNewNotifIds(newItems.map((item) => item._id));
-        }
+      // ✅ Bug #2 Fixed: use DB unreadCount, not localStorage timestamp hack
+      if (unreadCount > 0) {
+        setHasNewNotif(true);
+        setUnreadCount(unreadCount);
+        // Track IDs of unread items for the NEW badge inside the list
+        const unreadIds = data.filter(n => !n.isRead).map(n => n._id);
+        setNewNotifIds(unreadIds);
+      } else {
+        setHasNewNotif(false);
+        setUnreadCount(0);
+        setNewNotifIds([]);
       }
     } catch (err) {
-      console.log("Error fetching notifications", err);
+      console.error("[Notifications] Error fetching:", err.message);
     }
   };
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  // ─── User re-declared here removed (moved above) ─────────────────────────────
 
   useEffect(() => {
-    // Robust check: ensure user._id exists and is not the string "undefined" or "null"
     const isValidId = user?._id && user._id !== "undefined" && user._id !== "null";
-    if (isValidId) {
-      fetchNotifications();
-    }
-  }, [user?._id]);
+    if (isValidId) fetchNotifications();
+  }, []);
 
   const initial =
     `${user?.firstName || ""} ${user?.lastName || ""}`
@@ -386,23 +395,26 @@ const fetchNotifications = async () => {
     fetchAnnouncements();
   }, []);
 
-  // ✅ Close dropdowns on outside click
+  // ✅ Fixed: each dropdown closed independently — no cross-ref null short-circuit
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (
-        notifRef.current &&
-        !notifRef.current.contains(e.target) &&
-        bellRef.current &&
-        !bellRef.current.contains(e.target)
-      ) {
-        setNotifOpen(false);
-        setNotifBellOpen(false);
+      // Close bell notification dropdown
+      if (notifBellOpen) {
+        const insideBellBtn = bellRef.current?.contains(e.target);
+        const insideBellDrop = notifRef.current?.contains(e.target);
+        if (!insideBellBtn && !insideBellDrop) setNotifBellOpen(false);
+      }
+      // Close announcement dropdown
+      if (notifOpen) {
+        const insideAnnBtn = announcementBtnRef.current?.contains(e.target);
+        const insideAnnDrop = announcementDropRef.current?.contains(e.target);
+        if (!insideAnnBtn && !insideAnnDrop) setNotifOpen(false);
       }
     };
-
-    window.addEventListener("click", handleClickOutside);
-    return () => window.removeEventListener("click", handleClickOutside);
-  }, []);
+    // mousedown fires before click so dropdown closes before any re-render
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [notifBellOpen, notifOpen]);
 
   useEffect(() => {
     if (!user?._id) return;
@@ -476,6 +488,7 @@ const fetchNotifications = async () => {
       });
 
       setHasNewNotif(true);
+      setUnreadCount(prev => prev + 1); // ✅ increment live count
       setNewNotifIds((prev) => [data._id, ...prev]);
     });
 
@@ -508,20 +521,20 @@ const fetchNotifications = async () => {
               // 🔥 CLOSE ANNOUNCEMENT PANEL
               setNotifOpen(false);
 
-              // ✅ mark as seen
-              if (notifications.length > 0) {
-                const latest = new Date(notifications[0].createdAt).getTime();
-
-                localStorage.setItem("lastSeenNotification", latest);
+              // ✅ Bug #3 Fixed: actually mark as read in DB
+              if (notifications.length > 0 && user?._id) {
+                axios.patch(`${API_URL}/notifications/read-all/${user._id}`).catch(() => {});
                 setHasNewNotif(false);
+                setUnreadCount(0);        // ✅ clear live count
+                setNewNotifIds([]);        // ✅ Bug #8 Fixed: clear NEW labels
               }
             }}
-            className="p-2 rounded-full bg-gray-200 hover:bg-gray-200 transition cursor-pointer"
+            className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 cursor-pointer"
           >
-            <Bell size={20} className="text-gray-700" />
+            <Bell size={17} className="text-gray-600" strokeWidth={1.8} />
             {hasNewNotif && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-semibold">
-                1
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] flex items-center justify-center rounded-full font-bold shadow-sm leading-none">
+                {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </div>
@@ -593,8 +606,8 @@ const fetchNotifications = async () => {
           )}
         </div>
 
-        {/* 🔔 ANNOUNCEMENT BELL */}
-        <div className="relative">
+        {/* 🔔 ANNOUNCEMENT BUTTON */}
+        <div className="relative" ref={announcementBtnRef}>
           <div
             onClick={(e) => {
               e.stopPropagation();
@@ -615,21 +628,22 @@ const fetchNotifications = async () => {
                 // ❌ IMPORTANT: removed setNewIds([])
               }
             }}
-            className="p-2 rounded-full bg-gray-200 hover:bg-gray-200 transition cursor-pointer"
+            className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 cursor-pointer"
           >
-            <Megaphone size={20} className="text-gray-700" />
+            <Megaphone size={17} className="text-gray-600" strokeWidth={1.8} />
           </div>
 
           {/* 🔴 SHOW ONLY 1 */}
           {hasNew && (
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-semibold">
-              1
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] flex items-center justify-center rounded-full font-bold shadow-sm leading-none">
+              {newIds.length > 99 ? '99+' : newIds.length}
             </span>
           )}
 
           {/* 🔽 ANNOUNCEMENT DROPDOWN */}
           {notifOpen && (
             <div
+              ref={announcementDropRef}
               onClick={(e) => e.stopPropagation()}
               className="absolute mt-3 w-[92vw] max-w-sm 
              left-1/2 -translate-x-1/2 
