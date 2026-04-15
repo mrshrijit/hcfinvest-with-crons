@@ -336,16 +336,10 @@ const fetchNotifications = async () => {
   // ─── User re-declared here removed (moved above) ─────────────────────────────
 
   useEffect(() => {
-<<<<<<< Updated upstream
-    const isValidId = user?._id && user._id !== "undefined" && user._id !== "null";
-    if (isValidId) fetchNotifications();
-  }, []);
-=======
     if (user?._id) {
       fetchNotifications();
     }
   }, [user?._id]);
->>>>>>> Stashed changes
 
   const initial =
     `${user?.firstName || ""} ${user?.lastName || ""}`
