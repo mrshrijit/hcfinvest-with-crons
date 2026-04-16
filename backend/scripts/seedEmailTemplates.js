@@ -106,6 +106,38 @@ function hcfShell(heading, bodyHTML, opts = {}) {
 </html>`
 }
 
+// Sanket v2.0 - EXACT EXNESS UI REPLICATION
+// Recreates the stark, professional financial statement look from the provided image.
+function exnessStatementShell(contentHTML) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: "Times New Roman", Times, serif; color: #000; font-size: 13px; line-height: 1.2; margin: 20px; }
+    .header-table { width: 100%; margin-bottom: 20px; }
+    .header-title { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+    .section-title { font-weight: bold; margin-top: 15px; margin-bottom: 5px; }
+    .data-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+    .data-table th { background-color: #c0c0c0; text-align: left; padding: 2px 5px; font-weight: normal; border: 1px solid #fff; }
+    .data-table td { padding: 2px 5px; border: none; }
+    .no-trans { text-align: center; padding: 5px; font-style: normal; }
+    .summary-table { width: 100%; margin-top: 10px; }
+    .summary-row td { padding: 1px 0; }
+    .summary-label { text-align: right; font-weight: bold; padding-right: 10px !important; width: 80%; }
+    .summary-value { text-align: right; width: 20%; }
+    .ac-summary { width: 100%; margin-top: 30px; }
+    .ac-summary td { width: 50%; vertical-align: top; }
+    .footer { font-size: 11px; color: #333; margin-top: 40px; text-align: center; border-top: 1px solid #ccc; padding-top: 5px; }
+    .sign-off { margin-top: 40px; }
+  </style>
+</head>
+<body>
+  ${contentHTML}
+</body>
+</html>`
+}
+
 //Sanket v2.0 - Helper to build a styled detail table used across transaction/status emails
 function detailTable(rows) {
   const rowsHTML = rows.map(([label, value]) =>
@@ -680,37 +712,157 @@ const defaultTemplates = [
   {
     name: 'Daily Trade Report',
     slug: 'daily-trade-report',
-    subject: 'Daily Trade Report - {{date}} - HC Finvest',
+    subject: 'Daily Confirmation - {{date}} - {{account_no}}',
     category: 'notification',
     isSystem: true,
-    description: 'Daily summary of trading activity sent to users.',
+    description: 'Comprehensive daily trading confirmation and account summary.',
     placeholders: [
-      { key: 'user_name', description: 'User first name', example: 'John' },
-      { key: 'date', description: 'Report date', example: '2026-04-16' },
-      { key: 'total_trades', description: 'Total trades closed today', example: '5' },
-      { key: 'total_pnl', description: 'Total Profit/Loss for the day', example: '$120.50' },
-      { key: 'balance', description: 'Current account balance', example: '$10,250.00' },
-      { key: 'equity', description: 'Current account equity', example: '$10,300.25' },
-      { key: 'trades_table_html', description: 'HTML table containing trade details', example: '<table>...</table>' }
+      { key: 'account_no', description: 'Trading account number', example: '106033419' },
+      { key: 'client_name', description: 'User name', example: 'John Doe' },
+      { key: 'currency', description: 'Account currency', example: 'USD' },
+      { key: 'date', description: 'Report date', example: '2026.04.16' },
+      { key: 'datetime', description: 'Report generation time', example: '2026.04.16 21:00' },
+      { key: 'deals_rows_html', description: 'HTML rows for Deals section', example: '<tr>...</tr>' },
+      { key: 'positions_rows_html', description: 'HTML rows for Positions section', example: '<tr>...</tr>' },
+      { key: 'working_orders_rows_html', description: 'HTML rows for Working Orders section', example: '<tr>...</tr>' },
+      { key: 'closed_pnl', description: 'Total closed profit/loss', example: '120.50' },
+      { key: 'deposit_withdrawal', description: 'Net deposits/withdrawals', example: '-200.00' },
+      { key: 'floating_pnl', description: 'Total floating pnl', example: '0.00' },
+      { key: 'prev_balance', description: 'Balance at start of day', example: '10203.40' },
+      { key: 'prev_equity', description: 'Equity at start of day', example: '10203.40' },
+      { key: 'balance', description: 'Current balance', example: '10123.90' },
+      { key: 'equity', description: 'Current equity', example: '10123.90' },
+      { key: 'margin', description: 'Margin requirements', example: '0.00' },
+      { key: 'available_margin', description: 'Available margin', example: '10123.90' }
     ],
-    htmlContent: hcfShell('Daily Trade Report - {{date}}', `
-      <p>Hello, <strong>{{user_name}}</strong></p>
-      <p>Here is your daily trading summary for {{date}}.</p>
+    htmlContent: exnessStatementShell(`
+      <div class="header-title">HC Finvest (Heddge Capitals)</div>
       
-      <p><strong>Performance Summary:</strong></p>
-      ${detailTable([
-        ['Total Trades Closed', '{{total_trades}}'],
-        ['Net Profit/Loss', '<span style="font-weight:bold;">{{total_pnl}}</span>'],
-        ['Current Balance', '{{balance}}'],
-        ['Current Equity', '{{equity}}']
-      ])}
+      <table class="header-table">
+        <tr>
+          <td>A/C No: <strong>{{account_no}}</strong></td>
+          <td>Name: <strong>{{client_name}}</strong></td>
+          <td>Currency: <strong>{{currency}}</strong></td>
+          <td align="right"><strong>{{datetime}}</strong></td>
+        </tr>
+      </table>
+
+      <!-- DEALS SECTION -->
+      <div class="section-title">Deals:</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Open Time</th>
+            <th>Ticket</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Item</th>
+            <th>Price</th>
+            <th>Order</th>
+            <th>Comment</th>
+            <th>Entry</th>
+            <th>Commission</th>
+            <th>Fee</th>
+            <th>Swap</th>
+            <th>Profit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{deals_rows_html}}
+        </tbody>
+      </table>
       
-      <p><strong>Closed Trades Details:</strong></p>
-      <div style="overflow-x:auto; margin: 20px 0;">
-        {{trades_table_html}}
+      <table class="summary-table">
+        <tr class="summary-row"><td class="summary-label">Closed P/L:</td><td class="summary-value">{{closed_pnl}}</td></tr>
+        <tr class="summary-row"><td class="summary-label">Deposit/Withdrawal:</td><td class="summary-value">{{deposit_withdrawal}}</td></tr>
+        <tr class="summary-row"><td class="summary-label">Total:</td><td class="summary-value">{{deposit_withdrawal}}</td></tr>
+      </table>
+
+      <!-- POSITIONS SECTION -->
+      <div class="section-title">Positions:</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Open Time</th>
+            <th>Ticket</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Item</th>
+            <th>Price</th>
+            <th>S / L</th>
+            <th>T / P</th>
+            <th>Market Price</th>
+            <th>Swap</th>
+            <th>Profit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{positions_rows_html}}
+        </tbody>
+      </table>
+      <table class="summary-table">
+        <tr class="summary-row"><td class="summary-label">Floating P/L:</td><td class="summary-value">{{floating_pnl}}</td></tr>
+      </table>
+
+      <!-- WORKING ORDERS SECTION -->
+      <div class="section-title">Working Orders:</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Open Time</th>
+            <th>Ticket</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Item</th>
+            <th>Price</th>
+            <th>S / L</th>
+            <th>T / P</th>
+            <th>Market Price</th>
+            <th>Comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{working_orders_rows_html}}
+        </tbody>
+      </table>
+
+      <!-- A/C SUMMARY SECTION -->
+      <table class="ac-summary">
+        <tr>
+          <td>
+            <table width="100%">
+              <tr class="summary-row"><td align="left">Closed Trade P/L:</td><td align="right">{{closed_pnl}}</td></tr>
+              <tr class="summary-row"><td align="left">Deposit/Withdrawal:</td><td align="right">{{deposit_withdrawal}}</td></tr>
+              <tr class="summary-row"><td align="left">Total Credit Facility:</td><td align="right">0.00</td></tr>
+              <tr class="summary-row"><td align="left">Round Commission:</td><td align="right">0.00</td></tr>
+              <tr class="summary-row"><td align="left">Instant Commission:</td><td align="right">0.00</td></tr>
+              <tr class="summary-row"><td align="left">Additional Operations:</td><td align="right">0.00</td></tr>
+              <tr class="summary-row"><td align="left">Fee:</td><td align="right">0.00</td></tr>
+            </table>
+          </td>
+          <td style="padding-left: 20px;">
+            <table width="100%">
+              <tr class="summary-row"><td align="left">Previous Ledger Balance:</td><td align="right">{{prev_balance}}</td></tr>
+              <tr class="summary-row"><td align="left">Previous Equity:</td><td align="right">{{prev_equity}}</td></tr>
+              <tr class="summary-row"><td align="left">Balance:</td><td align="right">{{balance}}</td></tr>
+              <tr class="summary-row"><td align="left">Equity:</td><td align="right">{{equity}}</td></tr>
+              <tr class="summary-row"><td align="left">Floating P/L:</td><td align="right">{{floating_pnl}}</td></tr>
+              <tr class="summary-row"><td align="left">Margin Requirements:</td><td align="right">{{margin}}</td></tr>
+              <tr class="summary-row"><td align="left">Available Margin:</td><td align="right">{{available_margin}}</td></tr>
+              <tr class="summary-row"><td align="left">Total:</td><td align="right">{{deposit_withdrawal}}</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sign-off">
+        Best Regards<br>
+        Accounts Department
       </div>
-      
-      <p style="margin-top:20px;">Review your detailed history and manage your positions from the trading terminal.</p>
+
+      <div class="footer">
+        Please report to us within 24 hours if this statement is incorrect. Otherwise this statement will be considered to be confirmed by you.
+      </div>
     `)
   }
 ]
