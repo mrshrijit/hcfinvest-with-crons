@@ -6,16 +6,17 @@ import emailService from './emailService.js';
 import alltickApiService from './alltickApiService.js';
 
 /**
- * TradeReportService handles the generation and delivery of MT5-style daily trading confirmation statements.
- * Designed to replicate the professional "Exness" layout with precise accounting of deals, positions, and orders.
+ * TradeReportService handles the generation and delivery of per-account daily statements.
+ * It strictly processes Real (isDemo: false) accounts with daily activity and provides 
+ * a professional "Account ID -" based confirmation.
  */
 class TradeReportService {
   /**
-   * Generates and sends daily trade reports to all users with activity.
+   * Generates and sends daily trade reports for all active REAL accounts.
    * @param {Date} date Optional date to report for (defaults to today)
    */
   async generateDailyReports(date = new Date()) {
-    console.log('📊 Starting Detailed Daily Trade Statement Generation...');
+    console.log('📊 Starting Per-Account Daily Statement Generation...');
     
     const reportDateStart = new Date(date);
     reportDateStart.setHours(0, 0, 0, 0); 
@@ -24,44 +25,59 @@ class TradeReportService {
     reportDateEnd.setHours(23, 59, 59, 999);
 
     try {
-      // Find all users who are "active" today:
-      // 1. Had a trade closed today
-      // 2. Currently have an open position
-      // 3. Currently have a pending order
-      // 4. Had a financial transaction today
-      const [closedUserIds, openUserIds, pendingUserIds, transactionUserIds] = await Promise.all([
-        Trade.distinct('userId', { status: 'CLOSED', closedAt: { $gte: reportDateStart, $lte: reportDateEnd } }),
-        Trade.distinct('userId', { status: 'OPEN' }),
-        Trade.distinct('userId', { status: 'PENDING' }),
-        Transaction.distinct('userId', { status: 'Completed', updatedAt: { $gte: reportDateStart, $lte: reportDateEnd } })
+      // 1. Identify all REAL accounts with activity today or current open/pending state
+      // Activity covers: 
+      // - Closed trades today
+      // - Transactions today
+      // - Any currently open position
+      // - Any currently pending order
+      const [closedAccountIds, transactionAccountIds, openAccountIds, pendingAccountIds] = await Promise.all([
+        Trade.distinct('tradingAccountId', { status: 'CLOSED', closedAt: { $gte: reportDateStart, $lte: reportDateEnd } }),
+        Transaction.distinct('tradingAccountId', { status: 'Completed', updatedAt: { $gte: reportDateStart, $lte: reportDateEnd } }),
+        Trade.distinct('tradingAccountId', { status: 'OPEN' }),
+        Trade.distinct('tradingAccountId', { status: 'PENDING' })
       ]);
 
-      const activeUserIds = [...new Set([...closedUserIds, ...openUserIds, ...pendingUserIds, ...transactionUserIds])];
+      const activeAccountIds = [...new Set([
+        ...closedAccountIds, 
+        ...transactionAccountIds, 
+        ...openAccountIds, 
+        ...pendingAccountIds
+      ])];
+
+      // 2. Fetch the actual accounts, strictly filtering for REAL accounts and Active status
+      const activeRealAccounts = await TradingAccount.find({
+        _id: { $in: activeAccountIds },
+        isDemo: false,
+        status: { $ne: 'Closed' }
+      }).populate('userId');
+
+      console.log(`Found ${activeRealAccounts.length} Real accounts with activity/state on ${reportDateStart.toDateString()}.`);
       
-      console.log(`Found ${activeUserIds.length} users with any activity/state on ${reportDateStart.toDateString()}.`);
-      
-      if (activeUserIds.length === 0) {
-        console.log('No activity found. Skipping reports.');
+      if (activeRealAccounts.length === 0) {
+        console.log('No Real account activity found. Skipping reports.');
         return { success: true, count: 0 };
       }
 
-      // Sync live prices for the entire run
+      // Sync live prices once for the batch
       const livePrices = await alltickApiService.getAllPrices();
 
       const batchSize = 50;
       let processedCount = 0;
       
-      for (let i = 0; i < activeUserIds.length; i += batchSize) {
-        const batchIds = activeUserIds.slice(i, i + batchSize);
-        const users = await User.find({ _id: { $in: batchIds } });
+      for (let i = 0; i < activeRealAccounts.length; i += batchSize) {
+        const batch = activeRealAccounts.slice(i, i + batchSize);
         
-        await Promise.all(users.map(user => this.sendDetailedStatementToUser(user, reportDateStart, reportDateEnd, livePrices)));
+        await Promise.all(batch.map(account => {
+          if (!account.userId) return Promise.resolve();
+          return this.sendDetailedStatementToAccount(account, reportDateStart, reportDateEnd, livePrices);
+        }));
         
-        processedCount += users.length;
-        console.log(`Progress: ${processedCount}/${activeUserIds.length} statements processed.`);
+        processedCount += batch.length;
+        console.log(`Progress: ${processedCount}/${activeRealAccounts.length} account statements processed.`);
       }
 
-      console.log('✅ Detailed Daily Statement Generation completed successfully.');
+      console.log('✅ Per-Account Daily Statements completed successfully.');
       return { success: true, count: processedCount };
       
     } catch (error) {
@@ -71,28 +87,25 @@ class TradeReportService {
   }
 
   /**
-   * Aggregates multi-source data and sends the MT5-style statement
+   * Aggregates data for a specific account and sends the MT5-style statement
    */
-  async sendDetailedStatementToUser(user, startDate, endDate, livePrices) {
+  async sendDetailedStatementToAccount(account, startDate, endDate, livePrices) {
     try {
-      // 1. Fetch Data
-      const [closedTrades, transactions, openTrades, pendingTrades, accounts] = await Promise.all([
-        Trade.find({ userId: user._id, status: 'CLOSED', closedAt: { $gte: startDate, $lte: endDate } }).sort({ closedAt: 1 }),
-        Transaction.find({ userId: user._id, status: 'Completed', updatedAt: { $gte: startDate, $lte: endDate } }).sort({ updatedAt: 1 }),
-        Trade.find({ userId: user._id, status: 'OPEN' }).sort({ createdAt: 1 }),
-        Trade.find({ userId: user._id, status: 'PENDING' }).sort({ createdAt: 1 }),
-        TradingAccount.find({ userId: user._id, isDemo: false, status: { $ne: 'Closed' } })
+      const user = account.userId;
+      
+      // 1. Fetch Data Filtering strictly by the specific tradingAccountId
+      const [closedTrades, transactions, openTrades, pendingTrades] = await Promise.all([
+        Trade.find({ tradingAccountId: account._id, status: 'CLOSED', closedAt: { $gte: startDate, $lte: endDate } }).sort({ closedAt: 1 }),
+        Transaction.find({ 
+          $or: [{ tradingAccountId: account._id }, { toTradingAccountId: account._id }, { fromTradingAccountId: account._id }],
+          status: 'Completed', 
+          updatedAt: { $gte: startDate, $lte: endDate } 
+        }).sort({ updatedAt: 1 }),
+        Trade.find({ tradingAccountId: account._id, status: 'OPEN' }).sort({ createdAt: 1 }),
+        Trade.find({ tradingAccountId: account._id, status: 'PENDING' }).sort({ createdAt: 1 })
       ]);
 
-      if (accounts.length === 0) return; // Only for live trading accounts
-
-      // For simplicity, we aggregate metrics across all live accounts (unified statement)
-      // Standard production usually handles one account per statement, but here we unify for the user.
-      const accountNo = accounts[0].accountNo || 'N/A';
-      const currency = accounts[0].currency || 'USD';
-      const currentBalance = accounts.reduce((sum, acc) => sum + (acc.balance || 0), 0);
-      
-      // 2. Calculate Floating PnL and Margin
+      // 2. Calculate Floating PnL and Margin for this account
       let totalFloatingPnl = 0;
       let totalMarginUsed = 0;
       
@@ -111,24 +124,33 @@ class TradeReportService {
         totalMarginUsed += (t.marginUsed || 0);
       });
 
+      const currentBalance = account.balance || 0;
       const currentEquity = currentBalance + totalFloatingPnl;
       const availableMargin = Math.max(0, currentEquity - totalMarginUsed);
 
       // 3. Financial Logic for Deals and Summary
       const closedTradePnl = closedTrades.reduce((sum, t) => sum + (t.realizedPnl || 0), 0);
+      
+      // Calculate net deposits/withdrawals/transfers for this specific account
       const netFinancials = transactions.reduce((sum, tx) => {
-        if (tx.type === 'Deposit') return sum + tx.amount;
-        if (tx.type === 'Withdrawal') return sum - tx.amount;
+        // If it's a deposit or transfer-in to this account
+        if (tx.type === 'Deposit' || tx.type === 'Transfer_To_Account' || tx.type === 'Account_Transfer_In') {
+          return sum + tx.amount;
+        }
+        // If it's a withdrawal or transfer-out from this account
+        if (tx.type === 'Withdrawal' || tx.type === 'Transfer_From_Account' || tx.type === 'Account_Transfer_Out') {
+          return sum - tx.amount;
+        }
         return sum;
       }, 0);
 
-      // Previous Balance Calculation
-      // prev_balance = current_balance - today_realized_pnl - net_deposits
+      // Previous Balance Calculation (Back-calc)
+      // prev_balance = current_balance - today_realized_pnl - net_financials
       const prevBalance = currentBalance - closedTradePnl - netFinancials;
-      const prevEquity = prevBalance; // Simplified start-of-day equity assumption
+      const prevEquity = prevBalance; // Assumption for start-of-day
 
       // 4. Generate HTML Rows
-      const dealsRows = this._buildDealsHtml(closedTrades, transactions);
+      const dealsRows = this._buildDealsHtml(closedTrades, transactions, account._id);
       const positionsRows = this._buildPositionsHtml(openTrades, livePrices);
       const workingOrdersRows = this._buildWorkingOrdersHtml(pendingTrades);
 
@@ -142,9 +164,9 @@ class TradeReportService {
         userId: user._id,
         templateSlug: 'daily-trade-report',
         data: {
-          account_no: accountNo,
+          account_no: account.accountId, // 8-digit identification number
           client_name: `${user.firstName} ${user.lastName || ''}`,
-          currency: currency,
+          currency: account.currency || 'USD',
           date: displayDate,
           datetime: displayDateTime,
           deals_rows_html: dealsRows,
@@ -162,13 +184,14 @@ class TradeReportService {
         },
         category: 'notification',
         metadata: {
-          type: 'daily_confirmation',
+          type: 'daily_confirmation_account',
+          accountId: account.accountId,
           reportDate: startDate.toISOString()
         }
       });
 
     } catch (err) {
-      console.error(`Failed to send detailed statement to ${user.email}:`, err.message);
+      console.error(`Failed to send per-account statement for account ID: ${account.accountId}:`, err.message);
     }
   }
 
@@ -177,31 +200,39 @@ class TradeReportService {
     const diff = trade.side === 'BUY' ? (currentPrice - trade.openPrice) : (trade.openPrice - currentPrice);
     
     // Default contract sizes for HCF
-    let contractSize = 100000; // Standard Forex
+    let contractSize = trade.contractSize || 100000; 
     if (trade.symbol.includes('XAU') || trade.symbol.includes('XAG')) contractSize = 100;
-    if (trade.symbol.includes('BTC') || trade.symbol.includes('ETH')) contractSize = 1;
 
     return diff * trade.quantity * contractSize;
   }
 
-  _buildDealsHtml(trades, transactions) {
+  _buildDealsHtml(trades, transactions, currentAccountId) {
     if (trades.length === 0 && transactions.length === 0) {
       return '<tr><td colspan="13" class="no-trans">No transactions</td></tr>';
     }
 
     let html = '';
     
-    // Transactions (Deposits/Withdrawals)
+    // Transactions
     transactions.forEach(tx => {
-      const type = tx.type === 'Deposit' ? 'balance' : 'balance'; // MT5 uses 'balance' for financial ops
+      let profit = 0;
+      let signPrefix = '';
+      
+      // Determine if it was an inflow or outflow relative to THIS account
+      if (tx.tradingAccountId?.toString() === currentAccountId.toString() || 
+          tx.toTradingAccountId?.toString() === currentAccountId.toString()) {
+        profit = tx.amount;
+      } else {
+        profit = -tx.amount;
+      }
+
       const ticket = tx.transactionId || 'N/A';
-      const comment = (tx.type === 'Deposit' ? 'D-' : 'W-') + (tx.transactionRef || ticket);
-      const profit = tx.type === 'Deposit' ? tx.amount : -tx.amount;
+      const comment = (profit >= 0 ? 'D-' : 'W-') + (tx.transactionRef || ticket);
       
       html += `<tr>
         <td>${tx.updatedAt.toISOString().slice(0, 19).replace('T', ' ').replace(/-/g, '.')}</td>
         <td>${ticket}</td>
-        <td>${type}</td>
+        <td>balance</td>
         <td></td><td></td><td></td><td></td>
         <td>${comment}</td>
         <td></td><td>0.00</td><td>0.00</td><td>0.00</td>
