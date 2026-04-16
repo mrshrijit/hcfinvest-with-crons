@@ -676,6 +676,42 @@ const defaultTemplates = [
         ['TX Hash', '{{txn_hash}}']
       ])}
     `)
+  },
+  {
+    name: 'Daily Trade Report',
+    slug: 'daily-trade-report',
+    subject: 'Daily Trade Report - {{date}} - HC Finvest',
+    category: 'notification',
+    isSystem: true,
+    description: 'Daily summary of trading activity sent to users.',
+    placeholders: [
+      { key: 'user_name', description: 'User first name', example: 'John' },
+      { key: 'date', description: 'Report date', example: '2026-04-16' },
+      { key: 'total_trades', description: 'Total trades closed today', example: '5' },
+      { key: 'total_pnl', description: 'Total Profit/Loss for the day', example: '$120.50' },
+      { key: 'balance', description: 'Current account balance', example: '$10,250.00' },
+      { key: 'equity', description: 'Current account equity', example: '$10,300.25' },
+      { key: 'trades_table_html', description: 'HTML table containing trade details', example: '<table>...</table>' }
+    ],
+    htmlContent: hcfShell('Daily Trade Report - {{date}}', `
+      <p>Hello, <strong>{{user_name}}</strong></p>
+      <p>Here is your daily trading summary for {{date}}.</p>
+      
+      <p><strong>Performance Summary:</strong></p>
+      ${detailTable([
+        ['Total Trades Closed', '{{total_trades}}'],
+        ['Net Profit/Loss', '<span style="font-weight:bold;">{{total_pnl}}</span>'],
+        ['Current Balance', '{{balance}}'],
+        ['Current Equity', '{{equity}}']
+      ])}
+      
+      <p><strong>Closed Trades Details:</strong></p>
+      <div style="overflow-x:auto; margin: 20px 0;">
+        {{trades_table_html}}
+      </div>
+      
+      <p style="margin-top:20px;">Review your detailed history and manage your positions from the trading terminal.</p>
+    `)
   }
 ]
 

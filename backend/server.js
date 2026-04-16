@@ -49,6 +49,7 @@ import { cronHealth } from "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js"; 
 import chartRoutes from "./routes/chart.js";
 import colors from "colors";
+import './utils/dailyTradeReportCron.js';
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
