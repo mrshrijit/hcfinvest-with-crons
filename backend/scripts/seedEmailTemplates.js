@@ -281,10 +281,10 @@ const defaultTemplates = [
       <p>Welcome to HC Finvest! Your account has been successfully created and you're all set to start trading.</p>
       <p><strong>Your Account Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Password', '{{password}}']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Password', '{{password}}']
+    ])}
       <p>For your security, please change your password after your first login.</p>
     `)
   },
@@ -328,13 +328,13 @@ const defaultTemplates = [
       <p>Your deposit request has been successfully received and is currently under review.</p>
       <p><strong>Deposit Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Amount', '{{amount}}'],
-        ['Payment Method', '{{method}}'],
-        ['Transaction ID', '{{txn_id}}'],
-        ['Status', '<span style="color:#e67e22;font-weight:bold;">Pending</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Amount', '{{amount}}'],
+      ['Payment Method', '{{method}}'],
+      ['Transaction ID', '{{txn_id}}'],
+      ['Status', '<span style="color:#e67e22;font-weight:bold;">Pending</span>']
+    ])}
       <p style="margin-top:20px;"><strong>Note:</strong> For your security, please change your password after your first login.</p>
     `)
   },
@@ -358,13 +358,13 @@ const defaultTemplates = [
       <p>Your withdrawal request has been successfully received and is currently being processed.</p>
       <p><strong>Withdrawal Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Amount', '{{amount}}'],
-        ['Payment Method', '{{method}}'],
-        ['Transaction ID', '{{txn_id}}'],
-        ['Status', '<span style="color:#e67e22;font-weight:bold;">Pending</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Amount', '{{amount}}'],
+      ['Payment Method', '{{method}}'],
+      ['Transaction ID', '{{txn_id}}'],
+      ['Status', '<span style="color:#e67e22;font-weight:bold;">Pending</span>']
+    ])}
       <p style="margin-top:20px;"><strong>Note:</strong> Withdrawal processing may take up to 24 hours.</p>
     `)
   },
@@ -388,13 +388,13 @@ const defaultTemplates = [
       <p>Great news! Your deposit has been approved and the funds have been credited to your trading account.</p>
       <p><strong>Deposit Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Amount', '{{amount}}'],
-        ['Payment Method', '{{method}}'],
-        ['Transaction ID', '{{txn_id}}'],
-        ['Status', '<span style="color:#16a34a;font-weight:bold;">Approved</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Amount', '{{amount}}'],
+      ['Payment Method', '{{method}}'],
+      ['Transaction ID', '{{txn_id}}'],
+      ['Status', '<span style="color:#16a34a;font-weight:bold;">Approved</span>']
+    ])}
     `)
   },
 
@@ -417,13 +417,13 @@ const defaultTemplates = [
       <p>Your withdrawal request has been approved and is being processed for payout.</p>
       <p><strong>Withdrawal Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Amount', '{{amount}}'],
-        ['Payment Method', '{{method}}'],
-        ['Transaction ID', '{{txn_id}}'],
-        ['Status', '<span style="color:#16a34a;font-weight:bold;">Approved</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Amount', '{{amount}}'],
+      ['Payment Method', '{{method}}'],
+      ['Transaction ID', '{{txn_id}}'],
+      ['Status', '<span style="color:#16a34a;font-weight:bold;">Approved</span>']
+    ])}
     `)
   },
 
@@ -451,12 +451,12 @@ const defaultTemplates = [
       <p>{{message}}</p>
       <p><strong>Transaction Details:</strong></p>
       ${detailTable([
-        ['Transaction ID', '{{transaction_id}}'],
-        ['Type', '{{transaction_type}}'],
-        ['Amount', '{{amount}}'],
-        ['Status', '{{status}}'],
-        ['Processed At', '{{processed_at}}']
-      ])}
+      ['Transaction ID', '{{transaction_id}}'],
+      ['Type', '{{transaction_type}}'],
+      ['Amount', '{{amount}}'],
+      ['Status', '{{status}}'],
+      ['Processed At', '{{processed_at}}']
+    ])}
     `)
   },
 
@@ -479,11 +479,11 @@ const defaultTemplates = [
       <p>Your KYC verification request has been received and is currently under review by our compliance team.</p>
       <p><strong>Submission Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Document Type', '{{document_type}}'],
-        ['Status', '<span style="color:#e67e22;font-weight:bold;">Under Review</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Document Type', '{{document_type}}'],
+      ['Status', '<span style="color:#e67e22;font-weight:bold;">Under Review</span>']
+    ])}
       <p>You will be notified once the review is complete. This usually takes 1-2 business days.</p>
     `)
   },
@@ -504,10 +504,10 @@ const defaultTemplates = [
       <p>Congratulations! Your KYC verification has been approved. You now have full access to all trading features.</p>
       <p><strong>Verification Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Status', '<span style="color:#16a34a;font-weight:bold;">Verified</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Status', '<span style="color:#16a34a;font-weight:bold;">Verified</span>']
+    ])}
     `)
   },
 
@@ -528,9 +528,9 @@ const defaultTemplates = [
       <p>Your KYC verification status has been updated.</p>
       <p><strong>Details:</strong></p>
       ${detailTable([
-        ['Status', '{{status}}'],
-        ['Reason', '{{reason}}']
-      ])}
+      ['Status', '{{status}}'],
+      ['Reason', '{{reason}}']
+    ])}
     `)
   },
 
@@ -555,11 +555,11 @@ const defaultTemplates = [
       <p>Your withdrawal method has been reviewed.</p>
       <p><strong>Details:</strong></p>
       ${detailTable([
-        ['Method Type', '{{method_type}}'],
-        ['Account', '{{account_label}}'],
-        ['Status', '{{status}}'],
-        ['Reason', '{{reason}}']
-      ])}
+      ['Method Type', '{{method_type}}'],
+      ['Account', '{{account_label}}'],
+      ['Status', '{{status}}'],
+      ['Reason', '{{reason}}']
+    ])}
     `)
   },
 
@@ -586,11 +586,11 @@ const defaultTemplates = [
       <p>{{message}}</p>
       <p><strong>Ticket Details:</strong></p>
       ${detailTable([
-        ['Ticket ID', '{{ticket_id}}'],
-        ['Subject', '{{ticket_subject}}'],
-        ['Category', '{{ticket_category}}'],
-        ['Status', '{{ticket_status}}']
-      ])}
+      ['Ticket ID', '{{ticket_id}}'],
+      ['Subject', '{{ticket_subject}}'],
+      ['Category', '{{ticket_category}}'],
+      ['Status', '{{ticket_status}}']
+    ])}
     `)
   },
 
@@ -615,10 +615,10 @@ const defaultTemplates = [
       <p>{{intro}}</p>
       <p><strong>IB Details:</strong></p>
       ${detailTable([
-        ['Status', '{{status}}'],
-        ['Assigned Plan', '{{plan_name}}'],
-        ['Reason / Note', '{{reason}}']
-      ])}
+      ['Status', '{{status}}'],
+      ['Assigned Plan', '{{plan_name}}'],
+      ['Reason / Note', '{{reason}}']
+    ])}
     `)
   },
 
@@ -643,13 +643,13 @@ const defaultTemplates = [
       <p>Congratulations! You have successfully joined a trading competition.</p>
       <p><strong>Competition Details:</strong></p>
       ${detailTable([
-        ['Full Name', '{{user_name}}'],
-        ['Email', '{{email}}'],
-        ['Competition', '{{competition_name}}'],
-        ['Start Date', '{{start_date}}'],
-        ['End Date', '{{end_date}}'],
-        ['Status', '<span style="color:#16a34a;font-weight:bold;">Joined</span>']
-      ])}
+      ['Full Name', '{{user_name}}'],
+      ['Email', '{{email}}'],
+      ['Competition', '{{competition_name}}'],
+      ['Start Date', '{{start_date}}'],
+      ['End Date', '{{end_date}}'],
+      ['Status', '<span style="color:#16a34a;font-weight:bold;">Joined</span>']
+    ])}
       <p>Good luck and trade wisely!</p>
     `)
   },
@@ -671,10 +671,10 @@ const defaultTemplates = [
       <p>Your spot has been confirmed successfully. Get ready to compete!</p>
       <p><strong>Competition Details:</strong></p>
       ${detailTable([
-        ['Competition', '{{competition_name}}'],
-        ['Start Date', '{{start_date}}'],
-        ['Status', '<span style="color:#16a34a;font-weight:bold;">Joined</span>']
-      ])}
+      ['Competition', '{{competition_name}}'],
+      ['Start Date', '{{start_date}}'],
+      ['Status', '<span style="color:#16a34a;font-weight:bold;">Joined</span>']
+    ])}
       <p>Good luck and trade wisely!</p>
     `)
   },
@@ -701,12 +701,12 @@ const defaultTemplates = [
       <p>Your crypto {{transaction_type}} has been updated.</p>
       <p><strong>Transaction Details:</strong></p>
       ${detailTable([
-        ['Type', '{{transaction_type}}'],
-        ['Amount', '{{amount}}'],
-        ['Currency', '{{currency}}'],
-        ['Status', '{{status}}'],
-        ['TX Hash', '{{txn_hash}}']
-      ])}
+      ['Type', '{{transaction_type}}'],
+      ['Amount', '{{amount}}'],
+      ['Currency', '{{currency}}'],
+      ['Status', '{{status}}'],
+      ['TX Hash', '{{txn_hash}}']
+    ])}
     `)
   },
   {
@@ -717,7 +717,7 @@ const defaultTemplates = [
     isSystem: true,
     description: 'Comprehensive daily trading confirmation and account summary.',
     placeholders: [
-      { key: 'account_no', description: 'Trading account number', example: '106033419' },
+      { key: 'account_no', description: 'Trading account ID', example: '106033419' },
       { key: 'client_name', description: 'User name', example: 'John Doe' },
       { key: 'currency', description: 'Account currency', example: 'USD' },
       { key: 'date', description: 'Report date', example: '2026.04.16' },
@@ -736,11 +736,11 @@ const defaultTemplates = [
       { key: 'available_margin', description: 'Available margin', example: '10123.90' }
     ],
     htmlContent: exnessStatementShell(`
-      <div class="header-title">HC Finvest (Heddge Capitals)</div>
+      <div class="header-title">HC Finvest (Heddge Capitals Wealth Management LLC)</div>
       
       <table class="header-table">
         <tr>
-          <td>A/C No: <strong>{{account_no}}</strong></td>
+          <td>Account ID - <strong>{{account_no}}</strong></td>
           <td>Name: <strong>{{client_name}}</strong></td>
           <td>Currency: <strong>{{currency}}</strong></td>
           <td align="right"><strong>{{datetime}}</strong></td>
