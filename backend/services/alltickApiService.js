@@ -28,44 +28,12 @@ class AllTickApiService {
     // ✅ ELITE Resilience: Initialize memory cache (v7.77)
     this.prices = {};
     
-    //Sanket v2.0 - Removed .i suffix convention from symbolMap keys for system-wide consistency
-    this.symbolMap = {
-      // Forex
-      'EURUSD': 'EURUSD', 'GBPUSD': 'GBPUSD', 'USDJPY': 'USDJPY', 'USDCHF': 'USDCHF', 
-      'AUDUSD': 'AUDUSD', 'NZDUSD': 'NZDUSD', 'USDCAD': 'USDCAD', 'EURGBP': 'EURGBP', 
-      'EURJPY': 'EURJPY', 'GBPJPY': 'GBPJPY', 'EURAUD': 'EURAUD', 'EURCAD': 'EURCAD', 
-      'EURCHF': 'EURCHF', 'AUDJPY': 'AUDJPY', 'CADJPY': 'CADJPY', 'CHFJPY': 'CHFJPY', 
-      'AUDNZD': 'AUDNZD', 'AUDCAD': 'AUDCAD', 'CADCHF': 'CADCHF', 'NZDJPY': 'NZDJPY', 
-      'GBPAUD': 'GBPAUD', 'GBPCAD': 'GBPCAD', 'GBPCHF': 'GBPCHF', 'GBPNZD': 'GBPNZD', 
-      'AUDCHF': 'AUDCHF', 'NZDCAD': 'NZDCAD', 'NZDCHF': 'NZDCHF', 'EURNZD': 'EURNZD',
-
-      // Metals & Commodities
-      'XAUUSD': 'XAUUSD',
-      'XAGUSD': 'XAGUSD',
-      'USOIL': 'USOIL',
-      'UKOIL': 'UKOIL',
-      'NGAS': 'NGAS',
-      'COPPER': 'COPPER',
-
-      // Cryptocurrencies (AllTick uses USDT pairings)
-      'BTCUSD': 'BTCUSDT',
-      'ETHUSD': 'ETHUSDT',
-      'BNBUSD': 'BNBUSDT',
-      'SOLUSD': 'SOLUSDT',
-      'DOGEUSD': 'DOGEUSDT',
-      'LTCUSD': 'LTCUSDT',
-      'XRPUSD': 'XRPUSDT',
-      'ADAUSD': 'ADAUSDT',
-
-      // Indices
-      'US30': 'US30',
-      'US500': 'US500',
-      'US100': 'US100',
-      'UK100': 'UK100',
-      'DE30': 'GER30',
-      'FR40': 'FRA40',
-      'ES35': 'SPA35'
-    };
+    //Sanket v2.0 - UNIFIED: Build symbolMap directly from SYMBOL_REGISTRY source of truth.
+    // This ensures History and Live streams always use verified provider codes.
+    this.symbolMap = {};
+    Object.entries(SYMBOL_REGISTRY).forEach(([key, meta]) => {
+      this.symbolMap[key] = meta.providerCode;
+    });
 
     //Sanket v2.0 - Build reverseSymbolMap: AllTick symbol -> App symbol (no .i suffix)
     this.reverseSymbolMap = {};
@@ -84,7 +52,7 @@ class AllTickApiService {
     this.lastAcceptedMidBySymbol = new Map();
     this.lastAcceptedTsBySymbol = new Map();
     this.pendingSpikeBySymbol = new Map();
-    this.unsupportedSymbols = new Set();
+    this.unsupportedSymbols = new Set(); // Reset for Business plan
     
     // Periodically clear old cache entries (5 minute TTL)
     setInterval(() => {
@@ -96,18 +64,47 @@ class AllTickApiService {
       }
     }, 60000);
 
-    // REST Request Queue
-    this.restQueue = Promise.resolve();
+    // REST Parallel Concurrency Control ($199 Business Plan)
+    this.maxConcurrentRest = 5;
+    this.activeRestCount = 0;
+    this.restWaitingRoom = [];
+    this.lastRestAt = 0;
+    this.restIntervalMs = 50; // Optimized for 10-15 RPS
 
     //Sanket v2.0 - Seed spike filter baseline from Redis on startup.
     // Prevents first bad tick from becoming the baseline after PM2 restart.
     this.seedSpikeBaselinesFromRedis();
 
-    // 🚀 NEW: Authoritative Backend Heartbeat (keeps charts moving)
-    this.startProactiveHeartbeat();
+    // CandleEngine now handles all real-time candle state — no heartbeat needed
   }
 
-  //Sanket v2.0 - On startup, read existing prices from Redis to populate spike filter baselines.
+    // 🚀 NEW: Parallel REST Queue Management ($199 Business Upgrade)
+    async acquireRestSlot() {
+      return new Promise((resolve) => {
+        this.restWaitingRoom.push(resolve);
+        this.processRestQueue();
+      });
+    }
+
+    processRestQueue() {
+      const now = Date.now();
+      if (this.activeRestCount < this.maxConcurrentRest && 
+          this.restWaitingRoom.length > 0 && 
+          (now - this.lastRestAt >= this.restIntervalMs)) {
+        
+        this.activeRestCount++;
+        this.lastRestAt = now;
+        const resolve = this.restWaitingRoom.shift();
+        resolve();
+      }
+
+      // If more work remains but we are throttled, check again soon
+      if (this.restWaitingRoom.length > 0) {
+        setTimeout(() => this.processRestQueue(), 20);
+      }
+    }
+
+    //Sanket v2.0 - On startup, read existing prices from Redis to populate spike filter baselines.
   // Without this, the first tick after restart is auto-accepted — if it's a bad tick, all real prices get rejected.
   async seedSpikeBaselinesFromRedis() {
     try {
@@ -141,55 +138,12 @@ class AllTickApiService {
   }
 
   /**
-   * Proactive Heartbeat (Production Grade)
-   * Emits authoritative bar updates for priority symbols even when no trades occur.
+   * REMOVED: Synthetic heartbeat candles eliminated.
+   * CandleEngine maintains real-time OHLCV state from genuine provider ticks only.
+   * No fake candles, no fake volume, no Date.now() bucket assignment.
    */
   startProactiveHeartbeat() {
-    setInterval(async () => {
-      if (this.prioritySymbols.length === 0) return;
-      
-      const now = Date.now();
-      for (const symbol of this.prioritySymbols) {
-        const clean = canonicalNormalize(symbol);
-        const last = this.prices[clean];
-        if (!last || !last.bid) continue;
-
-        // Pulse the time-series in Redis (keeps History continuity)
-        this.syncLivePriceToTiers(clean, { 
-          price: last.bid, // Use mid/bid as authoritative pulse
-          time: now 
-        });
-
-        // 🏆 AUTHORITATIVE BROADCAST
-        // We include bid/ask so the Instruments Sidebar and Order Panel also 'Pulse' every 10s.
-        const candle = {
-          time: Math.floor(now / 60000) * 60000,
-          open: last.bid,
-          high: last.bid,
-          low: last.bid,
-          close: last.bid,
-          volume: 0.0001 // Micro-volume pulse to maintain solid Rendering
-        };
-
-        // Update internal state so getAllPrices() (Sidebar) stays current
-        if (this.prices[clean]) {
-          this.prices[clean].time = now;
-        }
-
-        await redisClient.publish('price_updates', JSON.stringify({
-          symbol: clean,
-          bid: last.bid,
-          ask: last.ask,
-          rawBid: last.bid,
-          rawAsk: last.ask,
-          time: now,
-          timeframe: '1m',
-          candle,
-          isHeartbeat: true,
-          provider: 'heartbeat'
-        }));
-      }
-    }, 10000); // 10 second pulse
+    // No-op: retained as empty stub for backward-compat with any external callers.
   }
 
   //Sanket v2.0 - Tightened XAU/XAG to 1.5% to match frontend spike guard — 5% let ~3% bad ticks through
@@ -341,9 +295,9 @@ class AllTickApiService {
         console.error('[AllTick] WebSocket error:', err.message);
         // Handle 429 specifically on socket upgrade
         if (err.message.includes('429')) {
-          console.error('[AllTick] 🚨 WS Rate limit hit (429). Entering 120s cooldown.');
-          this.wsCooldownUntil = Date.now() + 120000;
-          this.restCooldownUntil = Date.now() + 120000; // Block REST too
+          console.error('[AllTick] 🚨 WS Rate limit hit (429). Entering 30s cooldown.');
+          this.wsCooldownUntil = Date.now() + 30000;
+          this.restCooldownUntil = Date.now() + 30000; 
         }
 
       });
@@ -388,7 +342,7 @@ class AllTickApiService {
           data: {}
         }));
       }
-    }, 10000); // 10 second interval
+    }, 10000); // 10 second WebSocket ping
   }
 
   stopHeartbeat() {
@@ -442,29 +396,28 @@ class AllTickApiService {
           return;
         }
 
-        // 🚀 THE FIX: Instead of hardcoded lastPrice * 1.0001, try to find the last known spread for this symbol.
-        // This ensures the Bid/Ask seen by the user aligns with the chart Mid price.
+        // Standardize Bid/Ask/Mid based on lastPrice and cached spread
         const cached = this.prices[appSymbol];
         const lastSpread = cached && Number.isFinite(cached.spread) ? cached.spread : (lastPrice * 0.0001);
         
-        // Reconstruct Bid/Ask based on lastPrice (Last price is often closer to Bid than Mid)
-        // If we want a Mid that is lastPrice, we center it.
         const bid = lastPrice - (lastSpread / 2);
         const ask = lastPrice + (lastSpread / 2);
         
         const normalized = priceNormalizer.normalizePrice(appSymbol, bid, ask, tickTime);
+        const mid = normalized.mid || (normalized.bid + normalized.ask) / 2;
         
         const priceData = {
           ...normalized,
-          last: lastPrice,
-          provider: 'alltick'
+          mid,                 // ✅ Authority mid price for chart & UI sync
+          last:      lastPrice,
+          tickMs,              // ✅ Provider timestamp — used by CandleEngine for bucket assignment
+          tick_time: tick.tick_time,
+          provider:  'alltick'
         };
 
         this.setLivePrice(appSymbol, priceData);
         this.notifySubscribers(appSymbol, priceData);
-        
-        // 🚀 ELITE: Proactively sync live tick to all timeframe caches (1m -> 1D)
-        this.syncLivePriceToTiers(appSymbol, { price: lastPrice, time: tickMs });
+        // CandleEngine subscribes via addSubscriber() and handles all OHLCV state
         return;
     }
 
@@ -480,8 +433,8 @@ class AllTickApiService {
 
         const appSymbol = this.reverseSymbolMap[symbol] || symbol;
 
-        let tickTs = tick.timestamp ? parseInt(tick.timestamp) : 0;
-        if (tickTs > 0 && tickTs < 100000000000) tickTs *= 1000;
+        let tickMs = tick.timestamp ? parseInt(tick.timestamp) : 0;
+        if (tickMs > 0 && tickMs < 100000000000) tickMs *= 1000;
 
         let bid = parseFloat(tick.bid_price || tick.last_price || tick.price || tick.close) || 0;
         let ask = parseFloat(tick.ask_price || tick.last_price || tick.price || tick.close) || 0;
@@ -491,17 +444,19 @@ class AllTickApiService {
             ask += (bid * 0.00005);
         }
 
-        const mid = (bid + ask) / 2;
-        if (!this.shouldAcceptTickPrice(appSymbol, mid, tickTs || Date.now())) {
+        const tickTime = tickMs ? new Date(tickMs) : new Date();
+        const normalized = priceNormalizer.normalizePrice(appSymbol, bid, ask, tickTime);
+        const mid = normalized.mid || (normalized.bid + normalized.ask) / 2;
+
+        if (!this.shouldAcceptTickPrice(appSymbol, mid, tickMs || Date.now())) {
           return;
         }
 
-        const tickTime = tickTs ? new Date(tickTs) : new Date();
-        const normalized = priceNormalizer.normalizePrice(appSymbol, bid, ask, tickTime);
-
         const priceData = {
           ...normalized,
+          mid,                 // ✅ Authority mid price
           last: parseFloat(tick.last_price || tick.price || tick.close) || 0,
+          tickMs: tickMs || Date.now(),
           provider: 'alltick'
         };
 
@@ -558,27 +513,29 @@ class AllTickApiService {
     const restUrl = ALLTICK_REST_URL();
     const alltickSymbol = this.normalizeSymbol(symbol);
 
-    //Sanket v2.0 - Blacklist early-exit: if AllTick already returned code_invalid for this symbol
-    // during this session, skip the API call entirely. This prevents the XAGUSD warmup spam where
-    // 4 timeframe requests × multiple PM2 restarts stack up REST calls → 429 → WS disconnects.
+    // Business Plan allows most symbols. Blacklist logic disabled for $199 plan.
     if (this.unsupportedSymbols.has(alltickSymbol)) {
-      return { success: false, candles: [], error: 'code_invalid', source: 'blacklist' };
+      // return { success: false, candles: [], error: 'code_invalid', source: 'blacklist' };
     }
 
     //Sanket v2.0 - Added 2h timeframe mapping (AllTick doesn't have native 2h, use 1h and double count)
     //Sanket v2.0 - Added 3m timeframe mapping (AllTick has no native 3m, fetch 1m and aggregate)
     const timeframeMap = {
-      '1m': 1, '3m': 1, '5m': 2, '15m': 3, '30m': 4, '1h': 5, '2h': 5, '4h': 6, '1d': 7, '1w': 8, '1M': 9
+      '1m': 1, '3m': 1, '5m': 2, '15m': 3, '30m': 4, '1h': 5, '2h': 5, '4h': 7, '1d': 8, '1w': 9, '1M': 10
     };
     const klineType = timeframeMap[timeframe] || 1;
-    //Sanket v2.0 - For 2h: fetch double the 1h candles so we can aggregate them
-    //Sanket v2.0 - For 3m: fetch triple the 1m candles so we can aggregate them
-    const adjustedLimit = timeframe === '2h' ? Math.min(limit * 2, 5000)
+    //Sanket v2.0 - BUFFERED FETCH: For higher timeframes (1D, 1W, 1M), always fetch the maximum 
+    // supported by AllTick (5000) to ensure aggregation has enough raw data to fill the range.
+    // This resolves the 'Returned data should be in range' error for symbols like UK100.
+    const adjustedLimit = ['1d', '1w', '1M'].includes(timeframe) ? 5000 
+      : timeframe === '2h' ? Math.min(limit * 2, 5000)
       : timeframe === '3m' ? Math.min(limit * 3, 5000)
       : limit;
 
-    const cacheKey = `${alltickSymbol}|${timeframe}|${effectiveEndTime || 'latest'}|${limit}`;
-    if (this.historyCache.has(cacheKey)) {
+    const isHighTF = ['1d', '1w', '1M'].includes(timeframe);
+    const cacheKey = `hist:${alltickSymbol}:${timeframe}:end:${effectiveEndTime || 'latest'}:${adjustedLimit}:v6`;
+    
+    if (this.historyCache.has(cacheKey) && !isHighTF) {
       const cached = this.historyCache.get(cacheKey);
       if (Date.now() - cached.timestamp < 300000) { // 5 min cache
         return { success: true, candles: cached.data, source: 'memory_cache' };
@@ -594,6 +551,12 @@ class AllTickApiService {
       }
     };
     
+    if (startTime) {
+       let ts = parseInt(startTime);
+       if (ts > 100000000000) ts = Math.floor(ts / 1000);
+       queryPayload.data.kline_timestamp_start = ts;
+    }
+
     if (effectiveEndTime) {
        let ts = parseInt(effectiveEndTime);
        if (ts > 100000000000) ts = Math.floor(ts / 1000);
@@ -602,35 +565,29 @@ class AllTickApiService {
 
     const url = `${restUrl}/kline?token=${token}&query=${encodeURIComponent(JSON.stringify(queryPayload))}`;
 
-    // Use sequential queue with throttle to prevent concurrent API hits and rate limits
-    return this.restQueue = this.restQueue.then(async () => {
+    // ✅ ELITE Parallel Execution ($199 Business Upgrade)
+    await this.acquireRestSlot();
+    try {
       let attempts = 0;
       const maxRetries = 2;
       
       while (attempts <= maxRetries) {
         try {
-          // Mandatory throttle (e.g. 2s between requests)
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          
           const response = await fetch(url);
 
           if (response.status === 429) {
             attempts++;
-            console.warn(`[AllTick] 🚨 Rate limit hit (429) for ${alltickSymbol}. Entering 30s REST cooldown.`);
-            this.restCooldownUntil = Date.now() + 30000;
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            console.warn(`[AllTick] 🚨 Rate limit hit (429) for ${alltickSymbol}. Entering 10s REST cooldown.`);
+            this.restCooldownUntil = Date.now() + 10000;
+            await new Promise(resolve => setTimeout(resolve, 2000));
             continue;
           }
-
 
           //Sanket v2.0 - AllTick returns HTTP 600 for unsupported symbols (e.g. XAGUSD not on this plan)
           if (response.status === 600 || !response.ok) {
             const errBody = await response.text().catch(() => '');
             if (errBody.includes('code invalid') || response.status === 600) {
               console.warn(`[AllTick] ⚠️ Symbol not supported by AllTick: ${alltickSymbol} (HTTP ${response.status}, code invalid). Blacklisting for this session.`);
-              //Sanket v2.0 - Blacklist: prevents repeated API calls for the same unsupported symbol,
-              // which would stack up REST requests and trigger 429 → WS rate limit → real-time data lost.
-              this.unsupportedSymbols.add(alltickSymbol);
               return { success: false, candles: [], error: 'code_invalid', source: 'api' };
             }
             throw new Error(`HTTP ${response.status}`);
@@ -638,22 +595,22 @@ class AllTickApiService {
           let result = await response.json();
           
           if (result.ret !== 0 && result.ret !== 200 || !result.data || !result.data.kline_list || result.data.kline_list.length === 0) {
-            // If specific time range failed or returned empty (future dates), try falling back to latest
             if (queryPayload.data.kline_timestamp_end) {
+              // ✅ Elite: Release current slot and re-acquire for retry to maintain fair queueing
+              this.activeRestCount--;
+              this.processRestQueue();
+              
+              await this.acquireRestSlot();
+              
               delete queryPayload.data.kline_timestamp_end;
               const retryUrl = `${restUrl}/kline?token=${token}&query=${encodeURIComponent(JSON.stringify(queryPayload))}`;
               
-              // Second mandatory throttle
-              await new Promise(resolve => setTimeout(resolve, 1200));
-              
               const retryRes = await fetch(retryUrl);
-              
               if (retryRes.status === 429) {
                 attempts++;
                 await new Promise(resolve => setTimeout(resolve, 3000));
                 continue; 
               }
-              
               if (retryRes.ok) result = await retryRes.json();
             }
           }
@@ -693,8 +650,6 @@ class AllTickApiService {
             candles = aggregated;
           }
 
-          //Sanket v2.0 - Aggregate 1m candles into 3m buckets since AllTick has no native 3m kline
-          //Sanket v2.0 - Uses bucket-based aggregation (not pair-based) for clock-aligned 3m candles
           if (timeframe === '3m' && candles.length > 1) {
             const THREE_MIN_MS = 3 * 60 * 1000;
             const buckets = new Map();
@@ -725,10 +680,10 @@ class AllTickApiService {
         }
       }
       return { success: false, candles: [], error: 'max_retries_exceeded', source: 'api' };
-    }).catch(err => {
-      console.error('[AllTick] restQueue error:', err.message);
-      return { success: false, candles: [], error: 'queue_error' };
-    });
+    } finally {
+      this.activeRestCount--;
+      this.processRestQueue();
+    }
   }
 
   addSubscriber(callback) {
@@ -740,7 +695,10 @@ class AllTickApiService {
     this.subscribers.forEach(callback => {
       try {
         callback(symbol, price);
-      } catch (err) {}
+      } catch (err) {
+        // Log subscriber errors — CandleEngine errors must not be silently swallowed
+        console.error('[AllTick] Subscriber callback threw:', err.message);
+      }
     });
   }
 
@@ -892,49 +850,12 @@ class AllTickApiService {
   }
 
   /**
-   * Proactively updates multiple timeframe caches (1m, 5m, 1h, etc.) in Redis
-   * with a single live price tick. Ensures instant, continuous charts.
+   * REMOVED: syncLivePriceToTiers eliminated.
+   * CandleEngine now owns all real-time OHLCV state and Redis ZSET writes.
+   * This stub is retained for zero-downtime backward compatibility.
    */
-  async syncLivePriceToTiers(symbol, tick) {
-    if (!symbol || !tick || !tick.price) return;
-    const cleanSymbol = String(symbol).toUpperCase();
-
-    //Sanket v2.0 - Sync all cached intraday timeframes, not just 1m/5m. 2h skipped (aggregated from 1h client-side).
-    const timeframes = [
-      { tf: '1m', mins: 1 },
-      { tf: '5m', mins: 5 },
-      { tf: '15m', mins: 15 },
-      { tf: '30m', mins: 30 },
-      { tf: '1h', mins: 60 },
-      { tf: '4h', mins: 240 }
-    ];
-
-    try {
-      // Use a lock-free approach: just update the "live" keys
-      for (const { tf, mins } of timeframes) {
-        // Build the same cache key pattern used in prices.js
-        //Sanket v2.0 - Fixed cache key to match prices.js format (end: not start:, requestLimit not hardcoded 1000)
-        const cacheKey = `hist:${cleanSymbol}:${tf}:end:latest:1000:std`;
-        const liveCacheKey = `hist:${cleanSymbol}:${tf}:end:latest:1000:live`;
-
-        // We try both because the history route might have cached it with either
-        const keys = [cacheKey, liveCacheKey];
-        
-        for (const key of keys) {
-          const cached = await redisClient.get(key);
-          if (cached) {
-            const candles = JSON.parse(cached);
-            if (candles.length > 0) {
-              const updated = updateCandleListWithTick(candles, tick, mins);
-              // Save back with short TTL (5 mins) as it's a live-updated cache
-              await redisClient.set(key, JSON.stringify(updated), 'EX', 300);
-            }
-          }
-        }
-      }
-    } catch (err) {
-      // Silently fail tier sync to avoid crashing the main WS handler
-    }
+  async syncLivePriceToTiers(_symbol, _tick) {
+    // No-op — CandleEngine handles all timeframe updates
   }
 
 }

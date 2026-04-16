@@ -17,10 +17,10 @@ class TradeReportService {
    */
   async generateDailyReports(date = new Date()) {
     console.log('📊 Starting Per-Account Daily Statement Generation...');
-    
+
     const reportDateStart = new Date(date);
-    reportDateStart.setHours(0, 0, 0, 0); 
-    
+    reportDateStart.setHours(0, 0, 0, 0);
+
     const reportDateEnd = new Date(date);
     reportDateEnd.setHours(23, 59, 59, 999);
 
@@ -39,23 +39,22 @@ class TradeReportService {
       ]);
 
       const activeAccountIds = [...new Set([
-        ...closedAccountIds, 
-        ...transactionAccountIds, 
-        ...openAccountIds, 
+        ...closedAccountIds,
+        ...transactionAccountIds,
+        ...openAccountIds,
         ...pendingAccountIds
       ])];
 
-      // 2. Fetch the actual accounts, strictly filtering for REAL accounts and Active status
-      const activeRealAccounts = await TradingAccount.find({
+      // 2. Fetch the actual accounts (Real & Demo) that are not closed
+      const activeAccounts = await TradingAccount.find({
         _id: { $in: activeAccountIds },
-        isDemo: false,
         status: { $ne: 'Closed' }
       }).populate('userId');
 
-      console.log(`Found ${activeRealAccounts.length} Real accounts with activity/state on ${reportDateStart.toDateString()}.`);
+      console.log(`Found ${activeAccounts.length} accounts with activity/state on ${reportDateStart.toDateString()}.`);
       
-      if (activeRealAccounts.length === 0) {
-        console.log('No Real account activity found. Skipping reports.');
+      if (activeAccounts.length === 0) {
+        console.log('No account activity found. Skipping reports.');
         return { success: true, count: 0 };
       }
 
@@ -64,22 +63,22 @@ class TradeReportService {
 
       const batchSize = 50;
       let processedCount = 0;
-      
-      for (let i = 0; i < activeRealAccounts.length; i += batchSize) {
-        const batch = activeRealAccounts.slice(i, i + batchSize);
-        
+
+      for (let i = 0; i < activeAccounts.length; i += batchSize) {
+        const batch = activeAccounts.slice(i, i + batchSize);
+
         await Promise.all(batch.map(account => {
           if (!account.userId) return Promise.resolve();
           return this.sendDetailedStatementToAccount(account, reportDateStart, reportDateEnd, livePrices);
         }));
-        
+
         processedCount += batch.length;
-        console.log(`Progress: ${processedCount}/${activeRealAccounts.length} account statements processed.`);
+        console.log(`Progress: ${processedCount}/${activeAccounts.length} account statements processed.`);
       }
 
       console.log('✅ Per-Account Daily Statements completed successfully.');
       return { success: true, count: processedCount };
-      
+
     } catch (error) {
       console.error('❌ Error in generateDailyReports:', error);
       throw error;
@@ -92,14 +91,14 @@ class TradeReportService {
   async sendDetailedStatementToAccount(account, startDate, endDate, livePrices) {
     try {
       const user = account.userId;
-      
+
       // 1. Fetch Data Filtering strictly by the specific tradingAccountId
       const [closedTrades, transactions, openTrades, pendingTrades] = await Promise.all([
         Trade.find({ tradingAccountId: account._id, status: 'CLOSED', closedAt: { $gte: startDate, $lte: endDate } }).sort({ closedAt: 1 }),
-        Transaction.find({ 
+        Transaction.find({
           $or: [{ tradingAccountId: account._id }, { toTradingAccountId: account._id }, { fromTradingAccountId: account._id }],
-          status: 'Completed', 
-          updatedAt: { $gte: startDate, $lte: endDate } 
+          status: 'Completed',
+          updatedAt: { $gte: startDate, $lte: endDate }
         }).sort({ updatedAt: 1 }),
         Trade.find({ tradingAccountId: account._id, status: 'OPEN' }).sort({ createdAt: 1 }),
         Trade.find({ tradingAccountId: account._id, status: 'PENDING' }).sort({ createdAt: 1 })
@@ -108,7 +107,7 @@ class TradeReportService {
       // 2. Calculate Floating PnL and Margin for this account
       let totalFloatingPnl = 0;
       let totalMarginUsed = 0;
-      
+
       openTrades.forEach(t => {
         const priceObj = livePrices[t.symbol];
         if (priceObj) {
@@ -130,7 +129,7 @@ class TradeReportService {
 
       // 3. Financial Logic for Deals and Summary
       const closedTradePnl = closedTrades.reduce((sum, t) => sum + (t.realizedPnl || 0), 0);
-      
+
       // Calculate net deposits/withdrawals/transfers for this specific account
       const netFinancials = transactions.reduce((sum, tx) => {
         // If it's a deposit or transfer-in to this account
@@ -198,9 +197,9 @@ class TradeReportService {
   _calculateFloatingPnl(trade, currentPrice) {
     if (!currentPrice || !trade.openPrice) return 0;
     const diff = trade.side === 'BUY' ? (currentPrice - trade.openPrice) : (trade.openPrice - currentPrice);
-    
+
     // Default contract sizes for HCF
-    let contractSize = trade.contractSize || 100000; 
+    let contractSize = trade.contractSize || 100000;
     if (trade.symbol.includes('XAU') || trade.symbol.includes('XAG')) contractSize = 100;
 
     return diff * trade.quantity * contractSize;
@@ -212,15 +211,15 @@ class TradeReportService {
     }
 
     let html = '';
-    
+
     // Transactions
     transactions.forEach(tx => {
       let profit = 0;
       let signPrefix = '';
-      
+
       // Determine if it was an inflow or outflow relative to THIS account
-      if (tx.tradingAccountId?.toString() === currentAccountId.toString() || 
-          tx.toTradingAccountId?.toString() === currentAccountId.toString()) {
+      if (tx.tradingAccountId?.toString() === currentAccountId.toString() ||
+        tx.toTradingAccountId?.toString() === currentAccountId.toString()) {
         profit = tx.amount;
       } else {
         profit = -tx.amount;
@@ -228,7 +227,7 @@ class TradeReportService {
 
       const ticket = tx.transactionId || 'N/A';
       const comment = (profit >= 0 ? 'D-' : 'W-') + (tx.transactionRef || ticket);
-      
+
       html += `<tr>
         <td>${tx.updatedAt.toISOString().slice(0, 19).replace('T', ' ').replace(/-/g, '.')}</td>
         <td>${ticket}</td>
@@ -271,7 +270,7 @@ class TradeReportService {
       const priceObj = livePrices[t.symbol] || { bid: t.openPrice, ask: t.openPrice };
       const marketPrice = t.side === 'BUY' ? priceObj.bid : priceObj.ask;
       const profit = this._calculateFloatingPnl(t, marketPrice);
-      
+
       return `<tr>
         <td>${t.createdAt.toISOString().slice(0, 19).replace('T', ' ').replace(/-/g, '.')}</td>
         <td>${t.tradeId}</td>

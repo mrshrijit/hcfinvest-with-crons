@@ -2938,7 +2938,7 @@ import Advance_Trading_View_Chart from '../components/Advance_Trading_View_Chart
 // Accepts a pre-computed numeric target price (already spread-adjusted) and
 // smoothly lerps toward it so the BUY/SELL button digits animate instead of jump.
 const AnimatedPrice = ({ target, decimals }) => {
-  const price = useInterpolation(target ?? 0, 0.15);
+  const price = useInterpolation(target ?? 0, 0.2);
   if (!target) return <>-</>;
   const num = typeof price === 'number' ? price : (typeof price === 'object' ? (price?.bid ?? target) : target);
   return <>{num.toFixed(decimals)}</>;
@@ -2948,7 +2948,7 @@ const AnimatedPrice = ({ target, decimals }) => {
 const TABULAR_NUMS_STYLE = { fontVariantNumeric: 'tabular-nums' };
 
 const AnimatedPNL = ({ value }) => {
-  const pnl = useInterpolation(value ?? 0, 0.15);
+  const pnl = useInterpolation(value ?? 0, 0.2);
   const isPositive = pnl >= 0;
   return (
     <span style={TABULAR_NUMS_STYLE} className={isPositive ? 'text-blue-500 font-medium' : 'text-red-500 font-medium'}>
@@ -2958,7 +2958,7 @@ const AnimatedPNL = ({ value }) => {
 };
 
 const AnimatedValue = ({ value, decimals = 2 }) => {
-  const val = useInterpolation(value ?? 0, 0.15);
+  const val = useInterpolation(value ?? 0, 0.2);
   return <span style={TABULAR_NUMS_STYLE}>{val.toFixed(decimals)}</span>;
 };
 
@@ -2984,7 +2984,7 @@ const getContractSizeBySymbol = (symbol) => {
 const AnimatedTradeRow = memo(({ trade, rawBid, rawAsk, fallbackPnl, priceDecimals, isDarkMode, onModify, onClose, onPnlChange, tradeKey }) => {
   const smooth = useInterpolation(
     (rawBid > 0 || rawAsk > 0) ? { bid: rawBid || 0, ask: rawAsk || 0 } : 0,
-    0.15
+    0.2
   );
   const sb = typeof smooth === 'object' && smooth !== null ? smooth.bid : 0;
   const sa = typeof smooth === 'object' && smooth !== null ? smooth.ask : 0;
@@ -3040,7 +3040,7 @@ const getTradeCacheKey = (trade = {}) => trade?._id || trade?.id || trade?.trade
 const AnimatedInstrumentPrices = ({ rawBid, rawAsk, markup, isJpyPairBool, isPointBased, isDarkMode, quoteFreshness = 'LIVE' }) => {
   const smooth = useInterpolation(
     (rawBid > 0 || rawAsk > 0) ? { bid: rawBid || 0, ask: rawAsk || 0 } : 0,
-    0.15
+    0.2
   );
   const sb = typeof smooth === 'object' && smooth !== null ? smooth.bid : 0;
   const sa = typeof smooth === 'object' && smooth !== null ? smooth.ask : 0;

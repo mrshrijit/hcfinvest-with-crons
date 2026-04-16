@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CHART SANITIZER (Production-Grade)
  * Refined logic for high-accuracy candlestick charts (TradingView/Exness style)
  * 
@@ -76,14 +76,8 @@ export const sanitizeBatch = (bars = [], symbol = '', threshold = null) => {
     const bar = validateOHLC(rawBar);
     if (!bar) return;
 
-    // 2. Anti-Spike Filter
-    if (lastValidClose !== null) {
-      if (isSpike(bar.close, lastValidClose, limit)) {
-        // console.warn(`[Sanitizer] Rejected Spike on ${symbol}: ${lastValidClose} -> ${bar.close} (> ${limit}%)`);
-        return; // Ignore this candle
-      }
-    }
-
+    // 2. Anti-Spike Filter removed to prevent cascading deletion on legitimate market gaps
+    // Real market gaps (weekends, news events) should flow to the chart natively.
     validated.push(bar);
     lastValidClose = bar.close;
   });

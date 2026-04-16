@@ -9,8 +9,8 @@ import alltickApiService from './alltickApiService.js';
 class WarmupService {
   constructor() {
     //Sanket v2.0 - Removed .i suffix from warmup symbols
-    this.topSymbols = ['XAUUSD', 'BTCUSD', 'EURUSD', 'GBPUSD', 'XAGUSD'];
-    this.topTimeframes = ['1m', '5m', '15m', '1h'];
+    this.topSymbols = ['XAUUSD', 'BTCUSD', 'EURUSD', 'GBPUSD', 'XAGUSD', 'USDJPY', 'GBPJPY', 'USOIL', 'US30', 'US100'];
+    this.topTimeframes = ['1m', '5m', '15m', '1h', '1M'];
     this.isWarming = false;
   }
 
@@ -18,21 +18,20 @@ class WarmupService {
     if (this.isWarming) return;
     this.isWarming = true;
     
-    console.log('[Warmup] ♨️  Starting Redis cache warmup for top symbols...');
+    console.log('[Warmup] ♨️  Starting Business Plan optimized cache warmup...');
     const start = Date.now();
 
     try {
+      const warmupTasks = [];
       for (const symbol of this.topSymbols) {
         for (const tf of this.topTimeframes) {
-          // Trigger getCandles which handles the Redis -> DB -> API flow.
-          // This call ensures the Redis rolling buffer (ZSET) is loaded
-          // with the most recent data for immediate chart availability.
-          await storageService.getCandles(symbol, tf, null, null, 1000);
-          
-          // Small staggered delay to respect API rate limits during boot
-          await new Promise(r => setTimeout(r, 1500));
+          warmupTasks.push(storageService.getCandles(symbol, tf, null, null, 1000));
         }
       }
+
+      // Process all warmup requests in parallel
+      // AllTickApiService will automatically handle the 5-slot concurrency and 50ms interval
+      await Promise.all(warmupTasks);
       
       const duration = ((Date.now() - start) / 1000).toFixed(1);
       console.log(`[Warmup] ✅ Warmup completed in ${duration}s. Popular symbols are now HOT.`);

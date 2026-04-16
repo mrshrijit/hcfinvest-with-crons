@@ -44,7 +44,7 @@ export const isAbnormalJump = ({ symbol, nextPrice, referencePrice, elapsedMs, t
   return jumpPct > maxJumpPct;
 };
 
-export const validateRealtimeTick = ({ symbol, bid, ask, time, state }) => {
+export const validateRealtimeTick = ({ symbol, bid, ask, mid: rawMid, time, state }) => {
   const numericBid = Number(bid);
   const numericAsk = Number(ask);
   const hasBid = Number.isFinite(numericBid) && numericBid > 0;
@@ -54,7 +54,12 @@ export const validateRealtimeTick = ({ symbol, bid, ask, time, state }) => {
   }
 
   const tickTime = toEventTimeMs(time) || Date.now();
-  const mid = (numericBid + numericAsk) / 2;
+  
+  // Use explicit mid from backend if provided, otherwise calculate
+  const mid = (Number.isFinite(Number(rawMid)) && Number(rawMid) > 0)
+    ? Number(rawMid)
+    : (numericBid + numericAsk) / 2;
+
   const previousMid = state?.lastMid;
   const previousTime = state?.lastTime || 0;
 
@@ -187,28 +192,9 @@ export const buildCandleFromTick = ({ currentBar, tickPrice, tickTime, resolutio
     return { accepted: true, bars: [nextBar], isNewBar: false, bucketTime };
   }
 
-  // 4. New Bucket (with potential Gap Filling)
+  // 4. New Bucket (STRICT: No gap filling per institutional sync rules)
   const bars = [];
-  const gapMs = bucketTime - currentBar.time;
-  
-  //Sanket v2.0 - Cap gap-fill to 5 minutes max (was 2 hours). Large gaps from tab inactivity
-  //Sanket v2.0 - were creating 60-120 flat doji candles pushed to TradingView at once, causing chart distortion.
-  //Sanket v2.0 - For gaps >5 min, the visibility handler in datafeed.js resets candle state entirely.
-  if (gapMs > resolutionMs && gapMs < 5 * 60 * 1000) {
-    let fillTime = currentBar.time + resolutionMs;
-    while (fillTime < bucketTime) {
-      bars.push({
-        time: fillTime,
-        open: currentBar.close,
-        high: currentBar.close,
-        low: currentBar.close,
-        close: currentBar.close,
-        volume: 0.0001,
-        isInterpolated: true
-      });
-      fillTime += resolutionMs;
-    }
-  }
+
 
   //Sanket v2.0 - SNAP OPEN TO PREVIOUS CLOSE: ensures candle continuity on mid-minute joins
   //Sanket v2.0 - Same pattern as backend storageService.ingestTick — price values from feed, open from previous close

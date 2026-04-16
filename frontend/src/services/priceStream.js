@@ -1,4 +1,4 @@
-﻿import { io } from 'socket.io-client'
+import { io } from 'socket.io-client'
 import { API_BASE_URL } from '../config/api'
 import { getPriceEvents } from './eventSystem'
 import { validateRealtimeTick } from '../utils/realtimeCandleBuilder'
@@ -40,11 +40,12 @@ class PriceStreamService {
     this._lastAcceptedTimeBySymbol = new Map()
   }
 
-  _acceptRealtimeTick(symbol, bid, ask, time) {
+  _acceptRealtimeTick(symbol, bid, ask, time, mid) {
     const result = validateRealtimeTick({
       symbol,
       bid,
       ask,
+      mid,
       time,
       state: {
         lastMid: this._lastAcceptedMidBySymbol.get(symbol),
@@ -274,23 +275,21 @@ class PriceStreamService {
       this.lastTickAt = Date.now()
       if (this.connectionStatus !== 'live') this._emitStatus('live')
       
-      const { symbol: rawSymbol, bid, ask, time, rawBid, rawAsk } = tickData
+      const { symbol: rawSymbol, bid, ask, mid: rawMid, tickMs, time, rawBid, rawAsk } = tickData
       const symbol = normalizeSym(rawSymbol)
 
       //Sanket v2.0 - Drop ticks with invalid/zero bid to prevent PnL flicker to $0
       if (!symbol || !bid || bid <= 0) {
-        // console.warn(`[TICK-DROP-ZERO] ${symbol} bid=${bid} ask=${ask} â€” dropped (zero/null bid)`)
         return
       }
 
-      const acceptedTick = this._acceptRealtimeTick(symbol, bid, ask, time)
+      const acceptedTick = this._acceptRealtimeTick(symbol, bid, ask, tickMs || time, rawMid)
       if (!acceptedTick.accepted) {
-        // console.warn(`[TICK-REJECTED] ${symbol} bid=${bid} â€” rejected by _acceptRealtimeTick`)
         return
       }
 
       //Sanket v2.0 - Drop duplicate ticks arriving back-to-back for same symbol.
-      const tickKey = `${symbol}|${bid}|${ask}|${time || ''}`
+      const tickKey = `${symbol}|${bid}|${ask}|${acceptedTick.tickTime}`
       const prevKey = this._lastTickKeyBySymbol.get(symbol)
       const now = Date.now()
       const prevTs = this._lastTickTsBySymbol.get(symbol) || 0
@@ -302,9 +301,11 @@ class PriceStreamService {
       const priceObj = { 
         bid: acceptedTick.bid,
         ask: acceptedTick.ask,
+        mid: acceptedTick.mid, // âœ… Authority mid price
         rawBid: rawBid || acceptedTick.bid,
         rawAsk: rawAsk || acceptedTick.ask,
-        time: acceptedTick.tickTime
+        time: acceptedTick.tickTime,
+        tickMs: acceptedTick.tickMs || acceptedTick.tickTime
       }
       
       this.prices[symbol] = priceObj
@@ -321,7 +322,9 @@ class PriceStreamService {
             symbol: symbol,
             bid: acceptedTick.bid,
             ask: acceptedTick.ask,
-            time: acceptedTick.tickTime
+            mid: acceptedTick.mid,
+            time: acceptedTick.tickTime,
+            tickMs: acceptedTick.tickMs || acceptedTick.tickTime
           }
         }))
       } catch (e) {}

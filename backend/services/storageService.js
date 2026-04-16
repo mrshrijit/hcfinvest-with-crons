@@ -438,24 +438,27 @@ class StorageService extends EventEmitter {
           continue;
         }
 
-        const item = this.backfillQueue.shift();
-        if (!item) break;
-
-        const { symbol, timeframe, from, to, limit, resolve } = item;
-        try {
-          const result = await alltickApiService.getHistoricalCandles(symbol, timeframe, from, to, limit);
-          const candles = result.candles || [];
-          if (candles.length > 0) {
-            await this.storeCandles(symbol, timeframe, candles);
+        // 🚀 ELITE Parallel Processing ($199 Business Upgrade)
+        // Extract a batch of up to 5 items to process concurrently
+        const batchSize = Math.min(this.backfillQueue.length, 5);
+        const batch = this.backfillQueue.splice(0, batchSize);
+        
+        await Promise.all(batch.map(async (item) => {
+          const { symbol, timeframe, from, to, limit, resolve } = item;
+          try {
+            const result = await alltickApiService.getHistoricalCandles(symbol, timeframe, from, to, limit);
+            const candles = result.candles || [];
+            if (candles.length > 0) {
+              await this.storeCandles(symbol, timeframe, candles);
+            }
+            resolve(candles || []);
+          } catch (err) {
+            console.error(`[StorageService] Queue fetch failed for ${symbol}:`, err.message);
+            resolve([]);
           }
-          resolve(candles || []);
-        } catch (err) {
-          console.error(`[StorageService] Queue fetch failed for ${symbol}:`, err.message);
-          resolve([]);
-        }
+        }));
 
-        // Wait 600ms between any AllTick REST calls in production (safe balance)
-        await new Promise(r => setTimeout(r, 600));
+        // No individual sleep needed here as AllTickApiService handles the global 50ms throttle
       }
     } finally {
       this.isProcessingBackfill = false;

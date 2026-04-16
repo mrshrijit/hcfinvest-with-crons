@@ -38,7 +38,7 @@ export const SYMBOL_REGISTRY = {
 
   // --- COMMODITIES & METALS ---
   'XAUUSD': { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'XAUUSD' },
-  'XAGUSD': { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'XAGUSD' },
+  'XAGUSD': { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'Silver' },
   'USOIL':  { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'USOIL' },
   'UKOIL':  { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'UKOIL' },
   'NGAS':   { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'NGAS' },
@@ -57,11 +57,11 @@ export const SYMBOL_REGISTRY = {
   // --- INDICES ---
   'US30':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'US30' },
   'US500':  { type: 'index', pricescale: 100, session: '2200-2200:12345', providerCode: 'US500' },
-  'US100':  { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'US100' },
+  'US100':  { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'NAS100' },
   'UK100':  { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'UK100' },
   'DE30':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'GER30' },
   'FR40':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'FRA40' },
-  'ES35':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'SPA35' }
+  'ES35':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'ESP35' }
 };
 
 /**

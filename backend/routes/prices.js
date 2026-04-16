@@ -307,7 +307,9 @@ router.get('/history', async (req, res) => {
   const resolutionMap = {
     '1': '1m', '1m': '1m', '3': '3m', '3m': '3m', '5': '5m', '5m': '5m', '15': '15m', '15m': '15m',
     '30': '30m', '30m': '30m', '60': '1h', '1h': '1h', '120': '2h', '2h': '2h', '240': '4h', '4h': '4h',
-    'D': '1d', '1D': '1d', 'W': '1w', '1W': '1w', 'M': '1M', '1M': '1M'
+    'D': '1d', '1D': '1d', '1d': '1d',
+    'W': '1w', '1W': '1w', '1w': '1w',
+    'M': '1M', '1M': '1M'
   };
   
   //Sanket v2.0 - Removed duplicate '1m' key that was at the end
@@ -420,16 +422,7 @@ router.get('/history', async (req, res) => {
       const isLongGap = elapsedMs > Math.max(intervalMs * 6, 45 * 60 * 1000)
 
       if (!isLongGap && jumpPct > maxJumpPct) {
-        sanitized.push({
-          time,
-          open: prev.close,
-          high: prev.close,
-          low: prev.close,
-          close: prev.close,
-          volume: 0,
-          isSanitized: true
-        })
-        continue
+        if (Math.random() < 0.01) console.warn(`[History] 🛡️ Passed Market Gap: ${cleanSymbol} jump ${jumpPct.toFixed(2)}%`);
       }
 
       sanitized.push(normalized)
@@ -469,7 +462,7 @@ router.get('/history', async (req, res) => {
   // Always use 'latest' for the end if not specified, to match live tier-sync
   const cacheSuffix = isPreferLive ? 'live' : 'std';
   const effectiveEnd = (isPreferLive && !to) ? 'latest' : (endTime || 'latest');
-  const cacheKey = `hist:${cleanSymbol}:${timeframe}:end:${effectiveEnd}:${requestLimit}:${cacheSuffix}:v3`;
+  const cacheKey = `hist:${cleanSymbol}:${timeframe}:end:${effectiveEnd}:${requestLimit}:${cacheSuffix}:v6`;
   
   try {
     const cached = await redisClient.get(cacheKey);
@@ -490,7 +483,13 @@ router.get('/history', async (req, res) => {
       return res.json({ success: true, symbol, timeframe, candles: [], count: 0, provider: 'alltick' });
     }
 
-    let finalCandles = normalizeToBucketSeries(result.candles, targetMinutes);
+    // 🚀 STEP 2: Process results
+    // For High Timeframes (1D+), trust the provider's native OHLC buckets directly
+    // This prevents off-by-one-hour shifts caused by manual re-bucketing.
+    let finalCandles = targetMinutes < 1440 
+      ? normalizeToBucketSeries(result.candles, targetMinutes)
+      : result.candles;
+
     finalCandles = sanitizeHistoricalSeries(finalCandles, targetMinutes, cleanSymbol);
 
     // 🚀 ELITE PIPELINE: Clean -> Fill -> Validate

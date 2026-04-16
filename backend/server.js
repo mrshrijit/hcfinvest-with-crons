@@ -36,7 +36,7 @@ import { fileURLToPath } from 'url'
 import alltickApiService from './services/alltickApiService.js'
 import binanceRoutes from "./routes/binance.js";
 import marketRoutes from "./routes/market.js";
-import storageService from './services/storageService.js' // //sanket - Import storage service
+import storageService from './services/storageService.js' // keep for non-chart price endpoints
 import tradeEngine from './services/tradeEngine.js';
 import propTradingEngine from './services/propTradingEngine.js';
 import competitionRoutes from "./routes/competitionRoutes.js";
@@ -50,6 +50,10 @@ import announcementRoute from "./routes/announcements_Router.js";
 import chartRoutes from "./routes/chart.js";
 import colors from "colors";
 import './utils/dailyTradeReportCron.js';
+// ─── New production charting services ──────────────────────────────────────
+import candleEngine from './charting/CandleEngine.js';
+import syncWorker   from './charting/SyncWorker.js';
+import chartHistoryRoutes from './routes/chartHistory.js';
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -106,16 +110,17 @@ alltickApiService.connect()
 // This ensures popular charts load instantly from the moment the server is live
 warmupService.run().catch(err => console.error('[Server] Warmup failed:', err.message));
 
-// ✅ Backend Candle Authority: Bridge StorageService updates to Socket.io
+// ─── CandleEngine → Socket.io bridge ────────────────────────────────────────
+// CandleEngine emits 'candleUpdate' for every bar mutation.
+// We relay it to the symbol-specific Socket.io room so the frontend gets
+// authoritative real-time OHLCV without going through legacy tier sync.
 if (ENABLE_LIVE_PERSIST) {
-  storageService.on('candleUpdate', (data) => {
+  candleEngine.on('candleUpdate', (data) => {
     if (isShuttingDown) return;
-    // Broadcast authoritative candle to resolution-specific room
-    // User watches candles:SYMBOL room in frontend
-    io.to(`candles:${data.originalSymbol}`).emit('candleUpdate', {
-      symbol: data.originalSymbol,
+    io.to(`candles:${data.symbol}`).emit('candleUpdate', {
+      symbol:    data.symbol,
       timeframe: data.timeframe,
-      candle: data.candle
+      candle:    data.candle
     });
   });
 }
@@ -142,6 +147,9 @@ redisSubscriber.on('message', (channel, message) => {
       if (isShuttingDown) return;
       if (!symbol || !priceData) return;
 
+      // Skip synthetic heartbeat messages — CandleEngine only processes real ticks
+      if (priceData.isHeartbeat || priceData.provider === 'heartbeat') return;
+
       const now = Date.now();
       
       const activeChartSymbols = new Set(
@@ -153,20 +161,17 @@ redisSubscriber.on('message', (channel, message) => {
       if (isBeingWatched && priceSubscribers.size > 0) {
         const payload = {
           symbol,
-          bid: priceData.bid,
-          ask: priceData.ask,
-          time: priceData.time || now,
+          bid:      priceData.bid,
+          ask:      priceData.ask,
+          mid:      priceData.mid, // ✅ Explicit mid price for sync
+          tickMs:   priceData.tickMs || priceData.time || now, // ✅ Provider timestamp
+          time:     priceData.tickMs || priceData.time || now,
           provider: priceData.provider || 'alltick'
-        }
-
+        };
         io.to('prices').emit('tickUpdate', payload);
       }
-
-      if (ENABLE_LIVE_PERSIST && !priceData.mappedFrom) {
-        storageService.ingestTick(symbol, priceData).catch(err => {
-          console.error(`[StorageService] Live tick persist error for ${symbol}:`, err.message)
-        });
-      }
+      // Note: CandleEngine receives ticks directly via alltickApiService.addSubscriber()
+      // No storageService.ingestTick call needed here
     } catch (err) {
       console.error('[Redis Pub/Sub] Message parse error:', err.message);
     }
@@ -242,14 +247,11 @@ const gracefulShutdown = async (signal) => {
     if (syncInterval) clearInterval(syncInterval)
     if (slTpCheckInterval) clearInterval(slTpCheckInterval)
 
-    if (ENABLE_LIVE_PERSIST) {
-      const finalStats = await storageService.shutdown()
-      console.log('[Server] Storage flush complete:', {
-        writes: finalStats.livePersistedWrites,
-        errors: finalStats.livePersistErrors,
-        pending: finalStats.pendingLiveBarOps
-      })
-    }
+    // Stop background sync
+    syncWorker.stop();
+
+    // Drain CandleEngine's MongoDB flush queue
+    await candleEngine.shutdown();
 
     await new Promise(resolve => io.close(resolve))
     await new Promise(resolve => httpServer.close(resolve))
@@ -567,6 +569,8 @@ app.use("/api/competition-email", competitionEmailRoutes);
 app.use("/api/chart", chartRoutes);
 app.use('/api/announcement', announcementRoute);
 app.use('/api/notifications', notificationRoutes);
+// ✅ Production chart API: /api/chart/history, /current-candle, /metrics, /repair-gap
+app.use('/api/chart', chartHistoryRoutes);
 
 // Historical API route
 // app.use("/api/history", historyRoute);
@@ -619,24 +623,22 @@ httpServer.listen(PORT, '0.0.0.0', async () => {
 
   console.log(`Server running on port ${PORT}`);
 
-  // Start XAUUSD streamer
-  // streamer.startXAUUSDStreamer().catch(err => console.error('[Streamer] Error:', err.message));
-  
-  // Start background sync WITHOUT BLOCKING - fire and forget
-  if (ENABLE_PERIODIC_HISTORY_SYNC) {
-    console.log('[StorageService] Starting background sync (non-blocking)...');
-    storageService.syncAllSymbols()
-      .then(() => console.log('[StorageService] Initial sync completed'))
-      .catch(err => console.error('[StorageService] Initial sync failed:', err.message));
-
-    // Schedule periodic syncs every 5 minutes
-    syncInterval = setInterval(() => {
-      storageService.syncAllSymbols()
-        .catch(err => console.error('[StorageService] Periodic sync failed:', err.message));
-    }, 5 * 60 * 1000);
-  } else {
-    console.log('[StorageService] Periodic history sync is disabled by feature flag.');
+  // ✅ Start production CandleEngine (real-time OHLCV from provider ticks)
+  if (ENABLE_LIVE_PERSIST) {
+    try {
+      await candleEngine.start(alltickApiService);
+      console.log('[CandleEngine] ✅ Started — real-time tick ingestion active');
+    } catch (err) {
+      console.error('[CandleEngine] ❌ Failed to start:', err.message);
+    }
   }
-
+  
+  // ✅ Start background sync worker (1m → 1d, all symbols)
+  if (ENABLE_PERIODIC_HISTORY_SYNC) {
+    syncWorker.start();
+    console.log('[SyncWorker] ✅ Started — syncing all timeframes every 5 min');
+  } else {
+    console.log('[SyncWorker] Disabled by feature flag.');
+  }
 });
 

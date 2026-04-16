@@ -112,24 +112,8 @@ export const fillGaps = (candles, intervalMinutes, until, symbol = null) => {
     
     // Fill if gap is between 1.5x interval and 12 hours
     if (gapMs > intervalMs * 1.5 && gapMs < (12 * 60 * 60 * 1000)) {
-      const nextBucket = Math.floor(nextTime / intervalMs) * intervalMs;
-      let fillTime = Math.floor(currentTime / intervalMs) * intervalMs + intervalMs;
-      while (fillTime < nextBucket) {
-        // ✅ ELITE FIX: Do not fill gaps if the market is closed at that time
-        // This stops the backend from generating "dots" dynamically.
-        if (isMarketOpen(symbol, fillTime)) {
-          filled.push({
-            time: fillTime,
-            open: current.close,
-            high: current.close,
-            low: current.close,
-            close: current.close,
-            volume: 0.0001, // Micro-volume for better rendering
-            isFilled: true
-          });
-        }
-        fillTime += intervalMs;
-      }
+       // 💥 FIX: Removed flat 'doji' padding. Allow TradingView to natively connect
+       // points across feed drops. This prevents '+++++' lines.
     }
   }
 

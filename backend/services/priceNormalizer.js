@@ -126,12 +126,14 @@ class PriceNormalizer {
     
     const bid = this.roundPrice(bidFloat, symbol)
     const ask = this.roundPrice(askFloat, symbol)
+    const mid = this.roundPrice((bid + ask) / 2, symbol)
     const spread = this.roundPrice(ask - bid, symbol)
     
     return {
       symbol,
       bid,
       ask,
+      mid,
       rawBid: bidFloat,
       rawAsk: askFloat,
       spread,
