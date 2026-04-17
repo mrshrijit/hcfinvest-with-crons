@@ -596,6 +596,7 @@ import { API_URL } from "../config/api";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext";
+import Footer from "../components/Footer";
 
 export default function Account() {
   const navigate = useNavigate();
@@ -1110,6 +1111,7 @@ const getContractSize = (symbol) => {
             </div>
           </div>
         </div>
+        <Footer />
       </div>
     </div>
   );

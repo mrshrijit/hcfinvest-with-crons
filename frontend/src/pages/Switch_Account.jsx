@@ -23,6 +23,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import { useSidebar } from "../context/SidebarContext";
+import Footer from "../components/Footer";
 
 const Switch_Account = () => {
   const navigate = useNavigate();
@@ -2325,6 +2326,7 @@ const Switch_Account = () => {
           </div>
         </div>
       )}
+      <Footer />
     </div>
   );
 };

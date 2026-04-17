@@ -1,10 +1,10 @@
 import { API_URL } from '../config/api'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Trophy, Target, TrendingUp, Shield, Clock, AlertTriangle,
+import {
   Check, ChevronRight, Zap, Award, DollarSign, ArrowLeft, FileText, X
 } from 'lucide-react'
+import Footer from "../components/Footer";
 
 export default function BuyChallengePage() {
   const navigate = useNavigate()
@@ -448,6 +448,7 @@ export default function BuyChallengePage() {
           </div>
         </div>
       )}
+      <Footer />
     </div>
   )
 }

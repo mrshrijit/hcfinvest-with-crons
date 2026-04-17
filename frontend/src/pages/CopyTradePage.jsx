@@ -1,4 +1,4 @@
-﻿// import { API_URL } from '../config/api'
+// import { API_URL } from '../config/api'
 // import { useState, useEffect } from 'react'
 // import { useNavigate } from 'react-router-dom'
 // import { 
@@ -1365,6 +1365,8 @@ import {
 import { useTheme } from '../context/ThemeContext'
 import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
+import MobilePageHeader from '../components/MobilePageHeader'
+import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
 
 const CopyTradePage = () => {
@@ -1727,50 +1729,25 @@ const CopyTradePage = () => {
   )
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      {/* SIDEBAR */}
-      {/* <div className="hidden md:block"> */}
-        <Sidebar activeMenu="Dashboard" />
-      {/* </div> */}
-{/*       
-      {/* Mobile Header .*}
-      {isMobile && (
-        <header className={`fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center gap-4 ${isDarkMode ? 'bg-dark-800 border-b border-gray-800' : 'bg-white border-b border-gray-200'}`}>
-          <button onClick={() => navigate('/mobile')} className={`p-2 -ml-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
-            <ArrowLeft size={22} className={isDarkMode ? 'text-white' : 'text-gray-900'} />
-          </button>
-          <h1 className={`font-semibold text-lg flex-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Copy Trading</h1>
-          {/* <button onClick={toggleDarkMode} className={`p-2 rounded-lg ${isDarkMode ? 'text-yellow-400 hover:bg-dark-700' : 'text-blue-500 hover:bg-gray-100'}`}>
-            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-          </button> .*}
-          <button onClick={() => navigate('/mobile')} className={`p-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
-            <Home size={20} className="text-gray-400" />
-          </button>
-        </header>
-      )}
+    <div className="flex min-h-screen bg-[#f4f6fb] text-gray-800">
+      {!isMobile && <Sidebar activeMenu="Dashboard" />}
+      {isMobile && <MobilePageHeader title="Copy Trade" />}
 
-       */}
-
-      {/* Main Content */}
-      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
       <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
+        className={`flex-1 overflow-x-hidden transition-all duration-300 ${
           isMobile
-            ? ""
+            ? "p-4 pt-20"
             : sidebarExpanded
-            ? "ml-[280px]"
-            : "ml-[64px]"
+            ? "p-6 ml-[280px]"
+            : "p-6 ml-[64px]"
         }`}
       >
-        {/* {!isMobile && (
-          
-                    <NavbarClient title="Copy Trade" subtitle="Manage your copy trading activity"/>
-        )} */}
-
-                <NavbarClient 
-                  title="Copy Trade" 
-                  subtitle="Manage your copy trading activity" 
-                />
+        {!isMobile && (
+          <NavbarClient 
+            title="Copy Trade" 
+            subtitle="Manage your copy trading activity" 
+          />
+        )}
 
         <div>
           {/* Become a Master Banner */}
@@ -1782,8 +1759,8 @@ const CopyTradePage = () => {
                     <Crown size={isMobile ? 20 : 24} className="text-yellow-500" />
                   </div>
                   <div>
-                    <h3 className={`text-white font-semibold ${isMobile ? 'text-sm' : ''}`}>Become a Master Trader</h3>
-                    <p className="text-gray-400 text-xs">Share your trades and earn commission</p>
+                    <h3 className={`text-gray-900 font-bold ${isMobile ? 'text-sm' : ''}`}>Become a Master Trader</h3>
+                    <p className="text-gray-700 font-medium text-xs">Share your trades and earn commission</p>
                   </div>
                 </div>
                 <button
@@ -1911,7 +1888,7 @@ const CopyTradePage = () => {
                     placeholder="Search masters..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className={`w-full rounded-lg pl-9 pr-3 ${isMobile ? 'py-2 text-sm' : 'py-2'} ${isDarkMode ? 'bg-dark-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'} border`}
+                    className={`w-full rounded-lg pl-9 pr-3 ${isMobile ? 'py-2 text-sm' : 'py-2'} bg-white border-gray-300 text-gray-900 border focus:outline-none focus:ring-2 focus:ring-blue-500`}
                   />
                 </div>
               </div>
@@ -2229,6 +2206,7 @@ const CopyTradePage = () => {
             </div>
           )}
         </div>
+        <Footer />
       </div>
 
       {/* Follow Modal */}
@@ -2599,7 +2577,7 @@ const CopyTradePage = () => {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 export default CopyTradePage;

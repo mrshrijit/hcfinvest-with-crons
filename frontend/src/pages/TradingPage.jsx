@@ -12,6 +12,7 @@ import { useTheme } from '../context/ThemeContext'
 import { normalizeSymbol, ensureISuffix, canonicalSymbol, getBaseSymbol, isJpyPair, isMetalSymbol, isCryptoSymbol, getContractSizeBySymbol } from '../utils/symbolUtils'
 import { useInterpolation } from '../hooks/useInterpolation'
 import Advance_Trading_View_Chart from '../components/Advance_Trading_View_Chart'
+import Footer from '../components/Footer'
 
 //Sanket v2.0 - Isolated child component — only this tiny element re-renders at 60 fps;
 // TradingPage itself is NOT triggered by the internal setDisplayPrice RAF calls.
@@ -4263,6 +4264,7 @@ const TradingPage = () => {
           animation: slide-up 0.3s ease-out;
         }
       `}</style>
+      <Footer />
     </div>
   )
 }

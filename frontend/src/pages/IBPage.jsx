@@ -1,4 +1,4 @@
-﻿// // ib.jsx
+// // ib.jsx
 
 // import { API_URL } from "../config/api";
 // import { useState, useEffect } from "react";
@@ -1000,6 +1000,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
+import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
 
 const IBPage = () => {
@@ -1893,6 +1894,7 @@ const IBPage = () => {
               )}
             </div>
           )}
+          <Footer />
         </main>
       </div>
     </div>

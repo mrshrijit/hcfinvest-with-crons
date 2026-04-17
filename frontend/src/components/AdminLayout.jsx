@@ -31,6 +31,7 @@ import {
   Images
 } from 'lucide-react'
 import { MdLeaderboard } from "react-icons/md";
+import Footer from "./Footer";
 
 const AdminLayout = ({ children, title, subtitle }) => {
   const navigate = useNavigate()
@@ -207,6 +208,9 @@ const AdminLayout = ({ children, title, subtitle }) => {
         <div className="p-6 lg:p-8 flex-1">
           {children}
         </div>
+        
+        {/* FOOTER */}
+        <Footer className="border-t border-slate-200 bg-white" />
       </main>
     </div>
   )

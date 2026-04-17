@@ -28,6 +28,7 @@ import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
+import Footer from "../components/Footer";
 
 const WalletPage = () => {
   const [activeTab, setActiveTab] = useState("deposit");
@@ -1014,6 +1015,7 @@ const WalletPage = () => {
             </div>
           </div>
         </div>
+        <Footer />
       </main>
     </div>
   );

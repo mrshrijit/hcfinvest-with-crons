@@ -444,6 +444,7 @@ import {
 import { useTheme } from '../context/ThemeContext'
 import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
+import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
 
 const InstructionsPage = () => {
@@ -852,6 +853,7 @@ const InstructionsPage = () => {
           </button>
         </div>
 
+      <Footer />
       </div>
     </div>
   </div>

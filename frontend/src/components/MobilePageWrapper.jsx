@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Home } from 'lucide-react'
+import Footer from './Footer'
 
 const MobilePageWrapper = ({ children, title, showBackButton = true }) => {
   const navigate = useNavigate()
@@ -28,6 +29,7 @@ const MobilePageWrapper = ({ children, title, showBackButton = true }) => {
       {/* Content */}
       <main className="flex-1 overflow-auto">
         {children}
+        <Footer className="border-t border-gray-800 pb-8 pt-8" />
       </main>
     </div>
   )

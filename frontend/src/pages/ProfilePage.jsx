@@ -29,6 +29,7 @@ import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import MobilePageHeader from "../components/MobilePageHeader.jsx";
+import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
 
 // Animation styles
@@ -1822,6 +1823,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
           {/* Security Section */}
         </main>
+        <Footer />
 
         {/* Login History Modal */}
         {showLoginHistoryModal && (
@@ -1902,7 +1904,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           </div>
         )}
       </div>
-    </>
+  </>
   );
 };
 

@@ -16,6 +16,7 @@ import {
   X,
   ChevronRight
 } from 'lucide-react'
+import Footer from './Footer'
 
 const MobileLayout = ({ children, activeTab = 'home' }) => {
   const navigate = useNavigate()
@@ -54,6 +55,7 @@ const MobileLayout = ({ children, activeTab = 'home' }) => {
       {/* Main Content */}
       <main className="flex-1 overflow-auto pb-16">
         {children}
+        <Footer className="border-t border-gray-800 pb-8 pt-8" />
       </main>
 
       {/* Bottom Navigation */}

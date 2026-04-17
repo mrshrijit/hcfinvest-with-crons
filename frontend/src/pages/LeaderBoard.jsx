@@ -4,6 +4,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Sidebar from "../components/Sidebar";
+import Footer from "../components/Footer";
 
 /* ═══════════════════════════════════════════════
    DATA
@@ -823,6 +824,7 @@ export default function Leader_Board() {
             </div>
           </div>
         </div>
+        <Footer />
       </div>
     </div>
   );

@@ -1,11 +1,10 @@
-import { API_URL } from '../config/api'
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Trophy, Target, TrendingUp, TrendingDown, Clock, AlertTriangle,
-  ChevronRight, Activity, BarChart3, Shield, Calendar, XCircle,
+import { API_URL } from '../config/api'
+import {
   CheckCircle, AlertCircle, RefreshCw
 } from 'lucide-react'
+import Footer from "../components/Footer";
 
 export default function ChallengeDashboardPage() {
   const navigate = useNavigate()
@@ -414,6 +413,7 @@ export default function ChallengeDashboardPage() {
           </>
         )}
       </div>
+      <Footer />
     </div>
   )
 }

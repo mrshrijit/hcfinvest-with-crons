@@ -12,6 +12,7 @@ import axios from "axios";
 import { API_URL } from "../config/api";
 import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
+import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from '../context/ThemeContext'
 import NavbarClient from "../components/NavbarClient";
@@ -1803,6 +1804,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
             </div> */}
           </div>
         )}
+        <Footer />
       </div>
 
 {/* RULES DIALOG */}
@@ -1895,7 +1897,6 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
     </div>
   </div>
 )}
-
     </div>
   );
 }

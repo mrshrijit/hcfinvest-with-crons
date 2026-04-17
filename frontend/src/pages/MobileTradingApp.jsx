@@ -12,6 +12,7 @@ import priceStreamService from '../services/priceStream'
 import marketDataApiService from '../services/marketDataApi'
 import { normalizeSymbol, getBaseSymbol, isJpyPair, isMetalSymbol, isCryptoSymbol, getContractSizeBySymbol } from '../utils/symbolUtils'
 import { getRetailPrice } from '../utils/priceUtils'
+import Footer from '../components/Footer'
 
 
 
@@ -2045,6 +2046,7 @@ const MobileTradingApp = () => {
           </div>
         ))}
       </div>
+      <Footer />
     </div>
   )
 }

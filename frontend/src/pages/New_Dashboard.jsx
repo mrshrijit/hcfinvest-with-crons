@@ -1,4 +1,4 @@
-﻿// // // New_Dashboard.jsx
+// // // New_Dashboard.jsx
 
 // // import { getSafeJSON } from '../utils/safeLocalStorage';
 // // import {
@@ -1543,6 +1543,7 @@ import { useEffect, useState } from "react";
 import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext";
+import Footer from "../components/Footer";
 
 const New_Dashboard = () => {
   const [banners, setBanners] = useState([]);
@@ -2279,11 +2280,12 @@ const defaultBanner = [
                 );
               })
             )}
-          </div>
         </div>
       </div>
+      <Footer />
     </div>
-  );
+  </div>
+);
 };
 
 export default New_Dashboard;
