@@ -1,4 +1,4 @@
-﻿// New_Compition.jsx
+// New_Compition.jsx
 import {
   Trophy,
   Users,
@@ -357,13 +357,15 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
     } catch (error) {
       console.error(error);
-      const msg = error.response?.data?.message || "Something went wrong";
+      const data = error.response?.data;
+      const msg = data?.message || "Something went wrong";
+      const code = data?.code;
       
-      if (msg.includes("Insufficient") || msg.toLowerCase().includes("balance")) {
+      if (code === "INSUFFICIENT_BALANCE" || msg.includes("Insufficient") || msg.toLowerCase().includes("balance")) {
         setInsufficientDialogOpen(true);
         setOpenRules(false);
       } else {
-        alert(msg);
+        alert(`Error: ${msg}`);
       }
 
     } finally {

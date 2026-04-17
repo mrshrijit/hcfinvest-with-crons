@@ -200,7 +200,11 @@ router.post("/join-competition", async (req, res) => {
     }
     session.endSession();
     console.error("JOIN COMPETITION ERROR:", error);
-    res.status(400).json({ success: false, message: error.message || "Failed to join competition" });
+    res.status(400).json({ 
+      success: false, 
+      message: error.message || "Failed to join competition",
+      code: error.message?.includes("balance") ? "INSUFFICIENT_BALANCE" : "JOIN_ERROR"
+    });
   }
 });
 
