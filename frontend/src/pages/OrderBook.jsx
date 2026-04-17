@@ -970,6 +970,7 @@ import { useTheme } from '../context/ThemeContext'
 import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
 import { useSidebar } from "../context/SidebarContext.jsx";
+import Footer from '../components/Footer'
 
 const OrderBook = () => {
   const navigate = useNavigate()
@@ -1867,6 +1868,7 @@ const OrderBook = () => {
             )}
           </div>
         </div>
+        <Footer />
       </main>
     </div>
   )

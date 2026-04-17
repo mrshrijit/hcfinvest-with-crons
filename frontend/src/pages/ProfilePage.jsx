@@ -1822,8 +1822,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           )}
 
           {/* Security Section */}
+          <Footer />
         </main>
-        <Footer />
 
         {/* Login History Modal */}
         {showLoginHistoryModal && (
