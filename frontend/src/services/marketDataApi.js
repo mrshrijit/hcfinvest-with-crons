@@ -3,6 +3,7 @@
  * Provides price data from backend (powered by AllTick API)
  */
 import { API_BASE_URL } from '../config/api'
+import { authHeaders } from '../utils/auth'
 
 class MarketDataApiService {
   constructor() {
@@ -13,7 +14,7 @@ class MarketDataApiService {
 
   async getSymbols() {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/prices/symbols`)
+      const response = await fetch(`${API_BASE_URL}/api/prices/symbols`, { headers: authHeaders() })
       if (!response.ok) throw new Error('Failed to fetch symbols')
       const data = await response.json()
       return data.symbols || []
@@ -29,7 +30,7 @@ class MarketDataApiService {
 
   async getSymbolPrice(symbol) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/prices/${symbol}`)
+      const response = await fetch(`${API_BASE_URL}/api/prices/${symbol}`, { headers: authHeaders() })
       if (!response.ok) return null
       const data = await response.json()
       if (data.success && data.price) {
@@ -47,7 +48,7 @@ class MarketDataApiService {
     try {
       const response = await fetch(`${API_BASE_URL}/api/prices/batch`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ symbols: symbolList })
       })
       if (!response.ok) throw new Error('Failed to fetch prices')

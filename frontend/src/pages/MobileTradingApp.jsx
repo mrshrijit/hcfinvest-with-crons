@@ -13,6 +13,7 @@ import marketDataApiService from '../services/marketDataApi'
 import { normalizeSymbol, getBaseSymbol, isJpyPair, isMetalSymbol, isCryptoSymbol, getContractSizeBySymbol } from '../utils/symbolUtils'
 import { getRetailPrice } from '../utils/priceUtils'
 import Footer from '../components/Footer'
+import { authHeaders } from "../utils/auth";
 
 
 
@@ -253,7 +254,7 @@ const MobileTradingApp = () => {
   // Fetch all supported symbols from backend
   const fetchSymbolsFromBackend = async () => {
     try {
-      const res = await fetch(`${API_URL}/prices/symbols`)
+      const res = await fetch(`${API_URL}/prices/symbols`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success && data.symbols) {
         setInstruments(prev => {
@@ -288,7 +289,10 @@ const MobileTradingApp = () => {
       // Check pending orders for execution
       const pendingRes = await fetch(`${API_URL}/trade/check-pending`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          ...authHeaders(),
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({ prices })
       })
       const pendingData = await pendingRes.json()
@@ -310,7 +314,7 @@ const MobileTradingApp = () => {
 
   const fetchAccounts = async (userId) => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${userId}`)
+      const res = await fetch(`${API_URL}/trading-accounts/user/${userId}`, { headers: authHeaders() })
       const data = await res.json()
       setAccounts(data.accounts || [])
       if (data.accounts?.length > 0) {
@@ -341,7 +345,7 @@ const MobileTradingApp = () => {
       if (accountTypeId) params.append('accountTypeId', accountTypeId)
       if (params.toString()) url += `?${params.toString()}`
       
-      const res = await fetch(url)
+      const res = await fetch(url, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setAdminSpreads(data.spreads || {})
@@ -356,7 +360,7 @@ const MobileTradingApp = () => {
   const fetchOpenTrades = async () => {
     if (!selectedAccount) return
     try {
-      const res = await fetch(`${API_URL}/trade/open/${selectedAccount._id}`)
+      const res = await fetch(`${API_URL}/trade/open/${selectedAccount._id}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) setOpenTrades(data.trades || [])
     } catch (e) {}
@@ -365,7 +369,7 @@ const MobileTradingApp = () => {
   const fetchPendingOrders = async () => {
     if (!selectedAccount) return
     try {
-      const res = await fetch(`${API_URL}/trade/pending/${selectedAccount._id}`)
+      const res = await fetch(`${API_URL}/trade/pending/${selectedAccount._id}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) setPendingOrders(data.trades || [])
     } catch (e) {}
@@ -374,7 +378,7 @@ const MobileTradingApp = () => {
   const fetchTradeHistory = async () => {
     if (!selectedAccount) return
     try {
-      const res = await fetch(`${API_URL}/trade/history/${selectedAccount._id}`)
+      const res = await fetch(`${API_URL}/trade/history/${selectedAccount._id}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) setTradeHistory(data.trades || [])
     } catch (e) {}
@@ -385,7 +389,10 @@ const MobileTradingApp = () => {
     try {
       const res = await fetch(`${API_URL}/trade/summary/${selectedAccount._id}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          ...authHeaders(),
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({ prices: livePrices })
       })
       const data = await res.json()
@@ -467,7 +474,10 @@ const MobileTradingApp = () => {
     // Fire and forget - API call in background
     fetch(`${API_URL}/trade/open`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        ...authHeaders(),
+        'Content-Type': 'application/json' 
+      },
       body: JSON.stringify({
         userId: user._id,
         tradingAccountId: selectedAccount._id,
@@ -528,7 +538,10 @@ const MobileTradingApp = () => {
     try {
       const res = await fetch(`${API_URL}/trade/close`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          ...authHeaders(),
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({
           tradeId: tradeId,
           bid: prices.bid,
@@ -577,7 +590,10 @@ const MobileTradingApp = () => {
     try {
       const res = await fetch(`${API_URL}/trade/modify`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          ...authHeaders(),
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({
           tradeId: selectedTradeForModify._id,
           sl: modifySL ? parseFloat(modifySL) : null,
@@ -603,7 +619,10 @@ const MobileTradingApp = () => {
     try {
       const res = await fetch(`${API_URL}/trade/cancel`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          ...authHeaders(),
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({ tradeId: orderId })
       })
       const data = await res.json()

@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { useTheme } from '../context/ThemeContext'
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
+import { authHeaders } from "../utils/auth";
 
 export default function New_Compition() {
 
@@ -65,7 +66,8 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
               if (!clientId) return;
 
               const res = await axios.get(
-                `${API_URL}/competition/total-winnings/${clientId}`
+                `${API_URL}/competition/total-winnings/${clientId}`,
+                { headers: authHeaders() }
               );
 
               if (res.data?.success) {
@@ -89,7 +91,9 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       const user = JSON.parse(localStorage.getItem("user"));
       const clientId = user?._id;
   
-      const res = await axios.get(`${API_URL}/competitions/getall`);
+      const res = await axios.get(`${API_URL}/competitions/getall`, {
+        headers: authHeaders()
+      });
   
       const competitionsData = res.data.data;
   
@@ -140,7 +144,8 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
             for (const comp of joined) {
               try {
                 const res = await axios.get(
-                  `${API_URL}/competition/leaderboard/${comp._id}`
+                  `${API_URL}/competition/leaderboard/${comp._id}`,
+                  { headers: authHeaders() }
                 );
 
                 const lb = res.data.leaderboard || [];
@@ -191,6 +196,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       try {
         const res = await axios.get(
           `${API_URL}/competition/leaderboard/${selectedCompId}`,
+          { headers: authHeaders() }
         );
 
         setLeaderboard(res.data.leaderboard || []);
@@ -278,7 +284,8 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
   
         await axios.post(
           `${API_URL}/competitions/join/${competitionId}`,
-          { userId: clientId }
+          { userId: clientId },
+          { headers: authHeaders() }
         );
   
         setJoinedCompetitions(prev => [...prev, competitionId]);
@@ -326,7 +333,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       const res = await axios.post(`${API_URL}/competitions/join-competition`, {
         competitionId: selectedCompetition,
         userId: clientId,
-      });
+      }, { headers: authHeaders() });
 
       if (res.data?.success) {
         setJoinedCompetitions((prev) => [...prev, selectedCompetition]);

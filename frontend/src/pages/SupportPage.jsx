@@ -967,6 +967,7 @@ import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
+import { authHeaders } from '../utils/auth'
 
 const SupportPage = () => {
   const navigate = useNavigate();
@@ -1003,7 +1004,9 @@ const SupportPage = () => {
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`);
+      const res = await fetch(`${API_URL}/prop/status`, {
+        headers: authHeaders()
+      });
       const data = await res.json();
       if (data.success) setChallengeModeEnabled(data.enabled);
     } catch (error) {}
@@ -1011,7 +1014,9 @@ const SupportPage = () => {
 
   const fetchTickets = async () => {
     try {
-      const res = await fetch(`${API_URL}/support/user/${user._id}`);
+      const res = await fetch(`${API_URL}/support/user/${user._id}`, {
+        headers: authHeaders()
+      });
       const data = await res.json();
       setTickets(data.tickets || []);
     } catch (error) {
@@ -1031,7 +1036,10 @@ const SupportPage = () => {
     try {
       const res = await fetch(`${API_URL}/support/create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: user._id,
           subject,
@@ -1082,7 +1090,9 @@ const SupportPage = () => {
 
   const openTicketChat = async (ticketId) => {
     try {
-      const res = await fetch(`${API_URL}/support/ticket/${ticketId}`);
+      const res = await fetch(`${API_URL}/support/ticket/${ticketId}`, {
+        headers: authHeaders()
+      });
       const data = await res.json();
       if (data.success) {
         setSelectedTicket(data.ticket);
@@ -1101,7 +1111,10 @@ const SupportPage = () => {
         `${API_URL}/support/reply/${selectedTicket.ticketId}`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             senderId: user._id,
             senderType: "USER",

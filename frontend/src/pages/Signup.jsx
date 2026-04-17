@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Mail, ChevronDown, Search, Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-react'
 import { sendSignupOTP, verifySignupOTP } from '../api/auth'
+import { authHeaders } from "../utils/auth";
 
 const countries = [
   { code: '+93', name: 'Afghanistan', flag: '🇦🇫' },
@@ -366,25 +367,15 @@ const Signup = () => {
         try {
           await fetch(`${API_URL}/ib/register-referral`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+              ...authHeaders(),
+              'Content-Type': 'application/json' 
+            },
             body: JSON.stringify({
               userId: response.user._id,
               referralCode: referralCode
             })
           })
-              await resend.emails.send({
-              from: 'HC Finvest <noreply@hcfinvest.com>',
-              to: [email],
-              subject: 'Welcome to HC Finvest 🎉',
-
-              template: {
-                id: 'tpl_welcome123',   // 👈 your published template ID
-                variables: {
-                  name: user.firstName || 'User',
-                  dashboardLink: 'https://trade.hcfinvest.com/dashboard'
-                }
-              }
-            });
           // Referral registered
         } catch (refError) {
           console.error('Error registering referral:', refError)

@@ -2,6 +2,7 @@ import { API_URL } from '../config/api';
 import { getInstrumentInfo, roundPrice } from './precision';
 import { canonicalSymbol } from './symbolUtils';
 import { getAdminMarkupValue, getRetailPrice } from './priceUtils';
+import { authHeaders } from './auth';
 
 /**
  * ============================================================
@@ -17,21 +18,7 @@ import { getAdminMarkupValue, getRetailPrice } from './priceUtils';
 // Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡ Auth Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡
 window.TRADE_ENGINE_VERSION = '7.53-ACTIVE';
 
-const normalizeToken = (raw) => {
-  if (!raw || typeof raw !== 'string') return '';
-  const t = raw.trim();
-  if (!t || t === 'undefined' || t === 'null') return '';
-  return t.startsWith('Bearer ') ? t.slice(7).trim() : t;
-};
-
-const getAuthToken = () => {
-  const direct = normalizeToken(localStorage.getItem('token'));
-  if (direct) return direct;
-  try {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    return normalizeToken(user?.token || user?.accessToken || user?.jwt);
-  } catch { return ''; }
-};
+// Removed redundant local token logic - now using authHeaders()
 
 // Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡ Price formatting Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡Î“Ã¶Ã‡
 const fmt = (price) => {
@@ -659,8 +646,7 @@ export class TradeLineManager {
         tp: currentTP || 0
     };
 
-    const token = getAuthToken();
-    if (!token) return;
+    if (!localStorage.getItem('token')) return;
 
     // â‰¡Æ’Â¢Ã­âˆ©â••Ã… v7.28 Engage Sync Lock
     this.syncLockUntil = Date.now() + 2500; 
@@ -668,7 +654,7 @@ export class TradeLineManager {
     try {
       const res = await fetch(`${API_URL}/trade/modify`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       

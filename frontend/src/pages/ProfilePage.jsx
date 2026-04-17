@@ -31,6 +31,7 @@ import NavbarClient from "../components/NavbarClient";
 import MobilePageHeader from "../components/MobilePageHeader.jsx";
 import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
+import { authHeaders } from "../utils/auth";
 
 // Animation styles
 const fadeInUp = "animate-[fadeInUp_0.5s_ease-out_forwards]";
@@ -116,11 +117,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
   // Fetch fresh user data from API
   const fetchUserData = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
       const res = await fetch(`${API_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: authHeaders(),
       });
       const data = await res.json();
 
@@ -168,6 +166,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(
         `${API_URL}/payment-methods/user-banks/${currentUser._id}`,
+        { headers: authHeaders() }
       );
       const data = await res.json();
       setUserBankAccounts(data.accounts || []);
@@ -199,7 +198,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(`${API_URL}/payment-methods/user-banks`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: currentUser._id,
           type: bankFormType,
@@ -235,6 +237,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(`${API_URL}/payment-methods/user-banks/${id}`, {
         method: "DELETE",
+        headers: authHeaders(),
       });
       const data = await res.json();
       if (data.success) {
@@ -273,7 +276,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(`${API_URL}/auth/change-password`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: currentUser._id,
           currentPassword: passwordForm.currentPassword,
@@ -309,6 +315,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(
         `${API_URL}/auth/login-history/${currentUser._id}`,
+        { headers: authHeaders() }
       );
       const data = await res.json();
       if (data.success) {
@@ -322,7 +329,9 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
   // Fetch KYC status
   const fetchKycStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/kyc/status/${currentUser._id}`);
+      const res = await fetch(`${API_URL}/kyc/status/${currentUser._id}`, {
+        headers: authHeaders()
+      });
       const data = await res.json();
       if (data.success && data.hasKYC) {
         setKycStatus(data.kyc);
@@ -368,7 +377,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(`${API_URL}/kyc/submit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: currentUser._id,
           ...kycForm,
@@ -399,7 +411,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`);
+      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() });
       const data = await res.json();
       if (data.success) {
         setChallengeModeEnabled(data.enabled);
@@ -446,6 +458,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
       const res = await fetch(`${API_URL}/auth/update-profile`, {
         method: "PUT",
         headers: {
+          ...authHeaders(),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

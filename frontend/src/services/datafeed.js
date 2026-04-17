@@ -16,6 +16,7 @@
 import { API_URL } from '../config/api';
 import priceStreamService from './priceStream';
 import { getPriceEvents } from './eventSystem';
+import { authHeaders } from '../utils/auth';
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 const SUPPORTED_RESOLUTIONS = ['1', '5', '15', '30', '60', '120', '240', '1D', '1W', '1M'];
@@ -164,7 +165,7 @@ const Datafeed = {
   // ── getServerTime ─────────────────────────────────────────────────────────
   getServerTime(callback) {
     const fetchStart = Date.now();
-    fetch(`${API_URL}/chart/time`)
+    fetch(`${API_URL}/chart/time`, { headers: authHeaders() })
       .then(r => r.json())
       .then(json => {
         if (json.success && Number.isFinite(json.time)) {
@@ -258,7 +259,7 @@ const Datafeed = {
     const url = `${API_URL}/chart/history?${params.toString()}`;
 
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: authHeaders() });
 
       if (!res.ok) {
         // Call onError (not noData) so TV can retry — 429 / 500 are not permanent
@@ -360,7 +361,8 @@ const Datafeed = {
       if (!isActive) return;
       try {
         const res = await fetch(
-          `${API_URL}/chart/current-candle?symbol=${encodeURIComponent(symbolInfo.name)}&resolution=${encodeURIComponent(timeframe)}`
+          `${API_URL}/chart/current-candle?symbol=${encodeURIComponent(symbolInfo.name)}&resolution=${encodeURIComponent(timeframe)}`,
+          { headers: authHeaders() }
         );
         if (!res.ok || !isActive) return;
 

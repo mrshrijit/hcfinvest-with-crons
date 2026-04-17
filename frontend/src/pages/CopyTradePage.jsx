@@ -1368,6 +1368,7 @@ import NavbarClient from '../components/NavbarClient'
 import MobilePageHeader from '../components/MobilePageHeader'
 import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
+import { authHeaders } from "../utils/auth";
 
 const CopyTradePage = () => {
   const navigate = useNavigate()
@@ -1444,7 +1445,7 @@ const CopyTradePage = () => {
   const fetchMyFollowers = async () => {
     if (!myMasterProfile?._id) return
     try {
-      const res = await fetch(`${API_URL}/copy/my-followers/${myMasterProfile._id}`)
+      const res = await fetch(`${API_URL}/copy/my-followers/${myMasterProfile._id}`, { headers: authHeaders() })
       const data = await res.json()
       setMyFollowers(data.followers || [])
     } catch (error) {
@@ -1454,7 +1455,7 @@ const CopyTradePage = () => {
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`)
+      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) setChallengeModeEnabled(data.enabled)
     } catch (error) {
@@ -1464,7 +1465,7 @@ const CopyTradePage = () => {
 
   const fetchMasters = async () => {
     try {
-      const res = await fetch(`${API_URL}/copy/masters`)
+      const res = await fetch(`${API_URL}/copy/masters`, { headers: authHeaders() })
       const data = await res.json()
       setMasters(data.masters || [])
     } catch (error) {
@@ -1475,7 +1476,7 @@ const CopyTradePage = () => {
 
   const fetchMySubscriptions = async () => {
     try {
-      const res = await fetch(`${API_URL}/copy/my-subscriptions/${user._id}`)
+      const res = await fetch(`${API_URL}/copy/my-subscriptions/${user._id}`, { headers: authHeaders() })
       const data = await res.json()
       setMySubscriptions(data.subscriptions || [])
     } catch (error) {
@@ -1485,7 +1486,7 @@ const CopyTradePage = () => {
 
   const fetchMyCopyTrades = async () => {
     try {
-      const res = await fetch(`${API_URL}/copy/my-copy-trades/${user._id}?limit=50`)
+      const res = await fetch(`${API_URL}/copy/my-copy-trades/${user._id}?limit=50`, { headers: authHeaders() })
       const data = await res.json()
       setMyCopyTrades(data.copyTrades || [])
     } catch (error) {
@@ -1495,7 +1496,7 @@ const CopyTradePage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`)
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() })
       const data = await res.json()
       setAccounts(data.accounts || [])
       if (data.accounts?.length > 0) {
@@ -1509,7 +1510,7 @@ const CopyTradePage = () => {
 
   const fetchMyMasterProfile = async () => {
     try {
-      const res = await fetch(`${API_URL}/copy/master/my-profile/${user._id}`)
+      const res = await fetch(`${API_URL}/copy/master/my-profile/${user._id}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.master) {
         setMyMasterProfile(data.master)
@@ -1542,7 +1543,7 @@ const CopyTradePage = () => {
     try {
       const res = await fetch(`${API_URL}/copy/master/apply`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: user._id,
           ...formData
@@ -1581,7 +1582,7 @@ const CopyTradePage = () => {
     try {
       const res = await fetch(`${API_URL}/copy/master/${user._id}/transfer-commission`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount })
       })
 
@@ -1607,7 +1608,7 @@ const CopyTradePage = () => {
     try {
       const res = await fetch(`${API_URL}/copy/follow`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           followerUserId: user._id,
           masterId: selectedMaster._id,
@@ -1635,7 +1636,8 @@ const CopyTradePage = () => {
     const action = currentStatus === 'ACTIVE' ? 'pause' : 'resume'
     try {
       const res = await fetch(`${API_URL}/copy/follow/${subscriptionId}/${action}`, {
-        method: 'PUT'
+        method: 'PUT',
+        headers: authHeaders()
       })
       const data = await res.json()
       if (data.follower) {
@@ -1651,7 +1653,8 @@ const CopyTradePage = () => {
 
     try {
       const res = await fetch(`${API_URL}/copy/follow/${subscriptionId}/stop`, {
-        method: 'PUT'
+        method: 'PUT',
+        headers: authHeaders()
       })
       const data = await res.json()
       if (data.follower) {
@@ -1676,7 +1679,7 @@ const CopyTradePage = () => {
     try {
       const res = await fetch(`${API_URL}/copy/follow/${editingSubscription._id}/update`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           followerAccountId: editAccount,
           copyMode: editCopyMode,
@@ -1703,7 +1706,8 @@ const CopyTradePage = () => {
 
     try {
       const res = await fetch(`${API_URL}/copy/follow/${subscriptionId}/unfollow`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: authHeaders()
       })
       const data = await res.json()
       if (data.success) {

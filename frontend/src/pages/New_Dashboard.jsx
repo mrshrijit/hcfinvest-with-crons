@@ -1544,6 +1544,7 @@ import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext";
 import Footer from "../components/Footer";
+import { authHeaders } from "../utils/auth";
 
 const New_Dashboard = () => {
   const [banners, setBanners] = useState([]);
@@ -1586,7 +1587,7 @@ const defaultBanner = [
 
   const fetchWalletBalance = async () => {
     try {
-      const res = await fetch(`${API_URL}/wallet/${user._id}`);
+      const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setWalletBalance(data.wallet?.balance || 0);
     } catch (error) {
@@ -1602,6 +1603,7 @@ const defaultBanner = [
         try {
           const res = await fetch(
             `${API_URL}/trading-accounts/user/${user._id}`,
+            { headers: authHeaders() }
           );
           const data = await res.json();
           setUserAccounts(data.accounts || []);
@@ -1619,7 +1621,7 @@ const defaultBanner = [
 
     const fetchUserAccounts = async () => {
       try {
-        const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`);
+        const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
         const data = await res.json();
         setUserAccounts(data.accounts || []);
       } catch (error) {
@@ -1657,7 +1659,7 @@ const defaultBanner = [
       let allTrades = [];
 
       for (const acc of userAccounts) {
-        const res = await fetch(`${API_URL}/trade/open/${acc._id}`);
+        const res = await fetch(`${API_URL}/trade/open/${acc._id}`, { headers: authHeaders() });
         const data = await res.json();
 
         if (data.success && data.trades) {
@@ -1703,9 +1705,7 @@ const defaultBanner = [
       try {
         const res = await fetch(`${API_URL}/prices/batch`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: authHeaders(),
           body: JSON.stringify({ symbols }),
         });
 
@@ -1837,7 +1837,7 @@ const defaultBanner = [
 
   const fetchBanners = async () => {
     try {
-      const res = await fetch(`${API_URL}/banners/getall`);
+      const res = await fetch(`${API_URL}/banners/getall`, { headers: authHeaders() });
       const data = await res.json();
 
       if (data.success) {

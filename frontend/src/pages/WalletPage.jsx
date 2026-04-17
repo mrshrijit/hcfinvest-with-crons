@@ -87,7 +87,7 @@
 
 //   const fetchPaymentMethods = async () => {
 //     try {
-//       const res = await fetch(`${API_URL}/payment-methods`);
+//       const res = await fetch(`${API_URL}/payment-methods`, { headers: authHeaders() });
 //       const data = await res.json();
 //       setPaymentMethods(data.paymentMethods || []);
 //     } catch (error) {
@@ -133,7 +133,7 @@
 
 //   const fetchCryptoWithdrawStatus = async () => {
 //     try {
-//       const res = await fetch(`${API_URL}/oxapay/withdraw/status`);
+//       const res = await fetch(`${API_URL}/oxapay/withdraw/status`, { headers: authHeaders() });
 //       const data = await res.json();
 
 //       if (data.success && data.available) {
@@ -150,7 +150,7 @@
 
 //     const fetchWallet = async () => {
 //       try {
-//         const res = await fetch(`${API_URL}/wallet/${user._id}`);
+//         const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
 //         const data = await res.json();
 //         setWallet(data.wallet);
 //       } catch (error) {
@@ -227,7 +227,7 @@
 //         setWithdrawError("");
 
 //         // refresh wallet
-//         const walletRes = await fetch(`${API_URL}/wallet/${user._id}`);
+//         const walletRes = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
 //         const walletData = await walletRes.json();
 //         setWallet(walletData.wallet);
 
@@ -242,7 +242,7 @@
 
 //   const fetchAccounts = async () => {
 //     try {
-//       const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`);
+//       const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
 //       const data = await res.json();
 //       setAccounts(data.accounts || []);
 //     } catch (err) {
@@ -294,7 +294,7 @@
 //     setLoadingTransactions(true);
 
 //     try {
-//       const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`);
+//       const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, { headers: authHeaders() });
 //       const data = await res.json();
 
 //       setTransactions(data.transactions || []);
@@ -1127,6 +1127,7 @@ import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
 import Footer from "../components/Footer";
+import { authHeaders } from "../utils/auth";
 
 const WalletPage = () => {
   const [activeTab, setActiveTab] = useState("deposit");
@@ -1192,7 +1193,7 @@ const WalletPage = () => {
 
   const fetchPaymentMethods = async () => {
     try {
-      const res = await fetch(`${API_URL}/payment-methods`);
+      const res = await fetch(`${API_URL}/payment-methods`, { headers: authHeaders() });
       const data = await res.json();
       setPaymentMethods(data.paymentMethods || []);
     } catch (error) {
@@ -1202,7 +1203,7 @@ const WalletPage = () => {
 
   const fetchWithdrawLimits = async () => {
     try {
-      const res = await fetch(`${API_URL}/withdraw-limit`);
+      const res = await fetch(`${API_URL}/withdraw-limit`, { headers: authHeaders() });
       const data = await res.json();
 
       if (data.settings) {
@@ -1257,7 +1258,7 @@ const WalletPage = () => {
 
     const fetchWallet = async () => {
       try {
-        const res = await fetch(`${API_URL}/wallet/${user._id}`);
+        const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
         const data = await res.json();
         setWallet(data.wallet);
       } catch (error) {
@@ -1275,7 +1276,7 @@ const WalletPage = () => {
 
   const fetchCryptoWithdrawStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/oxapay/withdraw/status`);
+      const res = await fetch(`${API_URL}/oxapay/withdraw/status`, { headers: authHeaders() });
       const data = await res.json();
 
       if (data.success && data.available) {
@@ -1292,7 +1293,7 @@ const WalletPage = () => {
 
     const fetchWallet = async () => {
       try {
-        const res = await fetch(`${API_URL}/wallet/${user._id}`);
+        const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
         const data = await res.json();
         setWallet(data.wallet);
       } catch (error) {
@@ -1360,9 +1361,7 @@ const WalletPage = () => {
     try {
       const res = await fetch(`${API_URL}/wallet/withdraw`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: authHeaders(),
         body: JSON.stringify({
           userId: user._id,
           amount: parseFloat(withdrawAmount),
@@ -1379,7 +1378,7 @@ const WalletPage = () => {
         setWithdrawError("");
 
         // refresh wallet
-        const walletRes = await fetch(`${API_URL}/wallet/${user._id}`);
+        const walletRes = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
         const walletData = await walletRes.json();
         setWallet(walletData.wallet);
 
@@ -1394,7 +1393,7 @@ const WalletPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`);
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setAccounts(data.accounts || []);
     } catch (err) {
@@ -1413,9 +1412,7 @@ const WalletPage = () => {
 
       const res = await fetch(`${API_URL}/transfer/internal-transfer`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: authHeaders(),
         body: JSON.stringify({
           userId: user._id,
           fromAccount,
@@ -1446,7 +1443,7 @@ const WalletPage = () => {
     setLoadingTransactions(true);
 
     try {
-      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`);
+      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
 
       setTransactions(data.transactions || []);
@@ -1728,9 +1725,7 @@ const WalletPage = () => {
 
                   const res = await fetch(`${API_URL}/wallet/deposit`, {
                     method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
+                    headers: authHeaders(),
                     body: JSON.stringify({
                       userId: user._id,
                       amount: parseFloat(amount),
@@ -1931,9 +1926,7 @@ const WalletPage = () => {
                     try {
                       const res = await fetch(`${API_URL}/oxapay/withdraw`, {
                         method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                        },
+                        headers: authHeaders(),
                         body: JSON.stringify({
                           userId: user._id,
                           amount: parseFloat(cryptoWithdrawForm.amount),

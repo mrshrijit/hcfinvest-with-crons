@@ -971,6 +971,7 @@ import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
 import { useSidebar } from "../context/SidebarContext.jsx";
 import Footer from '../components/Footer'
+import { authHeaders } from '../utils/auth'
 
 const OrderBook = () => {
   const navigate = useNavigate()
@@ -1031,7 +1032,10 @@ const OrderBook = () => {
       try {
         const res = await fetch(`${API_URL}/prices/batch`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            ...authHeaders(),
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify({ symbols })
         })
         const data = await res.json()
@@ -1050,7 +1054,9 @@ const OrderBook = () => {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`)
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, {
+        headers: authHeaders()
+      })
       const data = await res.json()
       setAccounts(data.accounts || [])
     } catch (error) {
@@ -1060,7 +1066,9 @@ const OrderBook = () => {
 
   const fetchTransactions = async () => {
     try {
-      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`)
+      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, {
+        headers: authHeaders()
+      })
       const data = await res.json()
       setTransactions(data.transactions || [])
     } catch (error) {
@@ -1081,21 +1089,27 @@ const OrderBook = () => {
 
       for (const account of accountsToFetch) {
         // Fetch open trades
-        const openRes = await fetch(`${API_URL}/trade/open/${account._id}`)
+        const openRes = await fetch(`${API_URL}/trade/open/${account._id}`, {
+          headers: authHeaders()
+        })
         const openData = await openRes.json()
         if (openData.success && openData.trades) {
           allOpen = [...allOpen, ...openData.trades.map(t => ({ ...t, accountName: account.accountId }))]
         }
 
         // Fetch closed trades (history)
-        const historyRes = await fetch(`${API_URL}/trade/history/${account._id}`)
+        const historyRes = await fetch(`${API_URL}/trade/history/${account._id}`, {
+          headers: authHeaders()
+        })
         const historyData = await historyRes.json()
         if (historyData.success && historyData.trades) {
           allClosed = [...allClosed, ...historyData.trades.map(t => ({ ...t, accountName: account.accountId }))]
         }
 
         // Fetch pending orders
-        const pendingRes = await fetch(`${API_URL}/trade/pending/${account._id}`)
+        const pendingRes = await fetch(`${API_URL}/trade/pending/${account._id}`, {
+          headers: authHeaders()
+        })
         const pendingData = await pendingRes.json()
         if (pendingData.success && pendingData.trades) {
           allPending = [...allPending, ...pendingData.trades.map(o => ({ ...o, accountName: account.accountId }))]
@@ -1263,7 +1277,10 @@ const OrderBook = () => {
 
       const res = await fetch(`${API_URL}/trade/close`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          ...authHeaders(),
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
           tradeId: trade._id,
           closePrice: currentPrice
@@ -1289,7 +1306,10 @@ const OrderBook = () => {
     try {
       const res = await fetch(`${API_URL}/trade/cancel`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          ...authHeaders(),
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ tradeId: order._id })
       })
       const data = await res.json()

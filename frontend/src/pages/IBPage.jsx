@@ -981,6 +981,7 @@
 import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { authHeaders } from "../utils/auth";
 import {
   Users,
   Copy,
@@ -1041,7 +1042,7 @@ const IBPage = () => {
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`);
+      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() });
       const data = await res.json();
       if (data.success) setChallengeModeEnabled(data.enabled);
     } catch (error) {
@@ -1051,7 +1052,7 @@ const IBPage = () => {
 
   const fetchIBProfile = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-profile/${user._id}`);
+      const res = await fetch(`${API_URL}/ib/my-profile/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       if (data.ibUser) {
         // Merge ibUser, wallet, and stats into one profile object
@@ -1085,7 +1086,7 @@ const IBPage = () => {
 
   const fetchReferrals = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-referrals/${user._id}`);
+      const res = await fetch(`${API_URL}/ib/my-referrals/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setReferrals(data.referrals || []);
     } catch (error) {
@@ -1095,7 +1096,7 @@ const IBPage = () => {
 
   const fetchCommissions = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-commissions/${user._id}`);
+      const res = await fetch(`${API_URL}/ib/my-commissions/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setCommissions(data.commissions || []);
     } catch (error) {
@@ -1105,7 +1106,7 @@ const IBPage = () => {
 
   const fetchDownline = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-downline/${user._id}`);
+      const res = await fetch(`${API_URL}/ib/my-downline/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       // The API returns tree with downlines array
       setDownline(data.tree?.downlines || []);
@@ -1119,7 +1120,7 @@ const IBPage = () => {
     try {
       const res = await fetch(`${API_URL}/ib/apply`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({ userId: user._id }),
       });
       const data = await res.json();
@@ -1153,7 +1154,7 @@ const IBPage = () => {
     try {
       const res = await fetch(`${API_URL}/ib/withdraw`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({
           userId: user._id,
           amount: parseFloat(withdrawAmount),

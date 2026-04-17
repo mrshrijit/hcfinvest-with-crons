@@ -1,5 +1,6 @@
 import { API_URL } from '../config/api'
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react'
+import { authHeaders } from '../utils/auth'
 import { getSafeJSON } from '../utils/safeLocalStorage';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Search, Star, X, Plus, Minus, Settings, Home, Wallet, LayoutGrid, BarChart3, Pencil, Trophy, AlertTriangle, Sun, Moon, Clock, ChevronDown, Check, ShieldAlert, Lock, ShieldCheck, ShieldX } from 'lucide-react'
@@ -611,8 +612,8 @@ const TradingPage = () => {
     if (!user?._id) return
 
     const [regularRes, challengeRes] = await Promise.allSettled([
-      fetch(`${API_URL}/trading-accounts/user/${user._id}`),
-      fetch(`${API_URL}/prop/my-accounts/${user._id}`)
+      fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() }),
+      fetch(`${API_URL}/prop/my-accounts/${user._id}`, { headers: authHeaders() })
     ])
 
     if (regularRes.status === 'fulfilled') {
@@ -829,7 +830,7 @@ const TradingPage = () => {
   // Fetch all supported symbols from backend
   const fetchSymbolsFromBackend = async () => {
     try {
-      const res = await fetch(`${API_URL}/prices/symbols`)
+      const res = await fetch(`${API_URL}/prices/symbols`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success && data.symbols) {
         setInstruments(prev => {
@@ -1210,7 +1211,7 @@ const TradingPage = () => {
 
       const res = await fetch(`${API_URL}/trade/kill-switch`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(payload)
       });
       
@@ -1390,7 +1391,7 @@ const TradingPage = () => {
             // Check pending orders for execution
             const pendingRes = await fetch(`${API_URL}/trade/check-pending`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: authHeaders(),
               body: JSON.stringify({ prices: allPrices })
             })
             const pendingData = await pendingRes.json()
@@ -1429,7 +1430,7 @@ const TradingPage = () => {
       if (accountTypeId) params.append('accountTypeId', accountTypeId)
       if (params.toString()) url += `?${params.toString()}`
       
-      const res = await fetch(url)
+      const res = await fetch(url, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setAdminSpreads(data.spreads || {})
@@ -1446,7 +1447,7 @@ const TradingPage = () => {
   //Sanket v2.0 - fetchOpenTrades preserves optimistic trades until they appear in the DB response
   const fetchOpenTrades = async () => {
     try {
-      const res = await fetch(`${API_URL}/trade/open/${accountId}`)
+      const res = await fetch(`${API_URL}/trade/open/${accountId}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         const serverTrades = data.trades || []
@@ -1501,7 +1502,7 @@ const TradingPage = () => {
   // Fetch pending orders
   const fetchPendingOrders = async () => {
     try {
-      const res = await fetch(`${API_URL}/trade/pending/${accountId}`)
+      const res = await fetch(`${API_URL}/trade/pending/${accountId}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         const serverPending = data.trades || []
@@ -1532,7 +1533,7 @@ const TradingPage = () => {
   // Fetch trade history (closed trades)
   const fetchTradeHistory = async () => {
     try {
-      const res = await fetch(`${API_URL}/trade/history/${accountId}`)
+      const res = await fetch(`${API_URL}/trade/history/${accountId}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setTradeHistory(data.trades || [])
@@ -1554,7 +1555,7 @@ const TradingPage = () => {
           params.append('filter', historyDateFilter)
         }
       }
-      const res = await fetch(`${API_URL}/trade/transactions/${accountId}?${params.toString()}`)
+      const res = await fetch(`${API_URL}/trade/transactions/${accountId}?${params.toString()}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setAccountTransactions(data.transactions || [])
@@ -1578,7 +1579,7 @@ const TradingPage = () => {
       
       const res = await fetch(`${API_URL}/trade/summary/${accountId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ prices: pricesObj })
       })
       const data = await res.json()
@@ -1630,7 +1631,7 @@ const TradingPage = () => {
 
       const res = await fetch(`${API_URL}/trade/check-stopout`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           tradingAccountId: accountId,
           prices: pricesObj
@@ -1713,7 +1714,7 @@ const TradingPage = () => {
     // Fire and forget pattern - API call in background
     fetch(`${API_URL}/trade/open`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify({
         userId: user._id,
         tradingAccountId: accountId,
@@ -1848,7 +1849,7 @@ const TradingPage = () => {
       // Fire in background
       fetch(`${API_URL}/trade/open`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           userId: user._id,
           tradingAccountId: accountId,
@@ -1928,7 +1929,7 @@ const TradingPage = () => {
 
       const res = await fetch(`${API_URL}/trade/close`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           tradeId,
           bid,
@@ -1972,7 +1973,7 @@ const TradingPage = () => {
     try {
       const res = await fetch(`${API_URL}/trade/cancel`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ tradeId })
       })
 
@@ -2022,7 +2023,7 @@ const TradingPage = () => {
 
       const res = await fetch(`${API_URL}/trade/modify`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(requestBody)
       })
 
@@ -2104,7 +2105,7 @@ const TradingPage = () => {
     try {
       if (accountType === 'challenge') {
         // Fetch challenge account dashboard
-        const res = await fetch(`${API_URL}/prop/account/${accountId}`)
+        const res = await fetch(`${API_URL}/prop/account/${accountId}`, { headers: authHeaders() })
         const data = await res.json()
         if (data.success && data.account) {
           setChallengeAccount(data)
@@ -2125,7 +2126,7 @@ const TradingPage = () => {
         }
       } else {
         // Fetch regular trading account
-        const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`)
+        const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() })
         const data = await res.json()
         setTradingAccountsList(data.accounts || [])
         const acc = data.accounts?.find(a => a._id === accountId)
@@ -2213,10 +2214,7 @@ const TradingPage = () => {
       const token = localStorage.getItem('token');
       await fetch(`${API_URL}/auth/favorites/toggle`, {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
-        },
+        headers: authHeaders(),
         body: JSON.stringify({ userId: user._id, symbol })
       });
     } catch (err) {

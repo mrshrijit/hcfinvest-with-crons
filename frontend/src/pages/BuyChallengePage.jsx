@@ -1,6 +1,7 @@
 import { API_URL } from '../config/api'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { authHeaders } from "../utils/auth";
 import {
   Check, ChevronRight, Zap, Award, DollarSign, ArrowLeft, FileText, X
 } from 'lucide-react'
@@ -31,7 +32,7 @@ export default function BuyChallengePage() {
 
   const fetchChallenges = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/challenges`)
+      const res = await fetch(`${API_URL}/prop/challenges`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setChallenges(data.challenges || [])
@@ -45,7 +46,7 @@ export default function BuyChallengePage() {
 
   const fetchSettings = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`)
+      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setSettings(data)
@@ -89,7 +90,7 @@ export default function BuyChallengePage() {
     try {
       const res = await fetch(`${API_URL}/prop/buy`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           userId: user._id,
           challengeId: selectedChallenge._id,

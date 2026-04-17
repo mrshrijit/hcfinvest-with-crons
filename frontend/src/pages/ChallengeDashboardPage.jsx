@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { API_URL } from '../config/api'
+import { authHeaders } from "../utils/auth";
 import {
   CheckCircle, AlertCircle, RefreshCw
 } from 'lucide-react'
@@ -28,7 +29,7 @@ export default function ChallengeDashboardPage() {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/my-accounts/${user._id}`)
+      const res = await fetch(`${API_URL}/prop/my-accounts/${user._id}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success && data.accounts.length > 0) {
         setAccounts(data.accounts)
@@ -42,7 +43,7 @@ export default function ChallengeDashboardPage() {
 
   const fetchDashboard = async (accountId) => {
     try {
-      const res = await fetch(`${API_URL}/prop/account/${accountId}`)
+      const res = await fetch(`${API_URL}/prop/account/${accountId}`, { headers: authHeaders() })
       const data = await res.json()
       if (data.success) {
         setDashboard(data)

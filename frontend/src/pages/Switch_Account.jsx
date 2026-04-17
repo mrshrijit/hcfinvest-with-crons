@@ -24,6 +24,7 @@ import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import { useSidebar } from "../context/SidebarContext";
 import Footer from "../components/Footer";
+import { authHeaders } from "../utils/auth";
 
 const Switch_Account = () => {
   const navigate = useNavigate();
@@ -117,7 +118,7 @@ const Switch_Account = () => {
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`);
+      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() });
       const data = await res.json();
       if (data.success) {
         setChallengeModeEnabled(data.enabled);
@@ -129,7 +130,7 @@ const Switch_Account = () => {
 
   const fetchChallengeAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/my-accounts/${user._id}`);
+      const res = await fetch(`${API_URL}/prop/my-accounts/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       if (data.success) {
         setChallengeAccounts(data.accounts || []);
@@ -141,7 +142,7 @@ const Switch_Account = () => {
 
   const fetchWalletBalance = async () => {
     try {
-      const res = await fetch(`${API_URL}/wallet/${user._id}`);
+      const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setWalletBalance(data.wallet?.balance || 0);
     } catch (error) {
@@ -151,7 +152,7 @@ const Switch_Account = () => {
 
   const fetchAccountTypes = async () => {
     try {
-      const res = await fetch(`${API_URL}/account-types`);
+      const res = await fetch(`${API_URL}/account-types`, { headers: authHeaders() });
       const data = await res.json();
       setAccountTypes(data.accountTypes || []);
     } catch (error) {
@@ -162,7 +163,7 @@ const Switch_Account = () => {
   const fetchUserAccounts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`);
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setUserAccounts(data.accounts || []);
     } catch (error) {
@@ -259,7 +260,10 @@ const Switch_Account = () => {
     try {
       const res = await fetch(`${API_URL}/trading-accounts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: user._id,
           accountTypeId: selectedType._id,
@@ -303,7 +307,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${selectedAccount._id}/change-pin`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             currentPin: currentPinValue,
             newPin: newPinValue,
@@ -341,7 +348,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${accountId}/archive`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
         },
       );
       const data = await res.json();
@@ -366,7 +376,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${accountId}/unarchive`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
         },
       );
       const data = await res.json();
@@ -388,7 +401,10 @@ const Switch_Account = () => {
     try {
       const res = await fetch(`${API_URL}/trading-accounts/${accountId}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
       });
       const data = await res.json();
 
@@ -420,7 +436,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${accountId}/reset-demo`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
         },
       );
       const data = await res.json();
@@ -453,7 +472,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${selectedAccount._id}/transfer`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             userId: user._id,
             amount: parseFloat(transferAmount),
@@ -497,7 +519,10 @@ const Switch_Account = () => {
         `${API_URL}/trading-accounts/${selectedAccount._id}/transfer`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             userId: user._id,
             amount: parseFloat(transferAmount),
@@ -543,7 +568,10 @@ const Switch_Account = () => {
     try {
       const res = await fetch(`${API_URL}/trading-accounts/account-transfer`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           userId: user._id,
           fromAccountId: selectedAccount._id,

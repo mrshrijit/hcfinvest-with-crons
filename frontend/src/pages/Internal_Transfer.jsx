@@ -3,6 +3,7 @@
 import { API_URL } from "../config/api";
 import { ArrowRightLeft, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { authHeaders } from "../utils/auth";
 
 export const Internal_Transfer = ({ show, onClose }) => {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -29,7 +30,7 @@ export const Internal_Transfer = ({ show, onClose }) => {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`);
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setAccounts(data.accounts || []);
     } catch (err) {
@@ -43,7 +44,7 @@ export const Internal_Transfer = ({ show, onClose }) => {
 
   const fetchWallet = async () => {
     try {
-      const res = await fetch(`${API_URL}/wallet/${user._id}`);
+      const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
       const data = await res.json();
       setWallet(data.wallet);
     } catch (err) {
@@ -100,6 +101,7 @@ export const Internal_Transfer = ({ show, onClose }) => {
       const res = await fetch(`${API_URL}/transfer/internal-transfer`, {
         method: "POST",
         headers: {
+          ...authHeaders(),
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
