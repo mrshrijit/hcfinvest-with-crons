@@ -1,4 +1,4 @@
-﻿// import { useEffect } from 'react'
+// import { useEffect } from 'react'
 // import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 // import Login from './pages/Login'
 // import Signup from './pages/Signup'
@@ -253,6 +253,9 @@ import New_Dashboard from "./pages/New_Dashboard.jsx";
 import Admin_Announcement from "./pages/Admin_Announcement.jsx";
 import More_Notification from "./pages/More_Notification.jsx";
 import Admin_Set_Withdrable_Limit from "./pages/Admin_Set_Withdrable.jsx";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import { logout } from "./utils/auth";
 
 // ðŸ›¡ï¸ Guard to restrict admin access to admin.hcfinvest.com
 const AdminHostGuard = ({ children }) => {
@@ -288,16 +291,8 @@ const SessionMonitor = () => {
 
         // If token is expired, clear session and redirect
         if (payload.exp && payload.exp < now) {
-          // console.log('[Security] Session expired (4h limit reached). Logging out...');
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/user/login", {
-            state: {
-              message:
-                "Your session has expired for security. Please login again.",
-            },
-            replace: true,
-          });
+          console.warn("[Security] Session expired (JWT limit reached). Logging out...");
+          logout();
         }
       } catch (e) {
         console.error("Session check error:", e);
@@ -328,20 +323,19 @@ function App() {
         <Route path="/user/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/user/reset-password/:token" element={<ResetPassword />} />
-        {/* <Route path="/dashboard" element={<Dashboard />} /> */}
-        <Route path="/dashboard" element={<New_Dashboard />} />
-        <Route path="/competition" element={<Competitions />} />
-        <Route path="/leader-board" element={<LeaderBoard />} />
-        <Route path="/mobile" element={<MobileTradingApp />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="/wallet" element={<WalletPage />} />
-        <Route path="/orders" element={<OrderBook />} />
-        <Route path="/trade/:accountId" element={<TradingPage />} />
-        <Route path="/copytrade" element={<CopyTradePage />} />
-        <Route path="/ib" element={<IBPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/support" element={<SupportPage />} />
-        <Route path="/instructions" element={<InstructionsPage />} />
+        <Route path="/dashboard" element={<ProtectedRoute><New_Dashboard /></ProtectedRoute>} />
+        <Route path="/competition" element={<ProtectedRoute><Competitions /></ProtectedRoute>} />
+        <Route path="/leader-board" element={<ProtectedRoute><LeaderBoard /></ProtectedRoute>} />
+        <Route path="/mobile" element={<ProtectedRoute><MobileTradingApp /></ProtectedRoute>} />
+        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+        <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
+        <Route path="/orders" element={<ProtectedRoute><OrderBook /></ProtectedRoute>} />
+        <Route path="/trade/:accountId" element={<ProtectedRoute><TradingPage /></ProtectedRoute>} />
+        <Route path="/copytrade" element={<ProtectedRoute><CopyTradePage /></ProtectedRoute>} />
+        <Route path="/ib" element={<ProtectedRoute><IBPage /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
+        <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
 
         {/* ðŸ›¡ï¸ All /admin routes are guarded â€” only accessible from admin.hcfinvest.com */}
         <Route
@@ -364,7 +358,9 @@ function App() {
           path="/admin/dashboard"
           element={
             <AdminHostGuard>
-              <AdminOverview />
+              <AdminProtectedRoute>
+                <AdminOverview />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -372,7 +368,9 @@ function App() {
           path="/admin/users"
           element={
             <AdminHostGuard>
-              <AdminUserManagement />
+              <AdminProtectedRoute>
+                <AdminUserManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -380,7 +378,9 @@ function App() {
           path="/admin/users/:userId"
           element={
             <AdminHostGuard>
-              <AdminUserDetails />
+              <AdminProtectedRoute>
+                <AdminUserDetails />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -388,7 +388,9 @@ function App() {
           path="/admin/accounts"
           element={
             <AdminHostGuard>
-              <AdminAccounts />
+              <AdminProtectedRoute>
+                <AdminAccounts />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -396,7 +398,9 @@ function App() {
           path="/admin/account-types"
           element={
             <AdminHostGuard>
-              <AdminAccountTypes />
+              <AdminProtectedRoute>
+                <AdminAccountTypes />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -404,7 +408,9 @@ function App() {
           path="/admin/transactions"
           element={
             <AdminHostGuard>
-              <AdminTransactions />
+              <AdminProtectedRoute>
+                <AdminTransactions />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -412,7 +418,9 @@ function App() {
           path="/admin/payment-methods"
           element={
             <AdminHostGuard>
-              <AdminPaymentMethods />
+              <AdminProtectedRoute>
+                <AdminPaymentMethods />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -420,7 +428,9 @@ function App() {
           path="/admin/trades"
           element={
             <AdminHostGuard>
-              <AdminTradeManagement />
+              <AdminProtectedRoute>
+                <AdminTradeManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -428,7 +438,9 @@ function App() {
           path="/admin/funds"
           element={
             <AdminHostGuard>
-              <AdminFundManagement />
+              <AdminProtectedRoute>
+                <AdminFundManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -437,7 +449,9 @@ function App() {
           path="/admin/set-withdrable-limit"
           element={
             <AdminHostGuard>
-              <Admin_Set_Withdrable_Limit />
+              <AdminProtectedRoute>
+                <Admin_Set_Withdrable_Limit />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -446,7 +460,9 @@ function App() {
           path="/admin/bank-settings"
           element={
             <AdminHostGuard>
-              <AdminBankSettings />
+              <AdminProtectedRoute>
+                <AdminBankSettings />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -454,7 +470,9 @@ function App() {
           path="/admin/ib-management"
           element={
             <AdminHostGuard>
-              <AdminIBManagement />
+              <AdminProtectedRoute>
+                <AdminIBManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -462,7 +480,9 @@ function App() {
           path="/admin/forex-charges"
           element={
             <AdminHostGuard>
-              <AdminForexCharges />
+              <AdminProtectedRoute>
+                <AdminForexCharges />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -470,7 +490,9 @@ function App() {
           path="/admin/indian-charges"
           element={
             <AdminHostGuard>
-              <AdminIndianCharges />
+              <AdminProtectedRoute>
+                <AdminIndianCharges />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -478,7 +500,9 @@ function App() {
           path="/admin/copy-trade"
           element={
             <AdminHostGuard>
-              <AdminCopyTrade />
+              <AdminProtectedRoute>
+                <AdminCopyTrade />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -486,7 +510,9 @@ function App() {
           path="/admin/prop-firm"
           element={
             <AdminHostGuard>
-              <AdminPropFirm />
+              <AdminProtectedRoute>
+                <AdminPropFirm />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -494,7 +520,9 @@ function App() {
           path="/admin/admin-management"
           element={
             <AdminHostGuard>
-              <AdminManagement />
+              <AdminProtectedRoute>
+                <AdminManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -502,7 +530,9 @@ function App() {
           path="/admin/kyc"
           element={
             <AdminHostGuard>
-              <AdminKYC />
+              <AdminProtectedRoute>
+                <AdminKYC />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -510,7 +540,9 @@ function App() {
           path="/admin/support"
           element={
             <AdminHostGuard>
-              <AdminSupport />
+              <AdminProtectedRoute>
+                <AdminSupport />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -518,7 +550,9 @@ function App() {
           path="/admin/prop-trading"
           element={
             <AdminHostGuard>
-              <AdminPropTrading />
+              <AdminProtectedRoute>
+                <AdminPropTrading />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -526,7 +560,9 @@ function App() {
           path="/admin/earnings"
           element={
             <AdminHostGuard>
-              <AdminEarnings />
+              <AdminProtectedRoute>
+                <AdminEarnings />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -534,7 +570,9 @@ function App() {
           path="/admin/theme"
           element={
             <AdminHostGuard>
-              <AdminThemeSettings />
+              <AdminProtectedRoute>
+                <AdminThemeSettings />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -542,7 +580,9 @@ function App() {
           path="/admin/email"
           element={
             <AdminHostGuard>
-              <AdminEmailManagement />
+              <AdminProtectedRoute>
+                <AdminEmailManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -550,7 +590,9 @@ function App() {
           path="/admin/email-logs"
           element={
             <AdminHostGuard>
-              <AdminEmailLogs />
+              <AdminProtectedRoute>
+                <AdminEmailLogs />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -558,7 +600,9 @@ function App() {
           path="/admin/oxapay"
           element={
             <AdminHostGuard>
-              <AdminOxapay />
+              <AdminProtectedRoute>
+                <AdminOxapay />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -566,7 +610,9 @@ function App() {
           path="/admin/banners"
           element={
             <AdminHostGuard>
-              <AdminBannerManagement />
+              <AdminProtectedRoute>
+                <AdminBannerManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -574,7 +620,9 @@ function App() {
           path="/admin/carousel"
           element={
             <AdminHostGuard>
-              <AdminCarouselManagement />
+              <AdminProtectedRoute>
+                <AdminCarouselManagement />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -582,7 +630,9 @@ function App() {
           path="/admin/competition"
           element={
             <AdminHostGuard>
-              <AdminCompetition />
+              <AdminProtectedRoute>
+                <AdminCompetition />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -590,7 +640,9 @@ function App() {
           path="/admin/create-competition"
           element={
             <AdminHostGuard>
-              <AdminCreateCompitition />
+              <AdminProtectedRoute>
+                <AdminCreateCompitition />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
@@ -598,22 +650,25 @@ function App() {
           path="/admin/competition-details/:id"
           element={
             <AdminHostGuard>
-              <AdminCompetitionDetails />
+              <AdminProtectedRoute>
+                <AdminCompetitionDetails />
+              </AdminProtectedRoute>
             </AdminHostGuard>
           }
         />
 
 
 
-        <Route path="/admin/announcement" element={<Admin_Announcement />} />
+        <Route path="/admin/announcement" element={<AdminProtectedRoute><Admin_Announcement /></AdminProtectedRoute>} />
 
-        <Route path="/buy-challenge" element={<BuyChallengePage />} />
+        <Route path="/buy-challenge" element={<ProtectedRoute><BuyChallengePage /></ProtectedRoute>} />
         <Route
           path="/challenge-dashboard"
-          element={<ChallengeDashboardPage />}
+          element={<ProtectedRoute><ChallengeDashboardPage /></ProtectedRoute>}
         />
         <Route path="/:slug/login" element={<BrandedLogin />} />
         <Route path="/:slug/signup" element={<BrandedSignup />} />
+        <Route path="/more-notifications" element={<ProtectedRoute><More_Notification /></ProtectedRoute>} />
       </Routes>
     </Router>
   );

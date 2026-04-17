@@ -95,10 +95,10 @@ const Advance_Trading_View_Chart = ({
                 chart.panes.forEach(pane => {
                   if (pane.sources) {
                     //Sanket v2.0 - Strip managed trade lines + unknown state types from saved layouts
-                    //Sanket v2.0 - Prevents "data type: unknown does not match schema" on next load
+                    //Sanket v2.0 - Catch "unknown" data type errors seen in console
                     pane.sources = pane.sources.filter(s => {
                       if (s.type === 'HorzLine' || s.type === 'PriceLine') return false;
-                      if (s.state && s.state.type === 'unknown') return false;
+                      if (s.state && (s.state.type === 'unknown' || s.state.data_type === 'unknown')) return false;
                       return true;
                     });
                   }
@@ -153,7 +153,7 @@ const Advance_Trading_View_Chart = ({
                     //Sanket v2.0 - "The state with a data type: unknown does not match a schema" crashes chart init
                     pane.sources = pane.sources.filter(s => {
                       if (s.type === 'HorzLine' || s.type === 'PriceLine') return false;
-                      if (s.state && s.state.type === 'unknown') return false;
+                      if (s.state && (s.state.type === 'unknown' || s.state.data_type === 'unknown')) return false;
                       return true;
                     });
                   }
@@ -208,7 +208,7 @@ const Advance_Trading_View_Chart = ({
                       if (pane.sources) {
                         pane.sources = pane.sources.filter(s => {
                           if (s.type === 'HorzLine' || s.type === 'PriceLine') return false;
-                          if (s.state && s.state.type === 'unknown') return false;
+                          if (s.state && (s.state.type === 'unknown' || s.state.data_type === 'unknown')) return false;
                           return true;
                         });
                       }
@@ -250,10 +250,7 @@ const Advance_Trading_View_Chart = ({
         ],
         overrides: {
           "paneProperties.background": isDarkMode ? "#0d0d0d" : "#ffffff",
-          "paneProperties.showBidPriceLine": true,
-          "paneProperties.showAskPriceLine": true,
-          "paneProperties.bidPriceLineColor": "#3b82f6", // tailwind blue-500
-          "paneProperties.askPriceLineColor": "#ef4444", // tailwind red-500
+          //Sanket v2.0 - Removed bid/ask price lines from overrides as they causes "Path does not exist" in some versions
         }
       };
 

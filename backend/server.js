@@ -601,6 +601,7 @@ import "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import chartRoutes from "./routes/chart.js";
+import chartHistoryRoutes from "./routes/chartHistory.js";
 import withdrawLimitRoutes from "./routes/withdrawableLimitRoute.js";
 import deleteTradingAccountRoute from "./routes/deleteTradingAccountRoute.js";
 
@@ -1152,6 +1153,8 @@ app.use("/api/competitions", competitionRoutes);
 app.use("/api/competition", competitionLeaderboard);
 app.use("/api/competition-email", competitionEmailRoutes);
 app.use("/api/chart", chartRoutes);
+app.use("/api/chart", chartHistoryRoutes);
+
 app.use("/api/announcement", announcementRoute);
 app.use("/api/notifications", notificationRoutes);
 
