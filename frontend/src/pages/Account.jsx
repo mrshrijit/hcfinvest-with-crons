@@ -587,12 +587,14 @@
 // }
 
 
+// Account.jsx
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { TrendingUp } from "lucide-react";
 import { API_URL } from "../config/api";
+import { getSafeJSON } from "../utils/safeLocalStorage";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext";
@@ -601,21 +603,19 @@ import Footer from "../components/Footer";
 export default function Account() {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
-  const [livePrices, setLivePrices] = useState({})
+  const { sidebarExpanded } = useSidebar();
 
   const [accounts, setAccounts] = useState([]);
   const [openTrades, setOpenTrades] = useState([]);
   const [loadingTrades, setLoadingTrades] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
-  const { sidebarExpanded } = useSidebar();
 
   const [wallet, setWallet] = useState(null);
 
   const dropdownRef = useRef(null);
-
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = getSafeJSON("user", {});
+  const storedUser = user;
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -645,7 +645,7 @@ export default function Account() {
         setSelectedAccount(accs[0]); // default first account
       }
  */
-      const storedAccount = JSON.parse(localStorage.getItem("selectedAccount"));
+      const storedAccount = getSafeJSON("selectedAccount", "null");
 
       if (storedAccount) {
         const matched = accs.find((a) => a._id === storedAccount._id);
@@ -694,59 +694,6 @@ export default function Account() {
     }
   }, [selectedAccount]);
 
-  useEffect(() => {
-  const fetchPrices = async () => {
-    const symbols = [...new Set(openTrades.map(t => t.symbol))]
-    if (symbols.length === 0) return
-
-    try {
-      const res = await fetch(`${API_URL}/prices/batch`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ symbols }),
-      })
-
-      const data = await res.json()
-
-      if (data.success && data.prices) {
-        setLivePrices(data.prices)
-      }
-    } catch (e) {
-      console.error("Error fetching prices:", e)
-    }
-  }
-
-  fetchPrices()
-  const interval = setInterval(fetchPrices, 3000)
-
-  return () => clearInterval(interval)
-}, [openTrades])
-
-const calculateFloatingPnl = (trade) => {
-  const prices = livePrices[trade.symbol]
-  if (!prices || !prices.bid) return 0
-
-  const currentPrice =
-    trade.side === "BUY" ? prices.bid : prices.ask
-
-  const contractSize = getContractSize(trade.symbol)
-
-  const pnl =
-    trade.side === "BUY"
-      ? (currentPrice - trade.openPrice) * trade.quantity * contractSize
-      : (trade.openPrice - currentPrice) * trade.quantity * contractSize
-
-  return pnl - (trade.commission || 0) - (trade.swap || 0)
-}
-
-const getContractSize = (symbol) => {
-  if (symbol === "XAUUSD") return 100
-  if (symbol === "XAGUSD") return 5000
-  if (["BTCUSD", "ETHUSD"].includes(symbol)) return 1
-  return 100000
-}
-
-
   const balance = selectedAccount?.balance || 0;
   const credit = selectedAccount?.credit || 0;
   const leverage = selectedAccount?.leverage || "-";
@@ -756,7 +703,7 @@ const getContractSize = (symbol) => {
 
   // ✅ ADD THIS ABOVE return()
 
-  const priorityOrder = ["Starter Account", "Pro Trader", "Zero", "Elite"];
+  const priorityOrder = ["Starter", "Pro Trader", "Zero", "Elite"];
 
   const sortedAccounts = [...accounts].sort((a, b) => {
     const aType = a.accountTypeId?.name || "";
@@ -772,6 +719,44 @@ const getContractSize = (symbol) => {
 
     return getPriorityIndex(aType) - getPriorityIndex(bType);
   });
+
+  const handleDeleteAccount = async (accountId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this account?",
+    );
+    if (!confirmDelete) return;
+
+    try {
+      const res = await fetch(
+        `${API_URL}/trading-accounts/delete-account/${accountId}`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: user._id }),
+        },
+      );
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // remove from UI
+        const updatedAccounts = accounts.filter((acc) => acc._id !== accountId);
+        setAccounts(updatedAccounts);
+
+        // reset selected account if deleted
+        if (selectedAccount?._id === accountId) {
+          const newSelected = updatedAccounts[0] || null;
+          setSelectedAccount(newSelected);
+          localStorage.setItem("selectedAccount", JSON.stringify(newSelected));
+        }
+      } else {
+        alert(data.message || "Delete failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error deleting account");
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -793,9 +778,8 @@ const getContractSize = (symbol) => {
       <Sidebar activeMenu="Account" />
 
       {/* MAIN CONTENT */}
-      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
       <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
+        className={`flex-1 flex flex-col p-6 transition-all duration-300 ${
           sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
         }`}
       >
@@ -825,13 +809,8 @@ const getContractSize = (symbol) => {
                   {storedUser.firstName} {storedUser.lastName}
                 </h2>
 
-                <p className="text-xs sm:text-sm text-gray-700 font-bold">
-                  Account ID- {selectedAccount?.accountId || "-"}
-                </p>
-
-                <p className="text-xs sm:text-sm text-gray-700 font-bold">
-                  Account Type-{" "}
-                  {selectedAccount?.accountTypeId?.name || "Account"}
+                <p className="text-xs sm:text-sm text-gray-500">
+                  Account ID: {selectedAccount?.accountId || "-"}
                 </p>
               </div>
             </div>
@@ -859,7 +838,7 @@ const getContractSize = (symbol) => {
                 </button>
 
                 {showAccountDropdown && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white border rounded-lg shadow-lg z-50">
+                  <div className="absolute right-0 mt-2 w-72 bg-white border rounded-xl shadow-xl z-50 overflow-hidden">
                     {/* ✅ If no accounts */}
                     {sortedAccounts.length === 0 ? (
                       <div className="px-4 py-3 text-sm text-gray-600 text-center">
@@ -879,32 +858,53 @@ const getContractSize = (symbol) => {
                     ) : (
                       /* ✅ If accounts exist */
                       sortedAccounts.map((acc) => (
-                        <button
+                        <div
                           key={acc._id}
-                          onClick={() => {
-                            setSelectedAccount(acc);
-                            localStorage.setItem(
-                              "selectedAccount",
-                              JSON.stringify(acc),
-                            );
-                            setShowAccountDropdown(false);
-                          }}
-                          className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
+                          className={`flex items-center justify-between px-4 py-2 text-sm hover:bg-gray-100 ${
                             selectedAccount?._id === acc._id
                               ? "bg-gray-100 font-semibold"
                               : ""
                           }`}
                         >
-                          {/* Account Type */}
-                          <div className="font-medium">
-                            {acc.accountTypeId?.name || "Account"}
-                          </div>
+                          {/* LEFT SIDE (select account) */}
+                          <button
+                            onClick={() => {
+                              setSelectedAccount(acc);
+                              localStorage.setItem(
+                                "selectedAccount",
+                                JSON.stringify(acc),
+                              );
+                              setShowAccountDropdown(false);
+                            }}
+                            className="text-left flex-1"
+                          >
+                            <div className="font-medium flex items-center gap-2">
+                              {acc.isCompetition && (
+                                <span className="bg-gradient-to-r from-amber-50 to-amber-100 text-amber-600 text-[9px] px-2 py-0.5 rounded-full border border-amber-200 font-bold">
+                                  🏆 COMP
+                                </span>
+                              )}
+                              <span className="truncate">
+                                {acc.accountTypeId?.name || "Account"}
+                              </span>
+                            </div>
 
-                          {/* Account Number */}
-                          <div className="text-gray-500 text-xs">
-                            {acc.accountId}
-                          </div>
-                        </button>
+                            <div className="text-gray-500 text-xs">
+                              {acc.accountId}
+                            </div>
+                          </button>
+
+                          {/* RIGHT SIDE (delete button) */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation(); // 🔥 prevent select click
+                              handleDeleteAccount(acc._id);
+                            }}
+                            className="ml-2 text-red-500 hover:text-red-700 text-xs font-semibold"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       ))
                     )}
                   </div>
@@ -981,84 +981,71 @@ const getContractSize = (symbol) => {
                 </button>
               </div>
 
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b text-gray-500">
-                <tr>
-                  <th className="text-left py-2 px-3">Symbol</th>
-                  <th className="text-center py-2 px-3">Type</th>
-                  <th className="text-center py-2 px-3">Lots</th>
-                  <th className="text-center py-2 px-3">Entry Price</th>
-                  <th className="text-center py-2 px-3">SL / TP</th>
-                  <th className="text-center py-2 px-3">Profit</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {loadingTrades ? (
+              <table className="w-full text-sm min-w-[600px]">
+                <thead className="border-b text-gray-500">
                   <tr>
-                    <td colSpan="6" className="text-center py-4 text-gray-500">
-                      Loading trades...
-                    </td>
+                    <th className="text-left py-2">Symbol</th>
+                    <th>Type</th>
+                    <th>Lots</th>
+                    <th>Entry Price</th>
+                    <th>SL / TP</th>
+                    <th>Profit</th>
                   </tr>
-                ) : openTrades.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="text-center py-4 text-gray-500">
-                      No open positions
-                    </td>
-                  </tr>
-                ) : (
-                  openTrades.map((trade) => (
-                    <tr key={trade._id} className="border-b hover:bg-gray-50">
+                </thead>
 
-                      {/* Symbol */}
-                      <td className="text-left px-3 py-2">{trade.symbol}</td>
-
-                      {/* Type */}
+                <tbody>
+                  {loadingTrades ? (
+                    <tr>
                       <td
-                        className={`text-center px-3 py-2 ${
-                          trade.side === "BUY"
-                            ? "text-green-500"
-                            : "text-red-500"
-                        }`}
+                        colSpan="6"
+                        className="text-center py-4 text-gray-500"
                       >
-                        {trade.side}
+                        Loading trades...
                       </td>
-
-                      {/* Lots */}
-                      <td className="text-center px-3 py-2">
-                        {trade.quantity}
-                      </td>
-
-                      {/* Entry Price */}
-                      <td className="text-center px-3 py-2">
-                        {trade.openPrice?.toFixed(5)}
-                      </td>
-
-                      {/* SL / TP */}
-                      <td className="text-center px-3 py-2">
-                        SL: {trade.stopLoss || "-"} <br />
-                        TP: {trade.takeProfit || "-"}
-                      </td>
-
-                      {/* Profit (LIVE PnL) */}
-                      <td
-                        className={`text-center px-3 py-2 font-medium ${
-                          calculateFloatingPnl(trade) >= 0
-                            ? "text-green-500"
-                            : "text-red-500"
-                        }`}
-                      >
-                        {(() => {
-                          const pnl = calculateFloatingPnl(trade)
-                          return `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`
-                        })()}
-                      </td>
-
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : openTrades.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="6"
+                        className="text-center py-4 text-gray-500"
+                      >
+                        No open positions
+                      </td>
+                    </tr>
+                  ) : (
+                    openTrades.map((trade) => (
+                      <tr key={trade._id} className="border-b">
+                        <td>{trade.symbol}</td>
+
+                        <td
+                          className={
+                            trade.side === "BUY"
+                              ? "text-green-500"
+                              : "text-red-500"
+                          }
+                        >
+                          {trade.side}
+                        </td>
+
+                        <td>{trade.quantity}</td>
+
+                        <td>{trade.openPrice?.toFixed(5)}</td>
+
+                        <td>
+                          SL: {trade.stopLoss || "-"} <br />
+                          TP: {trade.takeProfit || "-"}
+                        </td>
+
+                        <td className="text-blue-500">
+                          {trade.realizedPnl
+                            ? `$${trade.realizedPnl.toFixed(2)}`
+                            : "Live"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
 
             {/* ACCOUNT INFO */}
