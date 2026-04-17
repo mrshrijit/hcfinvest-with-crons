@@ -969,12 +969,12 @@ import {
 import { useTheme } from '../context/ThemeContext'
 import Sidebar from '../components/Sidebar'
 import NavbarClient from '../components/NavbarClient'
-import { useSidebar } from "../context/SidebarContext";
+import { useSidebar } from "../context/SidebarContext.jsx";
 
 const OrderBook = () => {
   const navigate = useNavigate()
   const { isDarkMode, toggleDarkMode } = useTheme()
-//  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('positions') // positions, history, pending
   const [selectedAccount, setSelectedAccount] = useState('all')
@@ -996,13 +996,12 @@ const OrderBook = () => {
 
   const user = JSON.parse(localStorage.getItem('user') || '{}')
 
-/* 
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
- */
 
   useEffect(() => {
     if (user._id) {
@@ -1323,27 +1322,90 @@ const OrderBook = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f4f6fb] text-gray-800">
+    <div className="min-h-screen flex bg-[#f4f6fb] text-gray-800">
 
-    {/* ✅ Sidebar (handles mobile + desktop automatically) */}
-    <Sidebar activeMenu="Orders" />
-      
+        {!isMobile && <Sidebar activeMenu="Orders" />}
+      {/* Mobile Header */}
+      {/* {isMobile && (
+        <header className={`fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center gap-4 ${isDarkMode ? 'bg-dark-800 border-b border-gray-200' : 'bg-white border-b border-gray-200'}`}>
+          <button onClick={() => navigate('/mobile')} className={`p-2 -ml-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
+            <ArrowLeft size={22} className={isDarkMode ? 'text-white' : 'text-gray-900'} />
+          </button>
+          <h1 className={`font-semibold text-lg flex-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Order Book</h1>
+          <button 
+            onClick={toggleDarkMode}
+            className={`p-2 rounded-lg ${isDarkMode ? 'text-yellow-400 hover:bg-dark-700' : 'text-blue-500 hover:bg-gray-100'}`}
+          >
+            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <button onClick={() => navigate('/mobile')} className={`p-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
+            <Home size={20} className="text-gray-400" />
+          </button>
+        </header>
+      )} */}
+
+      {/* Sidebar - Desktop Only */}
+{/*       
+        {!isMobile && (
+        <aside 
+          className={`${sidebarExpanded ? 'w-48' : 'w-16'} ${isDarkMode ? 'bg-dark-900 border-gray-200' : 'bg-white border-gray-200'} border-r flex flex-col transition-all duration-300`}
+          onMouseEnter={() => setSidebarExpanded(true)}
+          onMouseLeave={() => setSidebarExpanded(false)}
+        >
+          <div className="p-4 flex items-center justify-center">
+            <img src="/hcfinvest_orange_logo.png" alt="hcfinvest" className="w-8 h-8 object-contain" />
+          </div>
+          <nav className="flex-1 px-2">
+            {menuItems.map((item) => (
+              <button
+                key={item.name}
+                onClick={() => navigate(item.path)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
+                  activeMenu === item.name 
+                    ? 'bg-accent-green text-black' 
+                    : isDarkMode ? 'text-gray-600 hover:text-gray-900 hover:bg-dark-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`}
+              >
+                <item.icon size={18} className="flex-shrink-0" />
+                {sidebarExpanded && <span className="text-sm font-medium">{item.name}</span>}
+              </button>
+            ))}
+          </nav>
+          <div className={`p-2 border-t ${isDarkMode ? 'border-gray-200' : 'border-gray-200'}`}>
+            <button 
+              onClick={toggleDarkMode}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${isDarkMode ? 'text-yellow-400 hover:bg-dark-700' : 'text-blue-500 hover:bg-gray-100'}`}
+            >
+              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              {sidebarExpanded && <span className="text-sm font-medium">{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>}
+            </button>
+            <button onClick={handleLogout} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg ${isDarkMode ? 'text-gray-600 hover:text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>
+              <LogOut size={18} />
+              {sidebarExpanded && <span className="text-sm">Log Out</span>}
+            </button>
+          </div>
+        </aside>
+      )}
+ */}
       {/* Main Content */}
-      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
+<main
+  className={`flex-1 p-6 overflow-y-auto transition-all duration-300 ${
+    isMobile
+      ? "pt-14"
+      : sidebarExpanded
+      ? "ml-[280px]"
+      : "ml-[64px]"
+  }`}
+>
+        {!isMobile && (
 
-      <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
-          sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
-        }`}
-      >
-        <NavbarClient 
-        title="Order Book" 
-        subtitle="Manage and track your buy and sell orders" 
-      />
+          <NavbarClient title="Order Book" subtitle="Manage and track your buy and sell orders" />
 
-        <div>
+        )}
+
+        <div className={`${isMobile ? 'p-4' : ''}`}>
           {/* Account Filter & Stats */}
-          <div className={`grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4`}>
+          <div className={`grid ${isMobile ? 'grid-cols-1 gap-3' : 'grid-cols-4 gap-4'} mb-4`}>
             {/* Account Selector */}
             <div className={`rounded-xl p-4 border ${isDarkMode ? 'bg-white border-gray-200 shadow-sm' : 'bg-white border-gray-200'}`}>
               <label className={`block text-xs mb-2 ${isDarkMode ? 'text-gray-500' : 'text-gray-600'}`}>Select Account</label>
@@ -1461,34 +1523,60 @@ const OrderBook = () => {
                           const pnl = calculateFloatingPnl(trade)
                           const currentPrice = livePrices[trade.symbol]?.[trade.side === 'BUY' ? 'bid' : 'ask']
                           return (
-                            <tr key={trade._id} className="border-b border-gray-200 hover:bg-gray-50">
-                              <td className="py-3 px-4 text-gray-400 text-sm">{trade.accountName}</td>
-                              <td className="py-3 px-4 text-white font-medium">{trade.symbol}</td>
-                              <td className="py-3 px-4">
-                                <span className={`flex items-center gap-1 ${trade.side === 'BUY' ? 'text-green-500' : 'text-red-500'}`}>
-                                  {trade.side === 'BUY' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-                                  {trade.side}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 text-white">{trade.quantity}</td>
-                              <td className="py-3 px-4 text-gray-400">{trade.openPrice?.toFixed(5)}</td>
-                              <td className="py-3 px-4 text-white">{currentPrice?.toFixed(5) || '-'}</td>
-                              <td className={`py-3 px-4 font-medium ${pnl >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                {pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}
-                              </td>
-                              <td className="py-3 px-4 text-gray-400 text-xs">
-                                <div>SL: {trade.stopLoss || '-'}</div>
-                                <div>TP: {trade.takeProfit || '-'}</div>
-                              </td>
-                              <td className="py-3 px-4">
-                                <button
-                                  onClick={() => handleCloseTrade(trade)}
-                                  className="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                                >
-                                  Close
-                                </button>
-                              </td>
-                            </tr>
+                              <tr key={trade._id} className="border-b border-gray-200 hover:bg-gray-50">
+
+                                <td className="py-3 px-4 text-gray-600 text-sm">
+                                  {trade.accountName}
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-900 font-medium">
+                                  {trade.symbol}
+                                </td>
+
+                                <td className="py-3 px-4">
+                                  <span className={`flex items-center gap-1 ${
+                                    trade.side === 'BUY' ? 'text-green-600' : 'text-red-600'
+                                  }`}>
+                                    {trade.side === 'BUY'
+                                      ? <TrendingUp size={14} />
+                                      : <TrendingDown size={14} />}
+                                    {trade.side}
+                                  </span>
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-900">
+                                  {trade.quantity}
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-600">
+                                  {trade.openPrice?.toFixed(5)}
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-900">
+                                  {currentPrice?.toFixed(5) || '-'}
+                                </td>
+
+                                <td className={`py-3 px-4 font-medium ${
+                                  pnl >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-600 text-xs">
+                                  <div>SL: {trade.stopLoss || '-'}</div>
+                                  <div>TP: {trade.takeProfit || '-'}</div>
+                                </td>
+
+                                <td className="py-3 px-4">
+                                  <button
+                                    onClick={() => handleCloseTrade(trade)}
+                                    className="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-medium transition"
+                                  >
+                                    Close
+                                  </button>
+                                </td>
+
+                              </tr>
                           )
                         })}
                       </tbody>
@@ -1508,40 +1596,45 @@ const OrderBook = () => {
                           { key: 'trades', label: 'Trades' },
                           { key: 'transactions', label: 'Transactions' }
                         ].map(type => (
-                          <button
-                            key={type.key}
-                            onClick={() => { setHistoryType(type.key); setCurrentPage(1) }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                              historyType === type.key 
-                                ? 'bg-blue-500 text-white' 
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                          >
-                            {type.label}
-                          </button>
+                              <button
+                                key={type.key}
+                                onClick={() => { setHistoryType(type.key); setCurrentPage(1) }}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                                  historyType === type.key 
+                                    ? 'bg-blue-100 text-blue-600 border border-blue-300' 
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                {type.label}
+                              </button>
                         ))}
                       </div>
 
                       {/* Date Filters */}
-                    {[
-                      { key: 'all', label: 'All' },
-                      { key: 'today', label: 'Today' },
-                      { key: 'week', label: 'This Week' },
-                      { key: 'month', label: 'This Month' },
-                      { key: 'year', label: 'This Year' }
-                    ].map(filter => (
-                      <button
-                        key={filter.key}
-                        onClick={() => { setHistoryFilter(filter.key); setCurrentPage(1) }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                          historyFilter === filter.key 
-                            ? 'bg-blue-500 text-white' 
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                      >
-                        {filter.label}
-                      </button>
-                    ))}
+                      {[
+                        { key: 'all', label: 'All' },
+                        { key: 'today', label: 'Today' },
+                        { key: 'week', label: 'This Week' },
+                        { key: 'month', label: 'This Month' },
+                        { key: 'year', label: 'This Year' }
+                      ].map(filter => (
+                          <button
+                              key={filter.key}
+                              onClick={() => {
+                                setHistoryFilter(filter.key);
+                                setCurrentPage(1);
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition 
+                                focus:outline-none focus:ring-0
+                                ${
+                                  historyFilter === filter.key
+                                    ? 'bg-green-100 text-green-600 border border-green-300'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                              {filter.label}
+                            </button>
+                      ))}
                       
                       {/* Custom Date Picker */}
                       <div className="flex items-center gap-2 ml-2">
@@ -1594,130 +1687,97 @@ const OrderBook = () => {
                               <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">P&L/Amount</th>
                             </tr>
                           </thead>
-                            <tbody>
-                              {getPaginatedHistory().map((item) => (
-                                <tr
-                                  key={item._id}
-                                  className="border-b border-gray-200 hover:bg-gray-50"
-                                >
-                                  {/* DATE */}
-                                  <td className="py-3 px-4 text-gray-500 text-xs">
-                                    {formatDate(item.closedAt || item.createdAt)}
-                                  </td>
+                          <tbody>
+                            {getPaginatedHistory().map((item) => (
+                              <tr key={item._id} className="border-b border-gray-200 hover:bg-gray-50">
 
-                                  {/* TYPE */}
-                                  <td className="py-3 px-4">
-                                    {item.historyType === "trade" ? (
-                                      <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs">
-                                        Trade
-                                      </span>
-                                    ) : (
-                                      <span
-                                        className={`px-2 py-1 rounded text-xs ${
-                                          item.type === "Deposit"
-                                            ? "bg-green-100 text-green-600"
-                                            : item.type === "Withdrawal"
-                                            ? "bg-red-100 text-red-600"
-                                            : "bg-blue-100 text-blue-600"
-                                        }`}
-                                      >
-                                        {item.type}
-                                      </span>
-                                    )}
-                                  </td>
+                                <td className="py-3 px-4 text-gray-600 text-xs">
+                                  {formatDate(item.closedAt || item.createdAt)}
+                                </td>
 
-                                  {/* SYMBOL / DETAILS */}
-                                  <td className="py-3 px-4 text-gray-900 font-medium">
-                                    {item.historyType === "trade"
-                                      ? item.symbol
-                                      : item.paymentMethod || "Wallet"}
-                                  </td>
+                                <td className="py-3 px-4">
+                                  {item.historyType === 'trade' ? (
+                                    <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs">
+                                      Trade
+                                    </span>
+                                  ) : (
+                                    <span className={`px-2 py-1 rounded text-xs ${
+                                      item.type === 'Deposit' ? 'bg-green-100 text-green-600' :
+                                      item.type === 'Withdrawal' ? 'bg-red-100 text-red-600' :
+                                      'bg-blue-100 text-blue-600'
+                                    }`}>
+                                      {item.type}
+                                    </span>
+                                  )}
+                                </td>
 
-                                  {/* SIDE / METHOD */}
-                                  <td className="py-3 px-4">
-                                    {item.historyType === "trade" ? (
-                                      <span
-                                        className={`flex items-center gap-1 ${
-                                          item.side === "BUY"
-                                            ? "text-green-600"
-                                            : "text-red-600"
-                                        }`}
-                                      >
-                                        {item.side === "BUY" ? (
-                                          <TrendingUp size={14} />
-                                        ) : (
-                                          <TrendingDown size={14} />
-                                        )}
-                                        {item.side}
-                                      </span>
-                                    ) : (
-                                      <span className="text-gray-600">
-                                        {item.paymentMethod || "-"}
-                                      </span>
-                                    )}
-                                  </td>
+                                <td className="py-3 px-4 text-gray-900 font-medium">
+                                  {item.historyType === 'trade'
+                                    ? item.symbol
+                                    : (item.paymentMethod || 'Wallet')}
+                                </td>
 
-                                  {/* QTY / AMOUNT */}
-                                  <td className="py-3 px-4 text-gray-900">
-                                    {item.historyType === "trade"
-                                      ? item.quantity
-                                      : `$${item.amount?.toFixed(2)}`}
-                                  </td>
+                                <td className="py-3 px-4">
+                                  {item.historyType === 'trade' ? (
+                                    <span className={`flex items-center gap-1 ${
+                                      item.side === 'BUY' ? 'text-green-600' : 'text-red-600'
+                                    }`}>
+                                      {item.side === 'BUY'
+                                        ? <TrendingUp size={14} />
+                                        : <TrendingDown size={14} />}
+                                      {item.side}
+                                    </span>
+                                  ) : (
+                                    <span className="text-gray-600">
+                                      {item.paymentMethod || '-'}
+                                    </span>
+                                  )}
+                                </td>
 
-                                  {/* OPEN / STATUS */}
-                                  <td className="py-3 px-4 text-gray-600">
-                                    {item.historyType === "trade" ? (
-                                      item.openPrice?.toFixed(5)
-                                    ) : (
-                                      <span
-                                        className={`px-2 py-0.5 rounded text-xs ${
-                                          item.status === "Approved" ||
-                                          item.status === "Completed"
-                                            ? "bg-green-100 text-green-600"
-                                            : item.status === "Rejected"
-                                            ? "bg-red-100 text-red-600"
-                                            : "bg-yellow-100 text-yellow-600"
-                                        }`}
-                                      >
-                                        {item.status}
-                                      </span>
-                                    )}
-                                  </td>
+                                <td className="py-3 px-4 text-gray-900">
+                                  {item.historyType === 'trade'
+                                    ? item.quantity
+                                    : `$${item.amount?.toFixed(2)}`}
+                                </td>
 
-                                  {/* CLOSE */}
-                                  <td className="py-3 px-4 text-gray-600">
-                                    {item.historyType === "trade"
-                                      ? item.closePrice?.toFixed(5)
-                                      : "-"}
-                                  </td>
+                                <td className="py-3 px-4 text-gray-600">
+                                  {item.historyType === 'trade' ? (
+                                    item.openPrice?.toFixed(5)
+                                  ) : (
+                                    <span className={`px-2 py-0.5 rounded text-xs ${
+                                      item.status === 'Approved' || item.status === 'Completed'
+                                        ? 'bg-green-100 text-green-600'
+                                        : item.status === 'Rejected'
+                                        ? 'bg-red-100 text-red-600'
+                                        : 'bg-yellow-100 text-yellow-600'
+                                    }`}>
+                                      {item.status}
+                                    </span>
+                                  )}
+                                </td>
 
-                                  {/* P&L */}
-                                  <td
-                                    className={`py-3 px-4 font-medium ${
-                                      item.historyType === "trade"
-                                        ? (item.realizedPnl || 0) >= 0
-                                          ? "text-green-600"
-                                          : "text-red-600"
-                                        : item.type === "Deposit" ||
-                                          item.type === "Transfer_From_Account"
-                                        ? "text-green-600"
-                                        : "text-red-600"
-                                    }`}
-                                  >
-                                    {item.historyType === "trade"
-                                      ? `${(item.realizedPnl || 0) >= 0 ? "+" : ""}$${(
-                                          item.realizedPnl || 0
-                                        ).toFixed(2)}`
-                                      : `${
-                                          item.type === "Deposit" ||
-                                          item.type === "Transfer_From_Account"
-                                            ? "+"
-                                            : "-"
-                                        }$${item.amount?.toFixed(2)}`}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
+                                <td className="py-3 px-4 text-gray-600">
+                                  {item.historyType === 'trade'
+                                    ? item.closePrice?.toFixed(5)
+                                    : '-'}
+                                </td>
+
+                                <td className={`py-3 px-4 font-medium ${
+                                  item.historyType === 'trade'
+                                    ? ((item.realizedPnl || 0) >= 0 ? 'text-green-600' : 'text-red-600')
+                                    : (item.type === 'Deposit' || item.type === 'Transfer_From_Account'
+                                        ? 'text-green-600'
+                                        : 'text-red-600')
+                                }`}>
+                                  {item.historyType === 'trade'
+                                    ? `${(item.realizedPnl || 0) >= 0 ? '+' : ''}$${(item.realizedPnl || 0).toFixed(2)}`
+                                    : `${item.type === 'Deposit' || item.type === 'Transfer_From_Account' ? '+' : '-'}$${item.amount?.toFixed(2)}`
+                                  }
+                                </td>
+
+</tr>
+                            ))}
+                          </tbody>
                         </table>
 
                         {/* Pagination */}
@@ -1730,7 +1790,7 @@ const OrderBook = () => {
                               <button
                                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 bg-dark-700 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-dark-600"
+                                className="px-3 py-1.5 bg-light-700 text-black rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-dark-600"
                               >
                                 Previous
                               </button>
@@ -1807,7 +1867,7 @@ const OrderBook = () => {
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
