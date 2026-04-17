@@ -1,4 +1,4 @@
-// // ib.jsx
+﻿// // ib.jsx
 
 // import { API_URL } from "../config/api";
 // import { useState, useEffect } from "react";
@@ -976,33 +976,22 @@
 
 
 // ib.jsx
-// ib.jsx
 
 import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { authHeaders } from "../utils/auth";
 import {
-  Users,
   Copy,
-  TrendingUp,
   DollarSign,
-  UserPlus,
   ChevronRight,
   Award,
   Trophy,
-  ArrowLeft,
-  Home,
   Crown,
-  Share2,
-  Sun,
-  Moon,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
-import Footer from "../components/Footer";
-import { useSidebar } from "../context/SidebarContext";
+import { useSidebar } from "../context/SidebarContext.jsx";
 
 const IBPage = () => {
   const navigate = useNavigate();
@@ -1016,17 +1005,37 @@ const IBPage = () => {
   const [applying, setApplying] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [challengeModeEnabled, setChallengeModeEnabled] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  // const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [levelProgress, setLevelProgress] = useState(null);
   const { sidebarExpanded } = useSidebar();
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const authHeaders = () => {
+    const token = localStorage.getItem("token");
+    return {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+  };
+
+  /* 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+ */
 
   useEffect(() => {
     fetchChallengeStatus();
@@ -1042,7 +1051,7 @@ const IBPage = () => {
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/prop/status`);
       const data = await res.json();
       if (data.success) setChallengeModeEnabled(data.enabled);
     } catch (error) {
@@ -1052,10 +1061,13 @@ const IBPage = () => {
 
   const fetchIBProfile = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-profile/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/ib/my-profile/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       if (data.ibUser) {
         // Merge ibUser, wallet, and stats into one profile object
+        // console.log(data.data);
         setIbProfile({
           ...data.ibUser,
           ibWalletBalance: data.wallet?.balance || 0,
@@ -1063,6 +1075,7 @@ const IBPage = () => {
           pendingWithdrawal: data.wallet?.pendingWithdrawal || 0,
           totalWithdrawn: data.wallet?.totalWithdrawn || 0,
           stats: data.stats || {},
+          commissionProfile: data.commissionProfile || null,
         });
         // Set level progress data
         if (data.levelProgress) {
@@ -1086,7 +1099,9 @@ const IBPage = () => {
 
   const fetchReferrals = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-referrals/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/ib/my-referrals/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       setReferrals(data.referrals || []);
     } catch (error) {
@@ -1096,7 +1111,9 @@ const IBPage = () => {
 
   const fetchCommissions = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-commissions/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/ib/my-commissions/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       setCommissions(data.commissions || []);
     } catch (error) {
@@ -1106,7 +1123,9 @@ const IBPage = () => {
 
   const fetchDownline = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/my-downline/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/ib/my-downline/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       // The API returns tree with downlines array
       setDownline(data.tree?.downlines || []);
@@ -1115,12 +1134,51 @@ const IBPage = () => {
     }
   };
 
+  const handleTransferToWallet = async () => {
+    if (!withdrawAmount || parseFloat(withdrawAmount) <= 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/wallet-transfer/from-ib`, {
+        method: "POST",
+        headers: {
+          ...authHeaders(),
+        },
+        body: JSON.stringify({
+          userId: user._id,
+          amount: parseFloat(withdrawAmount),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Amount transferred to wallet successfully");
+
+        setWithdrawAmount("");
+
+        // ðŸ”¥ Refresh IB + Wallet
+        fetchIBProfile();
+      } else {
+        alert(data.message || "Transfer failed");
+      }
+    } catch (error) {
+      console.error("Transfer error:", error);
+      alert("Transfer failed");
+    }
+  };
+
   const handleApply = async () => {
     setApplying(true);
     try {
       const res = await fetch(`${API_URL}/ib/apply`, {
         method: "POST",
-        headers: authHeaders(),
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ userId: user._id }),
       });
       const data = await res.json();
@@ -1209,7 +1267,7 @@ const IBPage = () => {
             <span
               className={`px-2 py-1 rounded text-xs ${node.isIB ? "bg-accent-green/20 text-accent-green" : "bg-gray-700 text-gray-400"}`}
             >
-              {node.isIB ? "IB" : "User"} • Level {(node.level || 0) + 1}
+              {node.isIB ? "IB" : "User"} â€¢ Level {(node.level || 0) + 1}
             </span>
           </div>
         </div>
@@ -1218,30 +1276,22 @@ const IBPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f4f6fb] text-gray-800">
+    <div className="flex bg-gray-100">
       {/* Sidebar */}
-      <Sidebar activeMenu="IB" />
+      <Sidebar />
 
       {/* Main */}
-      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 flex flex-col"> */}
       <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 flex flex-col transition-all duration-300 ${
-          isMobile
-            ? ""
-            : sidebarExpanded
-            ? "ml-[280px]"
-            : "ml-[64px]"
-        }`}
+        className={`flex-1 overflow-y-auto p-6 transition-all duration-300
+  ${isDesktop ? (sidebarExpanded ? "ml-[280px]" : "ml-[64px]") : "ml-0"}`}
       >
-        {/* Header */}
-        {/* <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-6 text-white">
-          <h1 className="text-lg font-semibold">Introducing Broker (IB)</h1>
-        </div> */}
-
-        <NavbarClient title="Introducing Broker (IB) Dashboard"  subtitle="Manage your referrals and earnings"/>
+        <NavbarClient
+          title="Introducing Broker (IB) Dashboard"
+          subtitle="Manage your referrals and earnings"
+        />
 
         {/* Content */}
-        <main className="flex-1 overflow-auto ">
+        <main className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="text-center py-12 text-gray-500">Loading...</div>
           ) : !ibProfile ? (
@@ -1341,7 +1391,7 @@ const IBPage = () => {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-3xl font-bold text-gray-900">
-                            ${levelProgress?.currentLevel?.commissionRate || 0}
+                            ${ibProfile?.commissionProfile?.effectiveRate || 0}
                             <span className="text-sm text-gray-500"> /lot</span>
                           </p>
 
@@ -1351,6 +1401,12 @@ const IBPage = () => {
                               {levelProgress?.currentLevel?.name || "Standard"}
                             </span>
                           </p>
+                          {ibProfile?.commissionProfile
+                            ?.manualOverrideEnabled && (
+                            <p className="text-xs text-blue-600 mt-1 font-semibold">
+                              Manual override active
+                            </p>
+                          )}
                         </div>
 
                         <div
@@ -1371,19 +1427,19 @@ const IBPage = () => {
                     </div>
 
                     {/* Referral Link */}
-                    <div className="bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl p-5 text-white">
-                      <p className="text-sm opacity-80 mb-1">
+                    <div className="bg-green-50 border border-green-300 rounded-xl p-5 text-gray-900">
+                      <p className="text-sm text-gray-600 mb-1">
                         Your Referral Link
                       </p>
 
-                      <p className="text-sm font-mono truncate mb-2">
+                      <p className="text-sm font-mono truncate mb-2 text-gray-800">
                         {window.location.origin}/user/signup?ref=
                         {ibProfile.referralCode}
                       </p>
 
-                      <p className="text-xs mb-3 opacity-80">
+                      <p className="text-xs mb-3 text-gray-600">
                         Code:{" "}
-                        <span className="font-bold">
+                        <span className="font-bold text-gray-900">
                           {ibProfile.referralCode}
                         </span>
                       </p>
@@ -1391,15 +1447,15 @@ const IBPage = () => {
                       <div className="flex gap-2">
                         <button
                           onClick={copyReferralLink}
-                          className="flex-1 bg-white/20 hover:bg-white/30 py-2 rounded-lg flex items-center justify-center gap-2"
+                          className="flex-1 bg-green-500 text-white hover:bg-green-600 py-2 rounded-lg flex items-center justify-center gap-2 transition"
                         >
                           <Copy size={16} />
                           Copy
                         </button>
 
-                        <button className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center">
-                          <Share2 size={18} />
-                        </button>
+                        {/* <button className="w-10 h-10 bg-green-100 hover:bg-green-200 text-green-700 rounded-lg flex items-center justify-center transition">
+                            <Share2 size={18} />
+                          </button> */}
                       </div>
                     </div>
                   </div>
@@ -1517,24 +1573,23 @@ const IBPage = () => {
 
               {/* Tabs */}
               <div
-                className={`flex ${isMobile ? "gap-1 overflow-x-auto pb-2" : "gap-4"} mb-4`}
+                className={`flex ${!isDesktop ? "gap-1 overflow-x-auto pb-2" : "gap-4"} mb-4`}
               >
                 {[
                   "overview",
                   "referrals",
                   "commissions",
                   "downline",
-                  "withdraw",
+                  "Transfer to Wallet",
                 ].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`${isMobile ? "px-3 py-1.5 text-xs whitespace-nowrap" : "px-4 py-2"} rounded-lg font-medium capitalize transition-colors ${
+                    className={`${!isDesktop ?  "px-3 py-1.5 text-xs whitespace-nowrap" : "px-4 py-2"} 
+                    rounded-lg font-medium capitalize transition-colors ${
                       activeTab === tab
-                        ? "bg-accent-green text-black"
-                        : isDarkMode
-                          ? "bg-dark-800 text-gray-400 hover:text-white"
-                          : "bg-white text-gray-600 hover:text-gray-900 border border-gray-200"
+                        ? "bg-blue-500 text-white"
+                        : "bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50"
                     }`}
                   >
                     {tab}
@@ -1545,12 +1600,12 @@ const IBPage = () => {
               {/* Overview */}
               {activeTab === "overview" && (
                 <div
-                  className={`grid ${isMobile ? "grid-cols-2 gap-2" : "grid-cols-5 gap-4"}`}
+                  className={`grid ${!isDesktop ? "grid-cols-2 gap-2" : "grid-cols-5 gap-4"}`}
                 >
                   {[1, 2, 3, 4, 5].map((level) => (
                     <div
                       key={level}
-                      className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-3" : "p-4"} border text-center`}
+                      className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${!isDesktop ?  "p-3" : "p-4"} border text-center`}
                     >
                       <p
                         className={`text-xs mb-1 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
@@ -1558,7 +1613,7 @@ const IBPage = () => {
                         Level {level} Commissions
                       </p>
                       <p
-                        className={`font-bold ${isMobile ? "text-lg" : "text-xl"} ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                        className={`font-bold ${!isDesktop ?  "text-lg" : "text-xl"} ${isDarkMode ? "text-white" : "text-gray-900"}`}
                       >
                         {ibProfile.stats?.[`level${level}Count`] || 0}
                       </p>
@@ -1585,11 +1640,11 @@ const IBPage = () => {
                 >
                   {referrals.length === 0 ? (
                     <div
-                      className={`text-center ${isMobile ? "py-8" : "py-12"} text-gray-500 text-sm`}
+                      className={`text-center ${!isDesktop ? "py-8" : "py-12"} text-gray-500 text-sm`}
                     >
                       No referrals yet
                     </div>
-                  ) : isMobile ? (
+                  ) : !isDesktop ? (
                     <div
                       className={`divide-y ${isDarkMode ? "divide-gray-800" : "divide-gray-200"}`}
                     >
@@ -1687,11 +1742,11 @@ const IBPage = () => {
                 >
                   {commissions.length === 0 ? (
                     <div
-                      className={`text-center ${isMobile ? "py-8" : "py-12"} text-gray-500 text-sm`}
+                      className={`text-center ${!isDesktop ? "py-8" : "py-12"} text-gray-500 text-sm`}
                     >
                       No commissions yet
                     </div>
-                  ) : isMobile ? (
+                  ) : !isDesktop ? (
                     <div
                       className={`divide-y ${isDarkMode ? "divide-gray-800" : "divide-gray-200"}`}
                     >
@@ -1709,7 +1764,7 @@ const IBPage = () => {
                           </div>
                           <div className="flex justify-between items-center">
                             <p className="text-gray-400 text-xs">
-                              Level {comm.level} •{" "}
+                              Level {comm.level} â€¢{" "}
                               {comm.tradeLotSize?.toFixed(2)} lots
                             </p>
                             <span
@@ -1828,11 +1883,11 @@ const IBPage = () => {
 
               {activeTab === "downline" && (
                 <div
-                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-3" : "p-5"} border`}
+                  className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${!isDesktop ?  "p-3" : "p-5"} border`}
                 >
                   {downline.length === 0 ? (
                     <div
-                      className={`text-center ${isMobile ? "py-8" : "py-12"} text-gray-500 text-sm`}
+                      className={`text-center ${!isDesktop ? "py-8" : "py-12"} text-gray-500 text-sm`}
                     >
                       No downline yet
                     </div>
@@ -1843,22 +1898,22 @@ const IBPage = () => {
               )}
 
               {/* withdraw */}
-              {activeTab === "withdraw" && (
-                <div className={isMobile ? "" : "max-w-md"}>
+              {activeTab === "Transfer to Wallet" && (
+                <div className={!isDesktop ?  "" : "max-w-md"}>
                   <div
-                    className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${isMobile ? "p-4" : "p-6"} border`}
+                    className={`${isDarkMode ? "bg-dark-800 border-gray-800" : "bg-white border-gray-200 shadow-sm"} rounded-xl ${!isDesktop ?  "p-4" : "p-6"} border`}
                   >
                     <h3
-                      className={`font-semibold ${isMobile ? "mb-3 text-sm" : "mb-4"} ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className={`font-semibold ${!isDesktop ?  "mb-3 text-sm" : "mb-4"} ${isDarkMode ? "text-white" : "text-gray-900"}`}
                     >
-                      Withdraw Commission
+                      Transfer Commission to Wallet
                     </h3>
                     <div className="mb-3">
                       <p className="text-gray-400 text-xs mb-1">
                         Available Balance
                       </p>
                       <p
-                        className={`text-accent-green font-bold ${isMobile ? "text-xl" : "text-2xl"}`}
+                        className={`text-accent-green font-bold ${!isDesktop ?  "text-xl" : "text-2xl"}`}
                       >
                         ${ibProfile.ibWalletBalance?.toFixed(2) || "0.00"}
                       </p>
@@ -1872,17 +1927,17 @@ const IBPage = () => {
                         value={withdrawAmount}
                         onChange={(e) => setWithdrawAmount(e.target.value)}
                         placeholder="Enter amount"
-                        className={`w-full bg-dark-700 border border-gray-600 rounded-lg px-3 py-2 text-white ${isMobile ? "text-sm" : ""}`}
+                        className={`w-full bg-white border border-gray-600 rounded-lg px-3 py-2 text-black ${!isDesktop ?  "text-sm" : ""}`}
                       />
                     </div>
                     <button
-                      onClick={handleWithdraw}
+                      onClick={handleTransferToWallet}
                       disabled={
                         !withdrawAmount || parseFloat(withdrawAmount) <= 0
                       }
-                      className={`w-full bg-accent-green text-black py-2 rounded-lg font-medium hover:bg-accent-green/90 disabled:opacity-50 ${isMobile ? "text-sm" : ""}`}
+                      className={`w-full bg-accent-green text-black py-2 rounded-lg font-medium hover:bg-accent-green/90 disabled:opacity-50 ${!isDesktop ?  "text-sm" : ""}`}
                     >
-                      Request Withdrawal
+                      Transfer
                     </button>
                     {ibProfile.pendingWithdrawal > 0 && (
                       <p className="text-yellow-500 text-sm mt-3">
@@ -1895,7 +1950,6 @@ const IBPage = () => {
               )}
             </div>
           )}
-          <Footer />
         </main>
       </div>
     </div>
