@@ -3,139 +3,58 @@ import Charges from '../models/Charges.js'
 
 const router = express.Router()
 
-// GET /api/charges/spreads - Get spreads for all instruments (for display in trading UI)
+// GET /api/charges/spreads - Get spreads for all symbols currently known by the registry
 router.get('/spreads', async (req, res) => {
   try {
     const { userId, accountTypeId } = req.query
     
-    // Get all active charges
-    const charges = await Charges.find({ isActive: true })
-    
-    // Build a map of symbol -> spread (respecting hierarchy)
+    // Get all active charges once
+    const allActiveCharges = await Charges.find({ isActive: true })
+
+    // Build query to find specific user/accountType matches if provided
+    // This allows mergeCharges to see relevant documents
     const spreadMap = {}
     
-    //Sanket v2.0 - Complete symbol list matching all instruments in the trading UI
-    const allSymbols = [
-      // Forex majors & crosses
-      'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD',
-      'EURGBP', 'EURJPY', 'GBPJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURNZD',
-      'AUDJPY', 'CADJPY', 'CHFJPY', 'NZDJPY',
-      'AUDNZD', 'AUDCAD', 'AUDCHF', 'CADCHF', 'NZDCAD', 'NZDCHF',
-      'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD',
-      // Metals & Commodities
-      'XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'USOIL', 'UKOIL', 'NGAS', 'COPPER',
-      // Crypto
-      'BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD',
-      'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD',
-      'UNIUSD', 'ATOMUSD', 'XLMUSD', 'TRXUSD', 'ETCUSD', 'NEARUSD', 'ALGOUSD',
-      // Indices
-      'US30', 'US500', 'US100', 'UK100', 'GER40', 'FRA40', 'JP225', 'HK50', 'AUS200', 'ES35'
-    ]
+    // Instead of hardcoded lists, we can derive the symbols from the database 
+    // or provide the registry's known list. 
+    // To be most dynamic, we'll look at the union of all symbols in the current Charges DB
+    const distinctSymbols = await Charges.distinct('instrumentSymbol', { isActive: true, instrumentSymbol: { $ne: null } })
     
-    const segmentSymbols = {
-      'Forex': [
-        'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD',
-        'EURGBP', 'EURJPY', 'GBPJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURNZD',
-        'AUDJPY', 'CADJPY', 'CHFJPY', 'NZDJPY',
-        'AUDNZD', 'AUDCAD', 'AUDCHF', 'CADCHF', 'NZDCAD', 'NZDCHF',
-        'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD'
-      ],
-      'Metals': ['XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD'],
-      'Commodities': ['USOIL', 'UKOIL', 'NGAS', 'COPPER'],
-      'Crypto': [
-        'BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD',
-        'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD',
-        'UNIUSD', 'ATOMUSD', 'XLMUSD', 'TRXUSD', 'ETCUSD', 'NEARUSD', 'ALGOUSD'
-      ],
-      'Indices': ['US30', 'US500', 'US100', 'UK100', 'GER40', 'FRA40', 'JP225', 'HK50', 'AUS200', 'ES35']
-    }
-    
-    // Priority order: USER > INSTRUMENT > ACCOUNT_TYPE > SEGMENT > GLOBAL
-    const priorityOrder = { 'USER': 1, 'INSTRUMENT': 2, 'ACCOUNT_TYPE': 3, 'SEGMENT': 4, 'GLOBAL': 5 }
-    
-    // Sort logic - lowest priority first so higher priority ones overwrite them
-    const sortedCharges = charges.sort((a, b) => priorityOrder[b.level] - priorityOrder[a.level])
-    
-    const normalizeSymbol = (s = '') => String(s).toUpperCase().replace(/\.I$/i, '')
+    // Helper to normalize
+    const norm = (s) => String(s || '').toUpperCase().replace(/\.I$/i, '')
 
-    // Create a helper to apply a charge to a symbol
-    const applyChargeToSymbol = (sym, charge) => {
-      const normSymbol = normalizeSymbol(sym)
-      if (!spreadMap[normSymbol]) {
-        spreadMap[normSymbol] = {
-          spread: 0, spreadType: 'FIXED', 
-          commission: 0, commissionType: 'PER_LOT', 
-          swapLong: 0, swapShort: 0, 
-          level: 'GLOBAL',
-          _levels: { spread: 6, commission: 6, swap: 6 } // Track applied priority (1=highest)
-        }
-      }
-      
-      const chargePriority = priorityOrder[charge.level]
-      const target = spreadMap[normSymbol]
-      
-      // Spread
-      if (charge.spreadValue !== undefined && charge.spreadValue !== null) {
-        const isHigherPriority = chargePriority < target._levels.spread
-        const isFillingEmpty = chargePriority === target._levels.spread && charge.spreadValue !== 0
-        if (isHigherPriority || isFillingEmpty) {
-          target.spread = charge.spreadValue
-          target.spreadType = charge.spreadType || 'FIXED'
-          target._levels.spread = chargePriority
-        }
-      }
-      
-      // Commission
-      if (charge.commissionValue !== undefined && charge.commissionValue !== null) {
-        const isHigherPriority = chargePriority < target._levels.commission
-        const isFillingEmpty = chargePriority === target._levels.commission && charge.commissionValue !== 0
-        if (isHigherPriority || isFillingEmpty) {
-          target.commission = charge.commissionValue
-          target.commissionType = charge.commissionType || 'PER_LOT'
-          target._levels.commission = chargePriority
-        }
-      }
-      
-      // Swap
-      if ((charge.swapLong !== undefined && charge.swapLong !== null) || (charge.swapShort !== undefined && charge.swapShort !== null)) {
-        const hasValue = (charge.swapLong || 0) !== 0 || (charge.swapShort || 0) !== 0
-        const isHigherPriority = chargePriority < target._levels.swap
-        const isFillingEmpty = chargePriority === target._levels.swap && hasValue
-        if (isHigherPriority || isFillingEmpty) {
-          target.swapLong = charge.swapLong || 0
-          target.swapShort = charge.swapShort || 0
-          target._levels.swap = chargePriority
-        }
-      }
-      
-      // Update displaying level (lowest number = highest priority)
-      const minPriority = Math.min(target._levels.spread, target._levels.commission, target._levels.swap)
-      target.level = Object.keys(priorityOrder).find(k => priorityOrder[k] === minPriority) || 'GLOBAL'
-    }
+    for (const sym of distinctSymbols) {
+      if (!sym) continue;
+      const normSym = norm(sym)
 
-    for (const charge of sortedCharges) {
-      if (charge.level === 'USER' && userId && charge.userId?.toString() === userId) {
-        if (charge.instrumentSymbol) applyChargeToSymbol(charge.instrumentSymbol, charge)
-        else allSymbols.forEach(sym => applyChargeToSymbol(sym, charge))
-      }
-      else if (charge.level === 'INSTRUMENT' && charge.instrumentSymbol) {
-        applyChargeToSymbol(charge.instrumentSymbol, charge)
-      }
-      else if (charge.level === 'ACCOUNT_TYPE' && accountTypeId && charge.accountTypeId?.toString() === accountTypeId) {
-        const symbols = charge.segment ? (segmentSymbols[charge.segment] || []) : allSymbols
-        symbols.forEach(sym => applyChargeToSymbol(sym, charge))
-      }
-      else if (charge.level === 'SEGMENT' && charge.segment) {
-        const symbols = segmentSymbols[charge.segment] || []
-        symbols.forEach(sym => applyChargeToSymbol(sym, charge))
-      }
-      else if (charge.level === 'GLOBAL') {
-        allSymbols.forEach(sym => applyChargeToSymbol(sym, charge))
+      // Filter charges applicable to this specific symbol + user/account
+      const applicable = allActiveCharges.filter(c => {
+        const cSym = c.instrumentSymbol ? norm(c.instrumentSymbol) : null
+        
+        if (c.level === 'USER') {
+          return c.userId?.toString() === userId && (!cSym || cSym === normSym)
+        }
+        if (c.level === 'INSTRUMENT') {
+          return cSym === normSym && (!c.accountTypeId || c.accountTypeId?.toString() === accountTypeId)
+        }
+        if (c.level === 'ACCOUNT_TYPE') {
+          return c.accountTypeId?.toString() === accountTypeId
+        }
+        return c.level === 'GLOBAL' || c.level === 'SEGMENT'
+      })
+
+      // Use logic helper from Model
+      const merged = Charges.mergeCharges(applicable)
+      spreadMap[normSym] = {
+        spread: merged.spreadValue,
+        spreadType: merged.spreadType,
+        commission: merged.commissionValue,
+        commissionType: merged.commissionType,
+        swapLong: merged.swapLong,
+        swapShort: merged.swapShort,
+        level: merged.level // This will be derived if we add it to mergeCharges, or just return merged status
       }
     }
-    
-    // Clean up internal tracking fields
-    Object.keys(spreadMap).forEach(key => delete spreadMap[key]._levels)
     
     res.json({ success: true, spreads: spreadMap })
   } catch (error) {
@@ -203,10 +122,14 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Level is required' })
     }
 
+    // Validation
+    if (spreadValue < 0) return res.status(400).json({ success: false, message: 'Spread cannot be negative' })
+    if (commissionValue < 0) return res.status(400).json({ success: false, message: 'Commission cannot be negative' })
+
     const charge = await Charges.create({
       level,
       userId: userId || null,
-      instrumentSymbol: instrumentSymbol || null,
+      instrumentSymbol: instrumentSymbol ? String(instrumentSymbol).toUpperCase().replace(/\.I$/i, '') : null,
       segment: segment || null,
       accountTypeId: accountTypeId || null,
       spreadType: spreadType || 'FIXED',
@@ -258,9 +181,13 @@ router.put('/:id', async (req, res) => {
 
     if (level !== undefined) charge.level = level
     if (userId !== undefined) charge.userId = userId || null
-    if (instrumentSymbol !== undefined) charge.instrumentSymbol = instrumentSymbol
+    if (instrumentSymbol !== undefined) charge.instrumentSymbol = instrumentSymbol ? String(instrumentSymbol).toUpperCase().replace(/\.I$/i, '') : null
     if (segment !== undefined) charge.segment = segment
     if (accountTypeId !== undefined) charge.accountTypeId = accountTypeId || null
+    
+    // Validation
+    if (spreadValue !== undefined && spreadValue < 0) return res.status(400).json({ success: false, message: 'Spread cannot be negative' })
+    if (commissionValue !== undefined && commissionValue < 0) return res.status(400).json({ success: false, message: 'Commission cannot be negative' })
     if (spreadType !== undefined) charge.spreadType = spreadType
     if (spreadValue !== undefined) charge.spreadValue = spreadValue
     if (commissionType !== undefined) charge.commissionType = commissionType

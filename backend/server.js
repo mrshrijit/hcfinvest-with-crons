@@ -50,6 +50,7 @@ import announcementRoute from "./routes/announcements_Router.js";
 import chartRoutes from "./routes/chart.js";
 import colors from "colors";
 import './utils/dailyTradeReportCron.js';
+import { initMaintenanceJobs } from './utils/maintenanceJobs.js';
 // ─── New production charting services ──────────────────────────────────────
 import candleEngine from './charting/CandleEngine.js';
 import syncWorker   from './charting/SyncWorker.js';
@@ -272,103 +273,6 @@ process.on('SIGINT', () => {
 process.on('SIGTERM', () => {
   gracefulShutdown('SIGTERM')
 })
-/* 
-io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id)
-
-  // Subscribe to real-time price stream
-  socket.on('subscribePrices', async () => {
-    socket.join('prices')
-    priceSubscribers.add(socket.id)
-    // Send current prices immediately
-    
-    // Await Redis prices
-    const initialPrices = await alltickApiService.getAllPrices();
-    
-    socket.emit('priceStream', {
-      prices: initialPrices,
-      updated: {},
-      timestamp: Date.now()
-    })
-    console.log(`Socket ${socket.id} subscribed to price stream`)
-  })
-
-  socket.on('setPrioritySymbols', (data) => {
-    const symbols = Array.isArray(data?.symbols) ? data.symbols : []
-    socketPrioritySymbols.set(socket.id, symbols)
-    const appliedSymbols = alltickApiService.setPrioritySymbols([...new Set(
-      [...socketPrioritySymbols.values()].flatMap(items => items || [])
-    )])
-    if (appliedSymbols.length > 0) {
-      console.log(`Socket ${socket.id} set priority symbols: ${appliedSymbols.join(', ')}`)
-    }
-  })
-
-  // Unsubscribe from price stream
-  socket.on('unsubscribePrices', () => {
-    socket.leave('prices')
-    priceSubscribers.delete(socket.id)
-    socketPrioritySymbols.delete(socket.id)
-    refreshPrioritySymbols()
-  })
-
-  // Subscribe to account updates
-  socket.on('subscribe', (data) => {
-    const { tradingAccountId } = data
-    if (tradingAccountId) {
-      socket.join(`account:${tradingAccountId}`)
-      connectedClients.set(socket.id, tradingAccountId)
-      console.log(`Socket ${socket.id} subscribed to account ${tradingAccountId}`)
-    }
-  })
-
-  // ✅ Backend Candle Authority: Join resolution-agnostic symbol room
-  socket.on('subscribeBars', (data) => {
-    const { symbol } = data;
-    if (symbol) {
-      socket.join(`candles:${symbol}`);
-      console.log(`Socket ${socket.id} joined candle room for ${symbol}`);
-    }
-  });
-
-  socket.on('unsubscribeBars', (data) => {
-    const { symbol } = data;
-    if (symbol) {
-      socket.leave(`candles:${symbol}`);
-    }
-  });
-
-  // Unsubscribe from account updates
-  socket.on('unsubscribe', (data) => {
-    const { tradingAccountId } = data
-    if (tradingAccountId) {
-      socket.leave(`account:${tradingAccountId}`)
-      connectedClients.delete(socket.id)
-    }
-  })
-
-  // Handle price updates from client (for PnL calculation)
-  socket.on('priceUpdate', async (data) => {
-    const { tradingAccountId, prices } = data
-    if (tradingAccountId && prices) {
-      // Broadcast updated account summary to all subscribers
-      io.to(`account:${tradingAccountId}`).emit('accountUpdate', {
-        tradingAccountId,
-        prices,
-        timestamp: Date.now()
-      })
-    }
-  })
-
-  socket.on('disconnect', () => {
-    connectedClients.delete(socket.id)
-    priceSubscribers.delete(socket.id)
-    socketPrioritySymbols.delete(socket.id)
-    refreshPrioritySymbols()
-    console.log('Client disconnected:', socket.id)
-  })
-})
- */
 
 io.on("connection", (socket) => {
   console.log("🟢 Client Connected:", socket.id);
@@ -615,13 +519,13 @@ app.get('/api/health', (req, res) => {
 })
 
 const PORT = process.env.PORT || 8080
-// httpServer.listen(PORT, () => {
-//   console.log(`Server running on port ${PORT}`)
-// })
 
 httpServer.listen(PORT, '0.0.0.0', async () => {
 
   console.log(`Server running on port ${PORT}`);
+  
+  // Initialize Maintenance Jobs (Swaps, etc)
+  initMaintenanceJobs();
 
   // ✅ Start production CandleEngine (real-time OHLCV from provider ticks)
   if (ENABLE_LIVE_PERSIST) {

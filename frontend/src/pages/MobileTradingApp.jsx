@@ -10,17 +10,10 @@ import {
 } from 'lucide-react'
 import priceStreamService from '../services/priceStream'
 import marketDataApiService from '../services/marketDataApi'
+import { normalizeSymbol, getBaseSymbol, isJpyPair, isMetalSymbol, isCryptoSymbol, getContractSizeBySymbol } from '../utils/symbolUtils'
+import { getRetailPrice } from '../utils/priceUtils'
 
-//Sanket v2.0 - Module-level contract size lookup to prevent 100000 forex fallback on metals/crypto
-const _CONTRACT_SIZE_MAP = {
-  XAUUSD: 100, XAGUSD: 5000, XPTUSD: 100, XPDUSD: 100,
-  BTCUSD: 1, ETHUSD: 1, LTCUSD: 1, XRPUSD: 1, BCHUSD: 1, BNBUSD: 1,
-  SOLUSD: 1, ADAUSD: 1, DOGEUSD: 1, DOTUSD: 1, MATICUSD: 1, AVAXUSD: 1, LINKUSD: 1
-};
-const getContractSizeBySymbol = (symbol) => {
-  const s = String(symbol || '').toUpperCase().replace(/\.I$/i, '');
-  return _CONTRACT_SIZE_MAP[s] || 100000;
-};
+
 
 const MobileTradingApp = () => {
   const navigate = useNavigate()
@@ -76,14 +69,6 @@ const MobileTradingApp = () => {
   const [notifications, setNotifications] = useState([])
   const notificationIdRef = useRef(0)
   const [adminSpreads, setAdminSpreads] = useState({})
-  const forexSymbols = new Set(['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'GBPJPY'])
-  const metalSymbols = new Set(['XAUUSD', 'XAGUSD'])
-  const cryptoSymbols = new Set(['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD', 'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD'])
-  const normalizeSymbol = (symbol = '') => String(symbol).trim().toUpperCase()
-  const getBaseSymbol = (symbol = '') => normalizeSymbol(symbol).replace(/\.I$/i, '')
-  const isJpyPair = (symbol = '') => getBaseSymbol(symbol).includes('JPY')
-  const isMetalSymbol = (symbol = '') => metalSymbols.has(getBaseSymbol(symbol))
-  const isCryptoSymbol = (symbol = '') => cryptoSymbols.has(getBaseSymbol(symbol))
   const getSpreadConfig = (symbol = '') => adminSpreads[symbol] || adminSpreads[getBaseSymbol(symbol)] || null
   const getSymbolCategory = (symbol) => {
     if (isMetalSymbol(symbol)) return 'Metals'
@@ -365,38 +350,7 @@ const MobileTradingApp = () => {
     }
   }
 
-  // Calculate display price with admin spread applied
-  const getDisplayPrice = (symbol, side, rawBid, rawAsk) => {
-    const spreadConfig = getSpreadConfig(symbol)
-    if (!spreadConfig || !spreadConfig.spread) {
-      return side === 'BUY' ? rawAsk : rawBid
-    }
-    
-    const spreadValue = spreadConfig.spread
-    const spreadType = spreadConfig.spreadType || 'FIXED'
-    
-    let spread = spreadValue
-    if (spreadType === 'PERCENTAGE') {
-      spread = (rawAsk - rawBid) * (spreadValue / 100)
-    } else {
-      // FIXED spread - convert from pips/cents to actual price units
-      if (isJpyPair(symbol)) {
-        spread = spreadValue * 0.01 // JPY pairs: 1 pip = 0.01
-      } else if (isMetalSymbol(symbol)) {
-        spread = spreadValue / 100 // Metals: cents to dollars
-      } else if (isCryptoSymbol(symbol)) {
-        spread = spreadValue // Crypto: USD value as-is
-      } else {
-        spread = spreadValue * 0.0001 // Standard Forex: 1 pip = 0.0001
-      }
-    }
-    
-    if (side === 'BUY') {
-      return rawAsk + spread
-    } else {
-      return rawBid - spread
-    }
-  }
+
 
   const fetchOpenTrades = async () => {
     if (!selectedAccount) return
@@ -452,7 +406,7 @@ const MobileTradingApp = () => {
   const executeOrder = (side) => {
     if (!selectedAccount || !selectedInstrument || isExecuting) return
 
-    const prices = livePrices[selectedInstrument.symbol] || {}
+    const prices = getPrice(selectedInstrument.symbol)
     
     // Check if market data is available
     if (!prices.bid || !prices.ask || prices.bid <= 0 || prices.ask <= 0) {
@@ -682,7 +636,14 @@ const MobileTradingApp = () => {
     { name: 'Instructions', icon: FileText, path: '/instructions' },
   ]
 
-  const getPrice = (symbol) => livePrices[symbol] || { bid: 0, ask: 0, decimals: 5 }
+  const getPrice = (symbol) => {
+    const raw = livePrices[symbol] || { bid: 0, ask: 0, decimals: 5 }
+    return {
+      ...raw,
+      bid: getRetailPrice(raw.bid, symbol, 'SELL', adminSpreads),
+      ask: getRetailPrice(raw.ask, symbol, 'BUY', adminSpreads)
+    }
+  }
   
   // Format price with correct decimal places based on symbol
   const formatPrice = (price, symbol) => {

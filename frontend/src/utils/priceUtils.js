@@ -1,10 +1,30 @@
-import { canonicalSymbol } from './symbolUtils';
+import { canonicalSymbol } from './symbolUtils.js';
+
+const MULTIPLIERS = {
+  // Forex (Standard 5 decimals)
+  FOREX: 0.0001,
+  // JPY Pairs
+  JPY: 0.01,
+  // Metals and Commodities
+  COMMODITY: 0.01,
+  // Crypto
+  CRYPTO: 1.0,
+  // Indices
+  INDEX: 1.0
+};
+
+const getSymbolMultiplier = (symbol) => {
+  const s = String(symbol || '').toUpperCase();
+  if (s.includes('JPY')) return MULTIPLIERS.JPY;
+  if (s.startsWith('XAU') || s.startsWith('XAG') || s.startsWith('XPT')) return MULTIPLIERS.COMMODITY;
+  if (['USOIL', 'UKOIL', 'NGAS', 'COPPER'].includes(s)) return MULTIPLIERS.COMMODITY;
+  if (['US30', 'US500', 'US100', 'UK100', 'GER40', 'JP225'].includes(s)) return MULTIPLIERS.INDEX;
+  if (['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD', 'ADAUSD'].includes(s)) return MULTIPLIERS.CRYPTO;
+  return MULTIPLIERS.FOREX;
+};
 
 /**
  * Calculates the retail markup value for a specific symbol based on admin configuration.
- * @param {string} symbol - The symbol (e.g., 'XAUUSD')
- * @param {Object} adminSpreads - The admin-set spread configuration
- * @returns {number} The absolute markup value (spread) to apply
  */
 export const getAdminMarkupValue = (symbol, adminSpreads) => {
   const cleanSym = canonicalSymbol(symbol);
@@ -14,25 +34,10 @@ export const getAdminMarkupValue = (symbol, adminSpreads) => {
   const spreadValue = spreadConfig.spread;
   const spreadType = spreadConfig.spreadType || 'FIXED';
 
-  if (spreadType === 'PERCENTAGE') {
-    // Note: Percentage markup is usually dynamic and harder to apply to historical candles
-    // For now, we return 0 to avoid distortion, or you can implement a baseline mid-price markup
-    return 0;
-  }
+  if (spreadType === 'PERCENTAGE') return 0;
 
-  // FIXED spread - convert from pips/cents/USD to actual price units
-  //Sanket v2.0 - Handle all asset classes: forex, JPY, metals, commodities, crypto, indices
-  if (symbol.includes('JPY')) {
-    return spreadValue * 0.01; // JPY pairs: 1 pip = 0.01
-  } else if (['XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'USOIL', 'UKOIL', 'NGAS', 'COPPER'].includes(symbol)) {
-    return spreadValue * 0.01; // Metals & commodities: cents to dollars
-  } else if (['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD', 'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD', 'UNIUSD', 'ATOMUSD', 'XLMUSD', 'TRXUSD', 'ETCUSD', 'NEARUSD', 'ALGOUSD'].includes(symbol)) {
-    return spreadValue; // Crypto: USD value as-is
-  } else if (['US30', 'US500', 'US100', 'UK100', 'GER40', 'FRA40', 'JP225', 'HK50', 'AUS200', 'ES35'].includes(symbol)) {
-    return spreadValue; // Indices: points as-is
-  } else {
-    return spreadValue * 0.0001; // Standard Forex: 1 pip = 0.0001
-  }
+  // FIXED spread - convert from points/pips to actual price units
+  return spreadValue * getSymbolMultiplier(cleanSym);
 };
 
 /**

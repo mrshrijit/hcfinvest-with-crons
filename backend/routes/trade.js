@@ -66,13 +66,13 @@ router.post('/open', async (req, res) => {
       const priceStr = await redisClient.hget('live_prices', symbol.toUpperCase().replace(/\.I$/i, ''));
       if (priceStr) {
         const cachedPrice = JSON.parse(priceStr);
-        // Relaxed to 300s (5 minutes) for opening trades
+        // Relaxed to 2.0s (2000ms) to accommodate current feed latency (avg 800ms)
         //Sanket v2.0 - Use receivedAt (server receive time) for freshness, fallback to exchange timestamp
-        if (!isPriceFresh(cachedPrice.receivedAt || cachedPrice.timestamp || cachedPrice.time, 300)) {
-          console.warn(`[Trade Route] Stale price detected for ${symbol}: ${cachedPrice.time}`);
+        if (!isPriceFresh(cachedPrice.receivedAt || cachedPrice.timestamp || cachedPrice.time, 2.0)) {
+          console.warn(`[Trade Route] Stale price detected for ${symbol}: ${cachedPrice.time} (Age > 2s)`);
           return res.status(400).json({
             success: false,
-            message: 'Market data is stale or delayed. Please wait for a live price update.',
+            message: 'Market data is stale or delayed. Please wait for the next tick.',
             code: 'STALE_PRICE'
           });
         }
@@ -292,9 +292,9 @@ router.post('/close', async (req, res) => {
         const priceStr = await redisClient.hget('live_prices', tradeObj.symbol.toUpperCase().replace(/\.I$/i, ''));
         if (priceStr) {
           const cachedPrice = JSON.parse(priceStr);
-          //Sanket v2.0 - Use receivedAt (server receive time) for freshness, fallback to exchange timestamp
-          if (!isPriceFresh(cachedPrice.receivedAt || cachedPrice.timestamp || cachedPrice.time, 600)) { // Relaxed 600s for closing
-            console.warn(`[Trade Route] Stale price detected on CLOSE for ${tradeObj.symbol}: ${cachedPrice.time}`);
+          // Relaxed to 2.0s (2000ms) for closing
+          if (!isPriceFresh(cachedPrice.receivedAt || cachedPrice.timestamp || cachedPrice.time, 2.0)) { 
+            console.warn(`[Trade Route] Stale price detected on CLOSE for ${tradeObj.symbol}: ${cachedPrice.time} (Age > 2s)`);
             return res.status(400).json({
               success: false,
               message: 'Cannot close trade: Market data is too old/stale.',
@@ -746,21 +746,25 @@ router.post('/summary/:tradingAccountId', async (req, res) => {
     
     // Calculate floating PnL from current prices
     let floatingPnl = 0
+    let effectiveFloatingCharges = 0
     for (const trade of openTrades) {
       const priceData = currentPrices[trade.symbol]
       if (priceData) {
-        const currentPrice = trade.side === 'BUY' ? priceData.bid : priceData.ask
+        const exitPrice = trade.side === 'BUY' ? priceData.bid : priceData.ask
         const pnl = trade.side === 'BUY'
-          ? (currentPrice - trade.openPrice) * trade.quantity * trade.contractSize
-          : (trade.openPrice - currentPrice) * trade.quantity * trade.contractSize
+          ? (exitPrice - trade.openPrice) * trade.quantity * trade.contractSize
+          : (trade.openPrice - exitPrice) * trade.quantity * trade.contractSize
+        // Summary floating PnL follows Option A: balance already reflects commission/swap
+        // We only add the running price diff PnL here.
         floatingPnl += pnl
+        effectiveFloatingCharges += (trade.swap || 0)
       }
     }
 
-    // Calculate equity and free margin
+    // Calculate equity and free margin - Deduct running swaps from equity
     const balance = account.balance || 0
     const credit = account.credit || 0
-    const equity = balance + credit + floatingPnl
+    const equity = balance + credit + floatingPnl - effectiveFloatingCharges
     const freeMargin = equity - usedMargin
     const marginLevel = usedMargin > 0 ? (equity / usedMargin) * 100 : 0
 

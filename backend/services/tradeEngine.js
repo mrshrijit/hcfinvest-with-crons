@@ -1,12 +1,14 @@
+import { isMarketOpen, isPriceFresh } from '../utils/marketHours.js'
+import { getInstrumentConfig, getMultiplier } from '../utils/instrumentRegistry.js'
+import mongoose from 'mongoose'
 import Trade from '../models/Trade.js'
 import TradingAccount from '../models/TradingAccount.js'
+import ChallengeAccount from '../models/ChallengeAccount.js'
 import Charges from '../models/Charges.js'
 import TradeSettings from '../models/TradeSettings.js'
+import MasterTrader from '../models/MasterTrader.js'
 import AdminLog from '../models/AdminLog.js'
 import ibEngine from './ibEngineNew.js'
-import MasterTrader from '../models/MasterTrader.js'
-import { isMarketOpen, isPriceFresh } from '../utils/marketHours.js'
-import mongoose from 'mongoose'
 
 class TradeEngine {
   constructor() {
@@ -18,60 +20,38 @@ class TradeEngine {
     return String(symbol).toUpperCase().replace(/\.I$/i, '')
   }
 
-  // Scales the admin spread input into actual price math based on asset class
   getScaledSpreadValue(symbol, spreadValue) {
     if (!spreadValue || isNaN(spreadValue)) return 0;
-    
-    // Normalize symbol to strip suffixes like .i
-    const normalizedSymbol = this.normalizeSymbol(symbol);
-
-    if (normalizedSymbol.includes('JPY')) {
-      return spreadValue * 0.01; // JPY pairs: 1 pip = 0.01
-    } else if (['XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'USOIL', 'UKOIL', 'NGAS', 'COPPER'].includes(normalizedSymbol)) {
-      return spreadValue * 0.01; // Metals & Commodities: cents to dollars
-    } else if (['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BNBUSD', 'SOLUSD', 'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD', 'UNIUSD', 'ATOMUSD', 'XLMUSD', 'TRXUSD', 'ETCUSD', 'NEARUSD', 'ALGOUSD'].includes(normalizedSymbol)) {
-      return spreadValue; // Crypto: USD value as-is
-    } else if (['US30', 'US500', 'US100', 'UK100', 'GER40', 'FRA40', 'JP225', 'HK50', 'AUS200', 'ES35'].includes(normalizedSymbol)) {
-      return spreadValue; // Indices: points as-is
-    } else {
-      return spreadValue * 0.0001; // Standard Forex: 1 pip = 0.0001
-    }
+    return spreadValue * getMultiplier(symbol);
   }
 
-  // Get contract size based on symbol type
   getContractSize(symbol) {
-    const normalizedSymbol = this.normalizeSymbol(symbol)
-    // Metals - 100 oz for gold, 5000 oz for silver
-    if (normalizedSymbol === 'XAUUSD') return 100
-    if (normalizedSymbol === 'XAGUSD') return 5000
-    // Crypto - 1 unit
-    if (['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BCHUSD', 'BNBUSD', 'SOLUSD', 'ADAUSD', 'DOGEUSD', 'DOTUSD', 'MATICUSD', 'AVAXUSD', 'LINKUSD'].includes(normalizedSymbol)) return 1
-    // Forex - standard 100,000
-    return 100000
+    const config = getInstrumentConfig(symbol);
+    return config.contractSize;
   }
 
-  // Calculate execution price with Retail Markup (if any)
   calculateExecutionPrice(symbol, side, bid, ask, spreadValue, spreadType) {
-    // ELITE: Start with raw market prices (Transparent Pricing)
-    let executionPrice = (side === 'BUY') ? ask : bid;
+    // ELITE: Correct Side-Specific Execution
+    // BUY at ASK (plus markup), SELL at BID (minus markup)
+    let basePrice = (side === 'BUY') ? ask : bid;
+    let executionPrice = basePrice;
+    let markup = 0;
     
-    // Apply administrative markup if configured
     if (spreadValue > 0) {
-      let markup = this.getScaledSpreadValue(symbol, spreadValue);
+      markup = this.getScaledSpreadValue(symbol, spreadValue);
       if (spreadType === 'PERCENTAGE') {
         markup = (ask - bid) * (spreadValue / 100);
       }
-      executionPrice = (side === 'BUY') ? (executionPrice + markup) : (executionPrice - markup);
+      // Markup always increases the cost for the user (BUY higher, SELL lower)
+      executionPrice = (side === 'BUY') ? (basePrice + markup) : (basePrice - markup);
     }
+    
+    console.log(`[TradeEngine] Price Calculation: Symbol=${symbol}, Side=${side}, MarketBid=${bid}, MarketAsk=${ask}, BasePrice=${basePrice}, Markup=${markup.toFixed(5)}, FinalPrice=${executionPrice.toFixed(5)}`);
     
     return executionPrice;
   }
 
-  // Simulated Market Execution Delay (LP Matching / Network Latency)
-  async simulateExecutionDelay() {
-    const delayMs = Math.floor(Math.random() * 50) + 30; // 30ms - 80ms realistic latency
-    return new Promise(resolve => setTimeout(resolve, delayMs));
-  }
+
 
   // Calculate margin required for a trade
   // Formula: (Lots * Contract Size * Price) / Leverage
@@ -98,9 +78,8 @@ class TradeEngine {
     }
   }
 
-  // Calculate PnL for a trade
   calculatePnl(side, openPrice, currentPrice, quantity, contractSize = this.CONTRACT_SIZE) {
-    // Uses raw prices for full precision calculation
+    // BUY: (Price - Open) * Volume | SELL: (Open - Price) * Volume
     if (side === 'BUY') {
       return (currentPrice - openPrice) * quantity * contractSize
     } else {
@@ -108,15 +87,15 @@ class TradeEngine {
     }
   }
 
-  // Calculate floating PnL including charges
   calculateFloatingPnl(trade, currentBid, currentAsk, rawBid = null, rawAsk = null) {
-    // Prioritize raw values for institutional-grade accuracy
+    // ELITE: Proper Institutional Exit Price Logic
+    // BUY exits at BID, SELL exits at ASK
     const actualBid = rawBid !== null ? rawBid : currentBid
     const actualAsk = rawAsk !== null ? rawAsk : currentAsk
     
-    const currentPrice = trade.side === 'BUY' ? actualBid : actualAsk
-    const rawPnl = this.calculatePnl(trade.side, trade.openPrice, currentPrice, trade.quantity, trade.contractSize)
-    return rawPnl - trade.commission - trade.swap
+    const exitPrice = trade.side === 'BUY' ? actualBid : actualAsk
+    // Goal 3: PnL = price_diff only (no commission, no swap)
+    return this.calculatePnl(trade.side, trade.openPrice, exitPrice, trade.quantity, trade.contractSize)
   }
 
   // Get account financial summary (real-time calculated values)
@@ -126,17 +105,22 @@ class TradeEngine {
 
     let usedMargin = 0
     let floatingPnl = 0
+    let effectiveFloatingCharges = 0
 
     for (const trade of openTrades) {
       usedMargin += trade.marginUsed
       const targetSym = this.normalizeSymbol(trade.symbol)
       const prices = currentPrices[targetSym] || currentPrices[trade.symbol]
       if (prices) {
-        floatingPnl += this.calculateFloatingPnl(trade, prices.bid, prices.ask, prices.rawBid, prices.rawAsk)
+        // Floating PnL is now pure price difference
+        const tradePnl = this.calculateFloatingPnl(trade, prices.bid, prices.ask, prices.rawBid, prices.rawAsk)
+        floatingPnl += tradePnl
+        // Deduct accrued swaps from total equity separately to maintain math integrity
+        effectiveFloatingCharges += (trade.swap || 0)
       }
     }
 
-    const equity = account.balance + account.credit + floatingPnl
+    const equity = account.balance + account.credit + floatingPnl - effectiveFloatingCharges
     const freeMargin = equity - usedMargin
 
     return {
@@ -250,12 +234,13 @@ class TradeEngine {
     // For pending orders, use the user-specified pending price
     // For market orders, calculate based on bid/ask with spread
     let openPrice
+    const bidToUse = rawBid !== null ? rawBid : bid
+    const askToUse = rawAsk !== null ? rawAsk : ask
+
     if (orderType !== 'MARKET' && pendingPriceInput) {
       openPrice = pendingPriceInput
+      console.log(`[TradeEngine] Pending Order Request: Symbol=${symbol}, Type=${orderType}, TargetPrice=${openPrice}, CurrentBid=${bidToUse}, CurrentAsk=${askToUse}`);
     } else {
-      // Use raw values for the opening price if possible
-      const bidToUse = rawBid !== null ? rawBid : bid
-      const askToUse = rawAsk !== null ? rawAsk : ask
       openPrice = this.calculateExecutionPrice(symbol, side, bidToUse, askToUse, charges.spreadValue, charges.spreadType)
     }
 
@@ -277,8 +262,7 @@ class TradeEngine {
     const marginRequired = this.calculateMargin(quantity, openPrice, leverage, contractSize)
     
     // Log for debugging
-    // Simulate LP Matching Delay
-    await this.simulateExecutionDelay();
+
 
     // Validate trade - pass the correct parameters
     const validation = await this.validateTradeOpen(tradingAccountId, symbol, side, quantity, openPrice, leverage, contractSize)
@@ -345,8 +329,7 @@ class TradeEngine {
       return { trade, realizedPnl: trade.realizedPnl || 0, alreadyClosed: true }
     }
 
-    // Simulate LP Matching Delay for close order
-    await this.simulateExecutionDelay();
+
 
     const bidToUse = rawBid !== null ? rawBid : currentBid
     const askToUse = rawAsk !== null ? rawAsk : currentAsk
@@ -723,34 +706,50 @@ class TradeEngine {
     return executedTrades
   }
 
-  // Apply swap to all open trades (called at rollover time)
+  /**
+   * Apply swap to all open trades (called at rollover time)
+   * Institutional Standard: Triple Swap on Friday night (UTC midnight rolling into Saturday)
+   */
   async applySwap() {
     const openTrades = await Trade.find({ status: 'OPEN' }).populate({
       path: 'tradingAccountId',
       populate: { path: 'accountTypeId' }
     })
 
+    const dayOfWeek = new Date().getUTCDay(); // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
+    // Institutional standard: Triple swap on Friday to cover Saturday/Sunday
+    const multiplier = (dayOfWeek === 5) ? 3 : 1;
+
     for (const trade of openTrades) {
-      const charges = await Charges.getChargesForTrade(
-        trade.userId,
-        trade.symbol,
-        trade.segment,
-        trade.tradingAccountId?.accountTypeId?._id
-      )
+      try {
+        const charges = await Charges.getChargesForTrade(
+          trade.userId,
+          trade.symbol,
+          trade.segment,
+          trade.tradingAccountId?.accountTypeId?._id
+        )
 
-      const swapRate = trade.side === 'BUY' ? charges.swapLong : charges.swapShort
-      let swapAmount = 0
+        const swapRate = trade.side === 'BUY' ? (charges.swapLong || 0) : (charges.swapShort || 0)
+        if (swapRate === 0) continue;
 
-      if (charges.swapType === 'POINTS') {
-        swapAmount = trade.quantity * trade.contractSize * swapRate
-      } else {
-        // Percentage of trade value
-        const tradeValue = trade.quantity * trade.contractSize * trade.openPrice
-        swapAmount = tradeValue * (swapRate / 100)
+        let swapAmount = 0
+        const config = getInstrumentConfig(trade.symbol);
+
+        if (charges.swapType === 'POINTS') {
+          // BUG FIX: Incorporate PointSize (e.g. 0.00001) to prevent account wipe-out
+          swapAmount = trade.quantity * config.contractSize * swapRate * config.pointSize
+        } else {
+          // Percentage of trade value
+          const tradeValue = trade.quantity * config.contractSize * trade.openPrice
+          swapAmount = tradeValue * (swapRate / 100)
+        }
+
+        // Apply institutional multiplier (Triple Swap Friday)
+        trade.swap += (swapAmount * multiplier);
+        await trade.save()
+      } catch (err) {
+        console.error(`[TradeEngine] Swap application failed for trade ${trade._id}:`, err.message);
       }
-
-      trade.swap += swapAmount
-      await trade.save()
     }
   }
 }

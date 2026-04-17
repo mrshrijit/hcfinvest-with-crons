@@ -249,7 +249,11 @@ const Advance_Trading_View_Chart = ({
           "side_toolbar_in_fullscreen_mode"
         ],
         overrides: {
-          "paneProperties.background": isDarkMode ? "#0d0d0d" : "#ffffff"
+          "paneProperties.background": isDarkMode ? "#0d0d0d" : "#ffffff",
+          "paneProperties.showBidPriceLine": true,
+          "paneProperties.showAskPriceLine": true,
+          "paneProperties.bidPriceLineColor": "#3b82f6", // tailwind blue-500
+          "paneProperties.askPriceLineColor": "#ef4444", // tailwind red-500
         }
       };
 
@@ -389,6 +393,7 @@ const Advance_Trading_View_Chart = ({
   useEffect(() => {
     if (!managerRef.current || !isChartReady) return;
     managerRef.current.setAdminSpreads(adminSpreads);
+    managerRef.current.setSelectedSide(selectedSide);
     //Sanket v2.0 - Chart always uses MID price; order-panel BUY/SELL toggle must not shift candle prices
     Datafeed.setChartPriceSide('MID');
     if (!initialSyncDoneRef.current) return; // Wait for 600ms initial sync to complete first

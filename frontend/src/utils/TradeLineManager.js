@@ -1,6 +1,7 @@
 import { API_URL } from '../config/api';
 import { getInstrumentInfo, roundPrice } from './precision';
 import { canonicalSymbol } from './symbolUtils';
+import { getAdminMarkupValue, getRetailPrice } from './priceUtils';
 
 /**
  * ============================================================
@@ -60,11 +61,17 @@ export class TradeLineManager {
     this.isUpdatingGhost = false;
     this.syncLockUntil = 0;
     this._adminSpreads = {};
+    this._selectedSide = 'BUY';
     this._lastPrices = {}; // canonicalSymbol -> { bid, ask }
+    this._retailPriceLineTvId = null;
   }
 
   setAdminSpreads(spreads) {
     this._adminSpreads = spreads || {};
+  }
+
+  setSelectedSide(side) {
+    this._selectedSide = side || 'BUY';
   }
 
   //Sanket v2.0 - Symbol-aware contract size lookup for PnL calculation
@@ -710,13 +717,17 @@ export class TradeLineManager {
       //Sanket v2.0 - Symbol-aware fallback prevents 1000x PnL error on metals/crypto
       const contractSize = Number(trade.contractSize) > 0 ? trade.contractSize : this._getContractSizeBySymbol(trade.symbol);
       
+      // ELITE: Apply Retail Lens to exit prices for accurate chart label PnL
+      const retailBid = getRetailPrice(bid, trade.symbol, 'SELL', this._adminSpreads);
+      const retailAsk = getRetailPrice(ask, trade.symbol, 'BUY', this._adminSpreads);
+
       let pnl = 0;
       if (isBuy) {
-        // BUY: Closes at Bid against EntryAsk
-        pnl = (bid - entryAsk) * quantity * contractSize;
+        // BUY: Closes at Retail Bid against EntryAsk
+        pnl = (retailBid - entryAsk) * quantity * contractSize;
       } else {
-        // SELL: Closes at Ask against EntryBid
-        pnl = (entryBid - ask) * quantity * contractSize;
+        // SELL: Closes at Retail Ask against EntryBid
+        pnl = (entryBid - retailAsk) * quantity * contractSize;
       }
 
       // Include commission/swap if available
@@ -735,6 +746,46 @@ export class TradeLineManager {
       // Only the label text changes â†’ use setProperties text-only, which does NOT trigger any echo.
       this._updateShapeLabel(set.entry.tvId, labelText);
     });
+
+    // v7.28: Retail Current Price Line logic
+    this._syncRetailPriceLine(curSym, bid, ask);
+  }
+
+  async _syncRetailPriceLine(symbol, bid, ask) {
+    if (!this.widget) return;
+    
+    const retailPrice = getRetailPrice(
+      this._selectedSide === 'BUY' ? ask : bid,
+      symbol,
+      this._selectedSide,
+      this._adminSpreads
+    );
+
+    if (!retailPrice || isNaN(retailPrice)) return;
+
+    const color = this._selectedSide === 'BUY' ? '#2196F3' : '#f44336';
+    const text = `${this._selectedSide} @ ${retailPrice.toFixed(getInstrumentInfo(symbol).decimals)}`;
+
+    if (!this._retailPriceLineTvId) {
+      // Create the line at 60fps? No, chart.createShape is async and heavy.
+      // We only create once then update.
+      const line = await this._createShape('INTERNAL', 'retail_price', retailPrice, {
+        color,
+        style: 2, // Dotted
+        width: 1,
+        text,
+        selectable: false
+      });
+      if (line) this._retailPriceLineTvId = line.tvId;
+    } else {
+      // Smoothly update the price and text
+      this._updateShape(this._retailPriceLineTvId, retailPrice, text);
+      // Ensure color matches side
+      try {
+        const shape = this.widget.chart().getShapeById(this._retailPriceLineTvId);
+        shape.setProperties({ overrides: { linecolor: color, textcolor: color } });
+      } catch (e) {}
+    }
   }
 
   _updateShapeLabel(tvId, text) {
