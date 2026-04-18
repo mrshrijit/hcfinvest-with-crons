@@ -604,6 +604,7 @@ import chartRoutes from "./routes/chart.js";
 import chartHistoryRoutes from "./routes/chartHistory.js";
 import withdrawLimitRoutes from "./routes/withdrawableLimitRoute.js";
 import deleteTradingAccountRoute from "./routes/deleteTradingAccountRoute.js";
+import mobileRoutes from "./routes/mobile/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1148,6 +1149,7 @@ app.use("/api/banners", bannerRoutes);
 app.use("/api/carousel", carouselRoutes);
 app.use("/api/binance", binanceRoutes);
 app.use("/api/transfer", internalTransferRoutes);
+app.use("/api/mobile/v1", mobileRoutes);
 app.use("/api/admin-users-action", adminUserRoutes);
 app.use("/api/competitions", competitionRoutes);
 app.use("/api/competition", competitionLeaderboard);
