@@ -246,8 +246,10 @@ import {
   Mail,
   Bitcoin,
   Image,
-  Images
+  Images,
+  BarChart
 } from 'lucide-react'
+
 import { MdLeaderboard, MdMoney } from "react-icons/md";
 
 const AdminLayout = ({ children, title, subtitle }) => {
@@ -259,7 +261,9 @@ const AdminLayout = ({ children, title, subtitle }) => {
 
   const menuItems = [
     { name: 'Overview Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
+    { name: 'Market Analytics', icon: BarChart, path: '/admin/analytics' },
     { name: 'User Management', icon: Users, path: '/admin/users' },
+
     { name: 'Trade Management', icon: TrendingUp, path: '/admin/trades' },
     { name: 'Fund Management', icon: Wallet, path: '/admin/funds' },
     { name: 'Bank Settings', icon: Building2, path: '/admin/bank-settings' },

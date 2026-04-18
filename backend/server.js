@@ -605,6 +605,10 @@ import chartHistoryRoutes from "./routes/chartHistory.js";
 import withdrawLimitRoutes from "./routes/withdrawableLimitRoute.js";
 import deleteTradingAccountRoute from "./routes/deleteTradingAccountRoute.js";
 import mobileRoutes from "./routes/mobile/index.js";
+import marketInsightRoutes from "./routes/marketInsight.js";
+import currencyStrengthRoutes from "./routes/currencyStrength.js";
+import { initMarketInsightCron } from "./utils/marketInsightCron.js";
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1165,7 +1169,10 @@ app.use("/api/withdraw-limit", withdrawLimitRoutes);
 // app.use("/api/history", historyRoute);
 
 app.use("/api/market", marketRoutes);
+app.use("/api/market-insight", marketInsightRoutes);
+app.use("/api/market-insight/currency-strength", currencyStrengthRoutes);
 app.use("/api/trading-accounts", deleteTradingAccountRoute);
+
 
 // Serve uploaded files statically
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -1193,7 +1200,11 @@ const PORT = process.env.PORT || 8080;
 httpServer.listen(PORT, "0.0.0.0", async () => {
   console.log(`Server running on port ${PORT}`);
 
+  // Initialize Market Insight Jobs
+  initMarketInsightCron(io);
+
   // Start XAUUSD streamer
+
   // streamer.startXAUUSDStreamer().catch(err => console.error('[Streamer] Error:', err.message));
 
   // Start background sync WITHOUT BLOCKING - fire and forget

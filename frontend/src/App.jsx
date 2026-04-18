@@ -253,9 +253,14 @@ import New_Dashboard from "./pages/New_Dashboard.jsx";
 import Admin_Announcement from "./pages/Admin_Announcement.jsx";
 import More_Notification from "./pages/More_Notification.jsx";
 import Admin_Set_Withdrable_Limit from "./pages/Admin_Set_Withdrable.jsx";
+import AdminAnalytics from "./pages/AdminAnalytics.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
+
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import { logout } from "./utils/auth";
+import NotificationToast from "./components/NotificationToast";
+import priceStreamService from "./services/priceStream";
+import { useState } from "react";
 
 // ðŸ›¡ï¸ Guard to restrict admin access to admin.hcfinvest.com
 const AdminHostGuard = ({ children }) => {
@@ -310,10 +315,44 @@ const SessionMonitor = () => {
   return null;
 };
 
+// Global Market Notification System
+const MarketNotificationListener = () => {
+  const [activeAlert, setActiveAlert] = useState(null);
+
+  useEffect(() => {
+    const socket = priceStreamService.socket;
+    if (!socket) {
+      priceStreamService.connect();
+    }
+
+    const handleAlert = (alert) => {
+      setActiveAlert(alert);
+    };
+
+    priceStreamService.socket?.on('market_alert', handleAlert);
+    
+    return () => {
+      priceStreamService.socket?.off('market_alert', handleAlert);
+    };
+  }, []);
+
+  if (!activeAlert) return null;
+
+  return (
+    <NotificationToast 
+      alert={activeAlert} 
+      onClose={() => setActiveAlert(null)} 
+    />
+  );
+};
+
+import MarketInsights from "./pages/MarketInsights";
+
 function App() {
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <SessionMonitor />
+      <MarketNotificationListener />
       <Routes>
         <Route path="/" element={<Signup />} />
         <Route path="/switch-account" element={<Switch_Account />} />
@@ -326,6 +365,7 @@ function App() {
         <Route path="/dashboard" element={<ProtectedRoute><New_Dashboard /></ProtectedRoute>} />
         <Route path="/competition" element={<ProtectedRoute><Competitions /></ProtectedRoute>} />
         <Route path="/leader-board" element={<ProtectedRoute><LeaderBoard /></ProtectedRoute>} />
+        <Route path="/analytics" element={<ProtectedRoute><MarketInsights /></ProtectedRoute>} />
         <Route path="/mobile" element={<ProtectedRoute><MobileTradingApp /></ProtectedRoute>} />
         <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
         <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
@@ -659,7 +699,19 @@ function App() {
 
 
 
+        <Route
+          path="/admin/analytics"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <AdminAnalytics />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+
         <Route path="/admin/announcement" element={<AdminProtectedRoute><Admin_Announcement /></AdminProtectedRoute>} />
+
 
         <Route path="/buy-challenge" element={<ProtectedRoute><BuyChallengePage /></ProtectedRoute>} />
         <Route
