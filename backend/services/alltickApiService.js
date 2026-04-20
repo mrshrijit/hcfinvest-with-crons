@@ -17,8 +17,7 @@ const ALLTICK_REST_URL = () => process.env.ALLTICK_REST_URL || 'https://quote.al
 const ALLTICK_TOKEN = () => {
     let t = process.env.ALLTICK_API_TOKEN || process.env.ALLTICK_TOKEN || process.env.ALLTICK_API_KEY;
     if (!t) return '';
-    // ✅ ELITE: Strip '-c-app' suffix for REST stability ($199 Business Upgrade)
-    return t.split('-')[0].trim();
+    return t.trim();
 };
 
 class AllTickApiService {
