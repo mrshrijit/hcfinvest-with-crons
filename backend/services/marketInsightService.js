@@ -13,60 +13,7 @@ const CACHE_KEY = 'unified_market_feed';
 const CACHE_TTL = 300; // 5 minutes
 
 class MarketInsightService {
-  /**
-   * Fetch Economic Calendar from FMP (Better for Actuals)
-   */
-  async fetchFmpEconomicCalendar() {
-    const apiKey = process.env.FMP_API_KEY;
-    if (!apiKey || apiKey === 'your_fmp_api_key_here') {
-      console.warn('[MarketInsight] FMP API key missing. Skipping FMP fetch.');
-      return [];
-    }
-
-    try {
-      console.log('[MarketInsight] Fetching FMP economic calendar...');
-      // Fetch for a 2-week window (last week to next week) to get actuals for recent events
-      const from = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      const to = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      
-      const response = await axios.get(FMP_API_URL, {
-        params: { from, to, apikey: apiKey },
-        timeout: 10000
-      });
-
-      const data = response.data;
-      if (!Array.isArray(data)) return [];
-
-      const events = await Promise.all(data.map(async (event) => {
-        try {
-          return await MarketEvent.findOneAndUpdate(
-            { 
-              title: event.event, 
-              currency: event.country, 
-              time: new Date(event.date) 
-            },
-            {
-              title: event.event,
-              currency: event.country,
-              impact: event.impact || 'Medium',
-              time: new Date(event.date),
-              forecast: event.estimate || event.forecast,
-              previous: event.previous,
-              actual: event.actual
-            },
-            { upsert: true, new: true }
-          );
-        } catch (err) {
-          return null;
-        }
-      }));
-
-      return events.filter(e => e !== null);
-    } catch (error) {
-      console.error('[MarketInsight] FMP fetch failed:', error.message);
-      return [];
-    }
-  }
+  // Removed FMP API fetch logic in favor of free ForexFactory source
 
   /**
    * Fetch Economic Calendar from Forex Factory (Good for schedule)
@@ -312,25 +259,20 @@ class MarketInsightService {
 
   /**
    * Refreshes the global market intelligence feed.
-   * If FMP key is present, it uses FMP as the master economic calendar.
+   * Completely relies on ForexFactory for free, rate-limitless calendar sync.
    */
   async refreshData() {
     console.log('[MarketInsight] Starting full data refresh...');
     
-    // 1. Fetch from FMP (Master source for data accuracy)
-    const fmpEvents = await this.fetchFmpEconomicCalendar();
-    
-    // 2. Fetch from Forex Factory (Secondary/Backup for schedule coverage)
+    // 1. Fetch from Forex Factory (Primary Free Source)
     const ffEvents = await this.fetchEconomicCalendar();
 
-    // 3. Fetch News
+    // 2. Fetch News
     const news = await this.fetchMarketNews();
 
-    // Merge strategy: FMP data is high-quality, FF is backup. 
-    // Since both use findOneAndUpdate in the DB, the DB handles the merge.
     const mergedEventsCount = await MarketEvent.countDocuments();
     
-    await this.processCorrelationsAndAlerts([...fmpEvents, ...ffEvents], news);
+    await this.processCorrelationsAndAlerts(ffEvents, news);
     
     // Clear cache
     await redisClient.del(CACHE_KEY);
@@ -338,7 +280,7 @@ class MarketInsightService {
     console.log(`[MarketInsight] Refresh complete. events: ${mergedEventsCount}, news: ${news.length}`);
     
     return { 
-      fmpEventsCount: fmpEvents.length, 
+      fmpEventsCount: 0, 
       ffEventsCount: ffEvents.length, 
       newsCount: news.length,
       totalEvents: mergedEventsCount
