@@ -125,15 +125,9 @@ const AnimatedInstrumentPrices = ({ rawBid, rawAsk, markup, isJpyPairBool, isPoi
   const effectiveSpread = retBid > 0 && retAsk > 0 ? retAsk - retBid : 0;
   
   const decimals = retBid > 100 ? 2 : 5;
-  const spreadStr = effectiveSpread > 0
-    ? (isJpyPairBool ? (effectiveSpread * 100).toFixed(1)
-        : isPointBased ? (effectiveSpread / (isJpyPairBool ? 0.01 : 0.0001) / 10).toFixed(1) // Show in Pips/Points equivalent
-        : (effectiveSpread * 10000).toFixed(1))
-    : '-';
-    
-  // Normalized spread display to match admin input (points)
+  // Normalized spread display
   const displaySpread = effectiveSpread > 0 
-    ? (isJpyPairBool ? (effectiveSpread * 100).toFixed(1) : (effectiveSpread * 10000).toFixed(1)) 
+    ? (isPointBased ? effectiveSpread.toFixed(2) : (isJpyPairBool ? (effectiveSpread * 100).toFixed(1) : (effectiveSpread * 10000).toFixed(1))) 
     : '-';
 
   const isStale = quoteFreshness !== 'LIVE' && quoteFreshness !== 'UNKNOWN';

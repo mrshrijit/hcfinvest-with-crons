@@ -94,6 +94,8 @@ class CurrencyStrengthService {
           pairCount[quote]++;
         }
       });
+      // ✅ ELITE: Batch Throttling (v7.77) to prevent AllTick 429 Rate Limits
+      await new Promise(resolve => setTimeout(resolve, 500));
     }
 
     // Average and Normalize

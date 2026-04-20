@@ -235,10 +235,10 @@ const Signup = () => {
   const [resendTimer, setResendTimer] = useState(0)
   
   const [formData, setFormData] = useState({
-    firstName: '',
-    email: '',
     phone: '',
-    countryCode: '+1',
+    countryCode: '+93',
+    country: 'Afghanistan',
+    countryFlag: '🇦🇫',
     password: ''
   })
   
@@ -274,7 +274,12 @@ const Signup = () => {
 
   const handleCountrySelect = (country) => {
     setSelectedCountry(country)
-    setFormData({ ...formData, countryCode: country.code })
+    setFormData({ 
+      ...formData, 
+      countryCode: country.code,
+      country: country.name,
+      countryFlag: country.flag
+    })
     setShowCountryDropdown(false)
     setCountrySearch('')
   }

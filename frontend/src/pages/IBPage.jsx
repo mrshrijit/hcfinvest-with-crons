@@ -1,4 +1,4 @@
-﻿// // ib.jsx
+// // ib.jsx
 
 // import { API_URL } from "../config/api";
 // import { useState, useEffect } from "react";
@@ -993,6 +993,80 @@ import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
 
+// âœ¨ ELITE: Shimmering Skeleton for Premium Loading State ($299 UX Upgrade)
+const IBDashboardSkeleton = () => (
+  <div className="animate-pulse space-y-6">
+    {/* Stats Grid */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="bg-white border border-gray-200 rounded-xl p-5 h-24 relative overflow-hidden">
+          <div className="h-4 bg-gray-100 rounded w-1/2 mb-3"></div>
+          <div className="h-8 bg-gray-50 rounded w-3/4"></div>
+          <div className="absolute inset-0 skeleton-shimmer"></div>
+        </div>
+      ))}
+    </div>
+
+    {/* Large blocks */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="bg-white border border-gray-200 rounded-xl p-5 h-40 relative overflow-hidden">
+        <div className="h-4 bg-gray-100 rounded w-1/3 mb-4"></div>
+        <div className="h-12 bg-gray-50 rounded w-1/2 mb-4"></div>
+        <div className="h-4 bg-gray-100 rounded w-1/4"></div>
+        <div className="absolute inset-0 skeleton-shimmer"></div>
+      </div>
+      <div className="bg-green-50/30 border border-green-100 rounded-xl p-5 h-40 relative overflow-hidden">
+        <div className="h-4 bg-green-100/50 rounded w-1/3 mb-4"></div>
+        <div className="h-10 bg-white rounded w-3/4 mb-4"></div>
+        <div className="h-4 bg-green-100/50 rounded w-1/4 mb-4"></div>
+        <div className="flex gap-2">
+          <div className="h-10 bg-green-500/20 rounded flex-1"></div>
+        </div>
+        <div className="absolute inset-0 skeleton-shimmer"></div>
+      </div>
+    </div>
+
+    {/* Level Progress */}
+    <div className="bg-white border border-gray-200 rounded-xl p-5 h-48 relative overflow-hidden">
+      <div className="flex justify-between mb-4">
+        <div className="h-5 bg-gray-100 rounded w-1/4"></div>
+        <div className="h-5 bg-gray-100 rounded w-20"></div>
+      </div>
+      <div className="h-14 bg-gray-50 rounded mb-6"></div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {[1, 2, 3, 4, 5].map(i => (
+          <div key={i} className="h-20 bg-gray-50 rounded-xl"></div>
+        ))}
+      </div>
+      <div className="absolute inset-0 skeleton-shimmer"></div>
+    </div>
+
+    {/* Tabs */}
+    <div className="flex gap-4 mb-4">
+      {[1, 2, 3, 4, 5].map(i => (
+        <div key={i} className="h-10 bg-white border border-gray-200 rounded-lg w-24"></div>
+      ))}
+    </div>
+
+    <style dangerouslySetInnerHTML={{ __html: `
+      .skeleton-shimmer {
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.6) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+    `}} />
+  </div>
+);
+
 const IBPage = () => {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
@@ -1293,7 +1367,7 @@ const IBPage = () => {
         {/* Content */}
         <main className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="text-center py-12 text-gray-500">Loading...</div>
+            <IBDashboardSkeleton />
           ) : !ibProfile ? (
             /* Apply IB */
             <div className="max-w-lg mx-auto text-center py-12">

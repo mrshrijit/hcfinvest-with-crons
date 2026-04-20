@@ -303,3 +303,79 @@
 1:31:33 PM [vite] hmr update /src/pages/MarketInsights.jsx, /src/index.css
 1:31:50 PM [vite] hmr update /src/pages/MarketInsights.jsx, /src/index.css
 1:33:38 PM [vite] hmr update /src/pages/MarketInsights.jsx, /src/index.css
+10:10:40 AM [vite] hmr update /src/pages/IBPage.jsx, /src/index.css
+10:20:17 AM [vite] hmr update /src/pages/Signup.jsx, /src/index.css
+10:21:07 AM [vite] hmr update /src/pages/BrandedSignup.jsx, /src/index.css
+10:21:51 AM [vite] hmr update /src/pages/AdminUserManagement.jsx, /src/index.css
+10:21:51 AM [vite] Internal server error: /Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/src/pages/AdminUserManagement.jsx: Expected corresponding JSX closing tag for <div>. (1663:7)
+
+  1661 |                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Country</th>
+  1662 |                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Join Date</th>
+> 1663 | .email}</p>
+       |        ^
+  1664 |                            {request.newEmail && (
+  1665 |                              <div className="flex items-center gap-2 mt-2 bg-orange-50 px-3 py-1 rounded-lg border border-orange-100 w-fit">
+  1666 |                                 <AlertTriangle size={12} className="text-orange-600" />
+  Plugin: vite:react-babel
+  File: /Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/src/pages/AdminUserManagement.jsx:1663:7
+  1661|                             <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Country</th>
+  1662|                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Join Date</th>
+  1663|  .email}</p>
+     |         ^
+  1664|                             {request.newEmail && (
+  1665|                               <div className="flex items-center gap-2 mt-2 bg-orange-50 px-3 py-1 rounded-lg border border-orange-100 w-fit">
+      at constructor (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:365:19)
+      at JSXParserMixin.raise (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:6599:19)
+      at JSXParserMixin.jsxParseElementAt (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4727:16)
+      at JSXParserMixin.jsxParseElementAt (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4698:32)
+      at JSXParserMixin.jsxParseElementAt (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4698:32)
+      at JSXParserMixin.jsxParseElementAt (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4698:32)
+      at JSXParserMixin.jsxParseElement (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4749:17)
+      at JSXParserMixin.parseExprAtom (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4759:19)
+      at JSXParserMixin.parseExprSubscripts (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11081:23)
+      at JSXParserMixin.parseUpdate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11066:21)
+      at JSXParserMixin.parseMaybeUnary (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11046:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10899:61)
+      at JSXParserMixin.parseExprOps (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10904:23)
+      at JSXParserMixin.parseMaybeConditional (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10881:23)
+      at JSXParserMixin.parseMaybeAssign (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10831:21)
+      at /Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10800:39
+      at JSXParserMixin.allowInAnd (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12426:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10800:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12493:17)
+      at JSXParserMixin.parseParenAndDistinguishExpression (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11675:28)
+      at JSXParserMixin.parseExprAtom (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11331:23)
+      at JSXParserMixin.parseExprAtom (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4764:20)
+      at JSXParserMixin.parseExprSubscripts (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11081:23)
+      at JSXParserMixin.parseUpdate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11066:21)
+      at JSXParserMixin.parseMaybeUnary (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11046:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10899:61)
+      at JSXParserMixin.parseExprOps (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10904:23)
+      at JSXParserMixin.parseMaybeConditional (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10881:23)
+      at JSXParserMixin.parseMaybeAssign (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10831:21)
+      at JSXParserMixin.parseFunctionBody (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12093:24)
+      at JSXParserMixin.parseArrowExpression (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12075:10)
+      at JSXParserMixin.parseExprAtom (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11438:25)
+      at JSXParserMixin.parseExprAtom (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:4764:20)
+      at JSXParserMixin.parseExprSubscripts (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11081:23)
+      at JSXParserMixin.parseUpdate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11066:21)
+      at JSXParserMixin.parseMaybeUnary (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11046:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10899:61)
+      at JSXParserMixin.parseExprOps (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10904:23)
+      at JSXParserMixin.parseMaybeConditional (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10881:23)
+      at JSXParserMixin.parseMaybeAssign (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10831:21)
+      at /Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10800:39
+      at JSXParserMixin.allowInAnd (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12426:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:10800:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12493:17)
+      at JSXParserMixin.parseExprListItem (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:12175:18)
+      at JSXParserMixin.parseCallExpressionArguments (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11252:22)
+      at JSXParserMixin.parseCoverCallAndAsyncArrowHead (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11186:29)
+      at JSXParserMixin.parseSubscript (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11120:19)
+      at JSXParserMixin.parseSubscripts (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11094:19)
+      at JSXParserMixin.parseExprSubscripts (/Users/nileshrathod/Desktop/Hcfinvest/HcFinvest-AllTick/frontend/node_modules/@babel/parser/lib/index.js:11085:17)
+10:23:41 AM [vite] hmr update /src/pages/AdminUserManagement.jsx, /src/index.css
+10:24:08 AM [vite] hmr update /src/pages/AdminUserManagement.jsx, /src/index.css
+10:25:33 AM [vite] hmr update /src/pages/AdminUserDetails.jsx, /src/index.css
+10:28:37 AM [vite] hmr update /src/pages/TradingPage.jsx, /src/index.css
+10:33:28 AM [vite] hmr update /src/pages/AdminForexCharges.jsx, /src/index.css

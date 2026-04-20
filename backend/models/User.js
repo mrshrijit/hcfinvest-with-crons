@@ -22,6 +22,14 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: '+1'
   },
+  country: {
+    type: String,
+    trim: true
+  },
+  countryFlag: {
+    type: String,
+    trim: true
+  },
   password: {
     type: String,
     required: [true, 'Password is required'],

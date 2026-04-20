@@ -11,9 +11,15 @@ import { SYMBOL_REGISTRY, normalizeSymbol as canonicalNormalize } from '../confi
 dotenv.config();
 
 // Unified token retrieval to handle different .env naming conventions
-const ALLTICK_TOKEN = () => process.env.ALLTICK_API_TOKEN || process.env.ALLTICK_TOKEN || process.env.ALLTICK_API_KEY;
 const ALLTICK_WS_URL = () => process.env.ALLTICK_WS_URL || 'wss://quote.alltick.io/quote-b-ws-api';
 const ALLTICK_REST_URL = () => process.env.ALLTICK_REST_URL || 'https://quote.alltick.io/quote-b-api';
+
+const ALLTICK_TOKEN = () => {
+    let t = process.env.ALLTICK_API_TOKEN || process.env.ALLTICK_TOKEN || process.env.ALLTICK_API_KEY;
+    if (!t) return '';
+    // ✅ ELITE: Strip '-c-app' suffix for REST stability ($199 Business Upgrade)
+    return t.split('-')[0].trim();
+};
 
 class AllTickApiService {
   constructor() {
@@ -583,14 +589,18 @@ class AllTickApiService {
             continue;
           }
 
-          //Sanket v2.0 - AllTick returns HTTP 600 for unsupported symbols (e.g. XAGUSD not on this plan)
-          if (response.status === 600 || !response.ok) {
+          if (!response.ok) {
             const errBody = await response.text().catch(() => '');
+            console.error(`[AllTick] ❌ REST API Failure: HTTP ${response.status} for ${alltickSymbol}`, {
+                body: errBody.substring(0, 500),
+                url: url.replace(token, 'REDACTED')
+            });
+            
             if (errBody.includes('code invalid') || response.status === 600) {
               console.warn(`[AllTick] ⚠️ Symbol not supported by AllTick: ${alltickSymbol} (HTTP ${response.status}, code invalid). Blacklisting for this session.`);
               return { success: false, candles: [], error: 'code_invalid', source: 'api' };
             }
-            throw new Error(`HTTP ${response.status}`);
+            throw new Error(`HTTP ${response.status}: ${errBody.substring(0, 100)}`);
           }
           let result = await response.json();
           
@@ -821,10 +831,10 @@ class AllTickApiService {
 
     // 2. Fallback logic if symbol isn't mapped
     if (!pricescale) {
-      if (s.includes("JPY") || s.includes("XAU") || s.includes("BTC") || s.includes("ETH") || s.includes("SOL") || s.includes("BNB") || s.includes("LTC")) pricescale = 100;
-      else if (s.includes("XAG") || s.includes("NGAS") || s.includes("COPPER")) pricescale = 1000;
+      if (s.includes("JPY") || s.startsWith("XAU") || s.includes("BTC") || s.includes("ETH") || s.includes("SOL") || s.includes("BNB") || s.includes("LTC")) pricescale = 100;
+      else if (s.startsWith("XAG") || s.includes("NGAS") || s.includes("COPPER")) pricescale = 1000;
       else if (s.includes("US30") || s.includes("US100") || s.includes("UK100") || s.includes("SPA") || s.includes("GER") || s.includes("FRA")) pricescale = 10;
-      else if (s.includes("XRP") || s.includes("ADA")) pricescale = 10000;
+      else if (s.includes("XRP") || s.includes("ADA") || s.includes("DOGE")) pricescale = 10000;
       else pricescale = 100000; // Default Forex fiat
     }
 
