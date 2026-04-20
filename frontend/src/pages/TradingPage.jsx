@@ -122,11 +122,11 @@ const AnimatedInstrumentPrices = ({ rawBid, rawAsk, markup, isJpyPairBool, isPoi
   const retAsk = sa > 0 ? sa + markup : 0;
   
   // Total spread represents the gap between retail execution prices
-  const effectiveSpread = retBid > 0 && retAsk > 0 ? retAsk - retBid : 0;
+  const effectiveSpread = retBid > 0 && retAsk > 0 ? Math.max(0, retAsk - retBid) : 0;
   
   const decimals = retBid > 100 ? 2 : 5;
   // Normalized spread display
-  const displaySpread = effectiveSpread > 0 
+  const displaySpread = (retBid > 0 && retAsk > 0)
     ? (isPointBased ? effectiveSpread.toFixed(2) : (isJpyPairBool ? (effectiveSpread * 100).toFixed(1) : (effectiveSpread * 10000).toFixed(1))) 
     : '-';
 
@@ -539,7 +539,7 @@ const TradingPage = () => {
     const retailAsk = ask + markup;
     const spread = Math.abs(retailAsk - retailBid)
     
-    const isPointBased = isMetalSymbol(sym) || isCryptoSymbol(sym) || ['USOIL','UKOIL','NGAS','COPPER','US30','US500','US100','UK100','GER40','FRA40','JP225','HK50','AUS200','ES35'].includes(sym)
+    const isPointBased = isMetalSymbol(sym) || isCryptoSymbol(sym) || ['USOIL','UKOIL','NGAS','COPPER','US30','US500','US100','UK100','GER40','FRA40','DE30','FR40','JP225','HK50','AUS200','ES35'].includes(sym)
     if (isJpyPair(sym)) return `${(spread * 100).toFixed(1)} pips`
     if (isPointBased) return `${spread.toFixed(2)} pts`
     return `${(spread * 10000).toFixed(1)} pips`
@@ -2680,7 +2680,7 @@ const TradingPage = () => {
                       : (cachedQuote?.quoteFreshness || (cachedQuote?.bid ? 'STALE' : 'EMPTY'));
                     //Sanket v2.0 - retailBid/retailAsk/effectiveSpread now computed inside AnimatedInstrumentPrices
                     // at 60fps so the instruments list price digits animate instead of jump every 300ms.
-                    const isPointBased = isMetalSymbol(sym) || isCryptoSymbol(sym) || ['USOIL','UKOIL','NGAS','COPPER','US30','US500','US100','UK100','GER40','FRA40','JP225','HK50','AUS200','ES35'].includes(sym);
+                    const isPointBased = isMetalSymbol(sym) || isCryptoSymbol(sym) || ['USOIL','UKOIL','NGAS','COPPER','US30','US500','US100','UK100','GER40','FRA40','DE30','FR40','JP225','HK50','AUS200','ES35'].includes(sym);
 
                     return (
                     <button

@@ -74,6 +74,9 @@ class TradeReportService {
 
         processedCount += batch.length;
         console.log(`Progress: ${processedCount}/${activeAccounts.length} account statements processed.`);
+        
+        // Yield strictly to event loop allowing WebSockets and other Crons to breathe
+        await new Promise(resolve => setTimeout(resolve, 50));
       }
 
       console.log('✅ Per-Account Daily Statements completed successfully.');
