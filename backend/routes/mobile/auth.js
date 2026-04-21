@@ -291,10 +291,10 @@ router.post('/signup', async (req, res) => {
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/forgot-password
- * @desc    Send reset link email for mobile user
+ * @route   POST /api/mobile/v1/auth/forgot-password/send-otp
+ * @desc    Production-grade Mobile Native flow: send a 6-digit OTP instead of a URL link.
  */
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password/send-otp', async (req, res) => {
   try {
     const { email } = req.body;
 
@@ -304,68 +304,61 @@ router.post('/forgot-password', async (req, res) => {
 
     const user = await User.findOne({ email: email.toLowerCase() });
 
+    // Always return success for security to prevent email enumeration
     if (!user) {
-      return res.json({ success: true, message: 'Password reset link sent to your email' });
+      return res.json({ success: true, message: 'If the email is registered, an OTP has been sent.' });
     }
 
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
-
-    user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = Date.now() + 60 * 60 * 1000; // 1 hour
-    await user.save();
-
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+    // Generate robust 6-digit OTP via EmailOTP
+    const { otp } = await EmailOTP.createOTP(email, 'password_reset', {
+      ipAddress: req.ip,
+      userAgent: req.get('User-Agent')
+    });
 
     try {
-      await emailService.sendPasswordResetEmail(user.email, resetToken, resetUrl);
+      await emailService.sendOTPEmail(user.email, otp, 'password_reset');
     } catch (emailError) {
-      console.error('[Mobile Auth] Email failed:', emailError.message);
+      console.error('[Mobile Auth] OTP Email failed:', emailError.message);
     }
 
-    res.json({ success: true, message: 'Password reset link sent to your email' });
+    res.json({ success: true, message: 'If the email is registered, an OTP has been sent.' });
 
   } catch (error) {
     console.error('[Mobile Auth] Forgot Password error:', error);
-    res.status(500).json({ success: false, message: 'Error sending reset link' });
+    res.status(500).json({ success: false, message: 'Error sending reset OTP' });
   }
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/reset-password
- * @desc    Reset password (called from native app or browser deep link)
+ * @route   POST /api/mobile/v1/auth/reset-password-with-otp
+ * @desc    Verify the reset OTP from the email and securely update the user's password natively
  */
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password-with-otp', async (req, res) => {
   try {
-    const { token, password } = req.body;
+    const { email, otp, newPassword } = req.body;
 
-    if (!token || !password) {
-      return res.status(400).json({ success: false, message: 'Token and password are required' });
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, OTP, and new password are required' });
     }
 
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    // Verify the OTP directly
+    await EmailOTP.verifyOTP(email, otp, 'password_reset');
 
-    const user = await User.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: Date.now() }
-    });
-
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired token' });
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    user.password = password;
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpires = undefined;
+    user.password = newPassword;
     user.passwordChangedAt = new Date();
-
     await user.save();
 
-    res.json({ success: true, message: 'Password reset successful' });
+    res.json({ success: true, message: 'Password reset successful. You can now login.' });
 
   } catch (error) {
     console.error('[Mobile Auth] Reset Password error:', error);
-    res.status(500).json({ success: false, message: 'Error resetting password' });
+    // Forward the error message from the OTP Verification engine (e.g., 'OTP Expired' or 'Invalid OTP')
+    res.status(400).json({ success: false, message: error.message || 'Error resetting password' });
   }
 });
 
