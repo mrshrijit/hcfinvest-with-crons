@@ -1894,26 +1894,56 @@ const New_Dashboard = () => {
                       className="w-full h-full object-cover"
                     />
 
-                    {/* OVERLAY */}
-                    <div className="absolute inset-0 bg-black/40" />
+                    {/* DYNAMIC OVERLAY */}
+                    <div 
+                      className="absolute inset-0" 
+                      style={{ 
+                        backgroundColor: banner.overlayColor || '#000000', 
+                        opacity: banner.overlayOpacity ?? 0.4 
+                      }} 
+                    />
 
-                    {/* CONTENT */}
-                    <div className="absolute inset-0 flex flex-col justify-center px-6 z-10">
-                      <span className="text-xs bg-white/10 px-3 py-1 rounded-full w-fit text-white">
-                        Limited Time
+                    {/* DYNAMIC CONTENT */}
+                    <div className={`absolute inset-0 flex flex-col justify-center px-10 z-10 transition-all duration-700 ${
+                      banner.alignment === "center" ? "items-center text-center" : 
+                      banner.alignment === "right" ? "items-end text-right" : "items-start text-left"
+                    }`}>
+                      <span 
+                        className="text-[10px] px-3 py-1 rounded-full w-fit font-black uppercase tracking-widest mb-4 shadow-sm"
+                        style={{ 
+                          backgroundColor: banner.badgeBgColor || 'rgba(255,255,255,0.1)', 
+                          color: banner.badgeTextColor || '#FFFFFF' 
+                        }}
+                      >
+                        {banner.badgeText || banner.highlight || "Limited Time"}
                       </span>
 
-                      <h2 className="text-3xl font-bold mt-2 text-white">
+                      <h2 
+                        className="text-3xl md:text-4xl font-black mt-2 leading-tight max-w-2xl"
+                        style={{ color: banner.titleColor || '#FFFFFF' }}
+                      >
                         {banner.title}
-                        <span className="text-green-400">
-                          {" "}
-                          {banner.highlight || ""}
-                        </span>
                       </h2>
 
-                      <p className="text-gray-200 mt-2 max-w-md">
+                      <p 
+                        className="mt-3 max-w-md text-sm md:text-base font-medium opacity-90 mb-6"
+                        style={{ color: banner.descColor || '#CBD5E1' }}
+                      >
                         {banner.desc || ""}
                       </p>
+
+                      {banner.buttonText && (
+                        <button
+                          onClick={() => banner.buttonLink && navigate(banner.buttonLink)}
+                          className="px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl transition-transform active:scale-95"
+                          style={{ 
+                            backgroundColor: banner.buttonBgColor || '#FFFFFF', 
+                            color: banner.buttonTextColor || '#000000' 
+                          }}
+                        >
+                          {banner.buttonText}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

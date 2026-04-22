@@ -8,20 +8,46 @@ import {
   Trash2, 
   Upload, 
   X, 
-  Info,
-  Sparkles,
-  ExternalLink,
-  Loader2
+  Palette,
+  Layout,
+  MousePointerClick,
+  Eye,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Edit2,
+  Loader2,
+  Check
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 const AdminBannerManagement = () => {
   const [banners, setBanners] = useState([]);
-  const [openUpload, setOpenUpload] = useState(false);
-  const [title, setTitle] = useState("");
-  const [image, setImage] = useState(null);
-  const [desc, setDesc] = useState("");
-  const [highlight, setHighlight] = useState("");
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("content");
+
+  // Form State
+  const [formData, setFormData] = useState({
+    title: "New Promotional Offer",
+    titleColor: "#FFFFFF",
+    desc: "Experience the next level of trading with our premium tools and real-time insights.",
+    descColor: "#CBD5E1",
+    badgeText: "Limited Time",
+    badgeBgColor: "rgba(59, 130, 246, 0.2)",
+    badgeTextColor: "#3B82F6",
+    buttonText: "Get Started",
+    buttonLink: "/trading",
+    buttonBgColor: "#3B82F6",
+    buttonTextColor: "#FFFFFF",
+    overlayColor: "#000000",
+    overlayOpacity: 0.4,
+    alignment: "left",
+    active: true
+  });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
 
   const BASE_URL = API_URL.replace("/api", "");
 
@@ -34,264 +60,395 @@ const AdminBannerManagement = () => {
       const res = await axios.get(`${API_URL}/banners/getall`);
       setBanners(res.data.data || []);
     } catch (err) {
-      console.log(err);
+      toast.error("Failed to load banners");
     }
   };
 
-  const uploadBanner = async () => {
-    if (!title || !image) {
-      alert("Please provide banner title and image");
+  const openCreator = () => {
+    setEditingId(null);
+    setFormData({
+      title: "New Promotional Offer",
+      titleColor: "#FFFFFF",
+      desc: "Experience the next level of trading with our premium tools and real-time insights.",
+      descColor: "#CBD5E1",
+      badgeText: "Limited Time",
+      badgeBgColor: "rgba(59, 130, 246, 0.2)",
+      badgeTextColor: "#3B82F6",
+      buttonText: "Get Started",
+      buttonLink: "/trading",
+      buttonBgColor: "#3B82F6",
+      buttonTextColor: "#FFFFFF",
+      overlayColor: "#000000",
+      overlayOpacity: 0.4,
+      alignment: "left",
+      active: true
+    });
+    setImageFile(null);
+    setImagePreview(null);
+    setIsEditorOpen(true);
+  };
+
+  const openEditor = (banner) => {
+    setEditingId(banner._id);
+    setFormData({ ...banner });
+    setImagePreview(`${BASE_URL}/uploads/banners/${banner.image}`);
+    setImageFile(null);
+    setIsEditorOpen(true);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.title || (!imagePreview && !imageFile)) {
+      toast.warning("Title and Image are mandatory");
       return;
     }
 
     setLoading(true);
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("desc", desc);
-    formData.append("highlight", highlight);
-    formData.append("image", image);
+    const data = new FormData();
+    Object.keys(formData).forEach(key => {
+      data.append(key, formData[key]);
+    });
+    if (imageFile) {
+      data.append("image", imageFile);
+    }
 
     try {
-      await axios.post(`${API_URL}/banners/create`, formData);
-      setOpenUpload(false);
-      setTitle("");
-      setDesc("");
-      setHighlight("");
-      setImage(null);
+      if (editingId) {
+        await axios.put(`${API_URL}/banners/update/${editingId}`, data);
+        toast.success("Banner updated successfully");
+      } else {
+        await axios.post(`${API_URL}/banners/create`, data);
+        toast.success("New banner deployed");
+      }
+      setIsEditorOpen(false);
       fetchBanners();
     } catch (err) {
-      console.log(err);
-      alert("Upload failed. Verify server logs.");
+      toast.error(err.response?.data?.message || "Operation failed");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const deleteBanner = async (id) => {
-    if (!window.confirm("Permanent deletion of this asset. Continue?")) return;
-
+    if (!window.confirm("Remove this asset forever?")) return;
     try {
       await axios.delete(`${API_URL}/banners/delete/${id}`);
+      toast.info("Banner removed");
       fetchBanners();
     } catch (err) {
-      console.log(err);
+      toast.error("Cleanup failed");
     }
   };
 
+  // Preview Component
+  const HeroPreview = () => (
+    <div className="w-full aspect-[16/7] rounded-2xl overflow-hidden relative shadow-2xl border border-slate-700 bg-slate-800">
+      {/* Background Image/Placeholder */}
+      {imagePreview ? (
+        <img src={imagePreview} className="w-full h-full object-cover" alt="Hero Preview" />
+      ) : (
+        <div className="w-full h-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center">
+            <ImageIcon size={48} className="text-slate-600 opacity-20" />
+        </div>
+      )}
+      
+      {/* Dynamic Overlay */}
+      <div 
+        className="absolute inset-0 transition-all duration-500" 
+        style={{ 
+            backgroundColor: formData.overlayColor, 
+            opacity: formData.overlayOpacity 
+        }} 
+      />
+
+      {/* Content Layer */}
+      <div className={`absolute inset-0 p-8 flex flex-col justify-center z-10 ${
+        formData.alignment === "center" ? "items-center text-center" : 
+        formData.alignment === "right" ? "items-end text-right" : "items-start text-left"
+      }`}>
+        <span 
+          className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mb-4 shadow-sm"
+          style={{ backgroundColor: formData.badgeBgColor, color: formData.badgeTextColor }}
+        >
+          {formData.badgeText}
+        </span>
+        <h1 
+          className="text-2xl md:text-3xl font-black mb-3 leading-tight max-w-xl transition-all duration-300"
+          style={{ color: formData.titleColor }}
+        >
+          {formData.title}
+        </h1>
+        <p 
+          className="text-xs md:text-sm font-medium leading-relaxed max-w-md transition-all duration-300 mb-6"
+          style={{ color: formData.descColor }}
+        >
+          {formData.desc}
+        </p>
+
+        {formData.buttonText && (
+          <button 
+            className="px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-lg transition-transform active:scale-95"
+            style={{ backgroundColor: formData.buttonBgColor, color: formData.buttonTextColor }}
+          >
+            {formData.buttonText}
+          </button>
+        )}
+      </div>
+
+      <div className="absolute top-4 left-4 bg-slate-900/40 backdrop-blur px-2 py-1 rounded-md text-[8px] font-bold text-white/60 tracking-tighter border border-white/5 uppercase">
+        Live Interactive Preview
+      </div>
+    </div>
+  );
+
   return (
-    <AdminLayout
-      title="Banner Management"
-      subtitle="Manage promotional banners and marketing assets for the platform"
-    >
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm mb-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8">
-          <div className="flex items-center gap-5">
-            <div className="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center border border-blue-100">
-              <ImageIcon size={28} className="text-blue-600" />
+    <AdminLayout title="Hero Customizer" subtitle="Design and deploy high-impact banners for the client dashboard">
+      <div className="space-y-6">
+        {/* Header Stats */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center border border-blue-100">
+              <Layout size={24} />
             </div>
             <div>
-              <h3 className="text-slate-900 font-bold text-xl tracking-tight">Active Banners</h3>
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-widest mt-0.5">
-                 {banners.length} Configurations Deployed
-              </p>
+              <h3 className="text-slate-900 font-bold text-lg">Marketing Stack</h3>
+              <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">{banners.length} Production Assets</p>
             </div>
           </div>
-
-          <button
-            onClick={() => setOpenUpload(true)}
-            className="flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-3.5 rounded-xl font-bold text-sm hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95 group"
+          <button 
+            onClick={openCreator}
+            className="flex items-center gap-2 bg-slate-900 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-lg active:scale-95"
           >
-            <Plus size={18} className="group-hover:rotate-90 transition-transform" />
-            Add New Banner
+            <Plus size={18} /> Deploy New Hero
           </button>
+        </div>
+
+        {/* Banner Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {banners.map((banner) => (
+            <div key={banner._id} className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-blue-500 hover:shadow-xl transition-all duration-300 relative">
+              <div className="aspect-[16/9] relative overflow-hidden bg-slate-100">
+                <img src={`${BASE_URL}/uploads/banners/${banner.image}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={banner.title} />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4 gap-2">
+                   <button onClick={() => openEditor(banner)} className="flex-1 bg-white text-slate-900 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-colors">
+                     <Edit2 size={14} /> Edit Styles
+                   </button>
+                   <button onClick={() => deleteBanner(banner._id)} className="w-10 h-10 bg-red-600 text-white rounded-lg flex items-center justify-center hover:bg-red-700">
+                     <Trash2 size={16} />
+                   </button>
+                </div>
+              </div>
+              <div className="p-4">
+                <h4 className="text-slate-900 font-bold text-sm truncate mb-1">{banner.title}</h4>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Type: {banner.alignment} Align</span>
+                  <div className={`w-1.5 h-1.5 rounded-full ${banner.active ? 'bg-green-500' : 'bg-slate-300'}`} />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm p-6 sm:p-8">
-          {banners.length === 0 && (
-            <div className="text-center py-20 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-              <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
-                <Sparkles size={28} className="text-slate-300" />
+      {/* Hero Editor Modal */}
+      {isEditorOpen && (
+        <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-6xl max-h-[90vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:flex-row animate-in zoom-in-95 duration-300">
+            {/* Left: Controls */}
+            <div className="lg:w-1/2 flex flex-col border-r border-slate-100 h-full overflow-hidden">
+              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Palette className="text-blue-600" size={24} />
+                  <h2 className="text-xl font-black text-slate-900 tracking-tight">Hero Customizer</h2>
+                </div>
+                <button onClick={() => setIsEditorOpen(false)} className="p-2 hover:bg-slate-50 text-slate-400 rounded-full"><X size={20}/></button>
               </div>
-              <h3 className="text-slate-900 font-bold text-xl mb-1">No banners active</h3>
-              <p className="text-slate-500 text-sm mb-6 max-w-xs mx-auto font-medium">Your promotional reach is currently inactive. Deploy a banner to engage users.</p>
-              <button
-                onClick={() => setOpenUpload(true)}
-                className="text-blue-600 font-bold text-sm flex items-center justify-center gap-2 mx-auto hover:text-blue-700 transition-all font-sans"
-              >
-                Launch First Campaign <ExternalLink size={16} />
-              </button>
-            </div>
-          )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {banners.map((banner) => (
-              <div
-                key={banner._id}
-                className="group bg-white rounded-xl overflow-hidden border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300"
-              >
-                <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
-                  <img
-                    src={`${BASE_URL}/uploads/banners/${banner.image}`}
-                    alt={banner.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {banner.highlight && (
-                    <div className="absolute top-3 left-3">
-                      <span className="bg-white/90 backdrop-blur text-slate-900 border border-white/20 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                        {banner.highlight}
-                      </span>
-                    </div>
-                  )}
-                  <button 
-                    onClick={() => deleteBanner(banner._id)}
-                    className="absolute top-3 right-3 p-2 bg-red-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-all hover:bg-red-700 active:scale-95 shadow-md"
+              {/* Tabs */}
+              <div className="flex border-b border-slate-100">
+                {["content", "style", "cta"].map(tab => (
+                   <button 
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`flex-1 py-4 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all ${
+                      activeTab === tab ? "border-blue-600 text-blue-600" : "border-transparent text-slate-400 hover:text-slate-600"
+                    }`}
                   >
-                    <Trash2 size={16} />
+                    {tab} Area
                   </button>
-                </div>
-
-                <div className="p-5">
-                  <div className="flex items-center justify-between mb-2">
-                     <p className="text-blue-600 text-[10px] font-bold uppercase tracking-widest">Promotion</p>
-                  </div>
-                  <h4 className="text-slate-900 font-bold text-lg leading-tight mb-1 group-hover:text-blue-600 transition-colors">
-                    {banner.title}
-                  </h4>
-                  <p className="text-slate-500 text-sm font-medium line-clamp-2">
-                    {banner.desc || "Active marketing asset."}
-                  </p>
-                  
-                  <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between opacity-60">
-                     <div className="flex items-center gap-2">
-                        <Info size={14} className="text-slate-400" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Ready</span>
-                     </div>
-                     <span className="text-slate-400 font-mono text-[10px]">ID: {banner._id.slice(-6)}</span>
-                  </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
 
-      {openUpload && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-2xl w-full max-w-lg border border-slate-200 shadow-2xl animate-in zoom-in-95 duration-300 overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-white">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-                  <Upload size={24} className="text-white" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">Add New Banner</h2>
-                  <p className="text-xs font-medium text-slate-500">Configure promotional asset parameters</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setOpenUpload(false)}
-                className="p-2 hover:bg-slate-50 text-slate-400 rounded-lg transition-all"
-              >
-                <X size={20} />
-              </button>
-            </div>
+              <div className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-thin">
+                {activeTab === "content" && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="space-y-2 relative">
+                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Main Headline</label>
+                       <input 
+                        type="text" 
+                        value={formData.title} 
+                        onChange={(e) => setFormData({...formData, title: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                       />
+                       <input type="color" value={formData.titleColor} onChange={(e) => setFormData({...formData, titleColor: e.target.value})} className="absolute right-3 bottom-3 w-6 h-6 rounded cursor-pointer border-none bg-transparent" title="Head Color" />
+                    </div>
 
-            <div className="p-8 space-y-6 overflow-y-auto">
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider ml-1">Banner Title</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Summer Trading Bonus"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
-                  />
-                </div>
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Description Copy</label>
+                       <textarea 
+                        value={formData.desc} 
+                        rows={3}
+                        onChange={(e) => setFormData({...formData, desc: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                       />
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider ml-1">Badge Text</label>
-                    <input
-                      type="text"
-                      placeholder="e.g., LIMITED"
-                      value={highlight}
-                      onChange={(e) => setHighlight(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider ml-1">Brief Context</label>
-                    <input
-                      type="text"
-                      placeholder="Description..."
-                      value={desc}
-                      onChange={(e) => setDesc(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider ml-1">Creative Asset</label>
-                  <div className="relative group/zone">
-                    <input
-                      type="file"
-                      onChange={(e) => setImage(e.target.files[0])}
-                      className="absolute inset-0 opacity-0 cursor-pointer z-20"
-                    />
-                    <div className={`h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-all ${
-                      image ? 'border-green-200 bg-green-50/30' : 'border-slate-200 bg-slate-50 group-hover/zone:border-blue-300 group-hover/zone:bg-blue-50/50'
-                    }`}>
-                      {image ? (
-                        <div className="flex items-center gap-3 px-6">
-                           <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm border border-slate-100">
-                              <ImageIcon size={20} className="text-green-600" />
-                           </div>
-                           <div className="min-w-0">
-                              <p className="text-slate-900 font-bold text-xs truncate">{image.name}</p>
-                              <p className="text-green-600 font-bold text-[9px] uppercase tracking-wider">File Selected</p>
-                           </div>
-                        </div>
-                      ) : (
-                        <>
-                          <Upload size={24} className="text-slate-400 group-hover/zone:text-blue-500 transition-colors mb-2" />
-                          <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Click or drag banner image</p>
-                        </>
-                      )}
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Creative Background Assets</label>
+                       <div className="border-2 border-dashed border-slate-200 p-6 rounded-2xl flex flex-col items-center justify-center hover:border-blue-400 transition-colors bg-slate-50 relative group">
+                          <input type="file" onChange={handleImageChange} className="absolute inset-0 opacity-0 cursor-pointer" />
+                          <Upload className="text-slate-400 mb-2 group-hover:text-blue-500" size={32} />
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Click or drag image (16:7 recommended)</p>
+                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
-                {image && (
-                  <div className="animate-in slide-in-from-top-2">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Preview</p>
-                    <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm aspect-[16/7]">
-                      <img
-                        src={URL.createObjectURL(image)}
-                        alt="preview"
-                        className="w-full h-full object-cover"
-                      />
+                {activeTab === "style" && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-3">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Text Alignment</label>
+                        <div className="flex gap-2">
+                          {[
+                            { id: 'left', icon: AlignLeft },
+                            { id: 'center', icon: AlignCenter },
+                            { id: 'right', icon: AlignRight }
+                          ].map(align => (
+                            <button 
+                              key={align.id}
+                              onClick={() => setFormData({...formData, alignment: align.id})}
+                              className={`flex-1 p-3 rounded-xl border flex justify-center transition-all ${
+                                formData.alignment === align.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-400 border-slate-200 hover:border-slate-400"
+                              }`}
+                            >
+                              <align.icon size={18} />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-3">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Overlay Control</label>
+                        <div className="flex items-center gap-3">
+                          <input type="color" value={formData.overlayColor} onChange={(e) => setFormData({...formData, overlayColor: e.target.value})} className="w-10 h-10 rounded-lg cursor-pointer border-none bg-white p-1" />
+                          <input 
+                            type="range" min="0" max="1" step="0.1" value={formData.overlayOpacity} 
+                            onChange={(e) => setFormData({...formData, overlayOpacity: parseFloat(e.target.value)})}
+                            className="flex-1 accent-blue-600"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                       <div className="flex justify-between items-center">
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Marketing Badge Tag</label>
+                          <input type="color" value={formData.badgeBgColor} onChange={(e) => setFormData({...formData, badgeBgColor: e.target.value})} className="w-6 h-6 rounded cursor-pointer border-none" />
+                       </div>
+                       <input 
+                        type="text" 
+                        value={formData.badgeText} 
+                        onChange={(e) => setFormData({...formData, badgeText: e.target.value})}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs font-black uppercase tracking-widest focus:border-blue-500 outline-none"
+                       />
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "cta" && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Button Label (CTA)</label>
+                       <input 
+                        type="text" 
+                        value={formData.buttonText} 
+                        placeholder="e.g. Join the Movement"
+                        onChange={(e) => setFormData({...formData, buttonText: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-blue-500 outline-none"
+                       />
+                    </div>
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Target Destination</label>
+                       <input 
+                        type="text" 
+                        value={formData.buttonLink} 
+                        placeholder="e.g. /register"
+                        onChange={(e) => setFormData({...formData, buttonLink: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:border-blue-500 outline-none"
+                       />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">BTN Context</label>
+                        <div className="flex gap-2">
+                          <div className="flex items-center gap-2 flex-1 p-2 bg-white rounded-lg border border-slate-200">
+                             <input type="color" value={formData.buttonBgColor} onChange={(e) => setFormData({...formData, buttonBgColor: e.target.value})} className="w-6 h-6 rounded cursor-pointer border-none" />
+                             <span className="text-[9px] font-bold text-slate-400">BG</span>
+                          </div>
+                          <div className="flex items-center gap-2 flex-1 p-2 bg-white rounded-lg border border-slate-200">
+                             <input type="color" value={formData.buttonTextColor} onChange={(e) => setFormData({...formData, buttonTextColor: e.target.value})} className="w-6 h-6 rounded cursor-pointer border-none" />
+                             <span className="text-[9px] font-bold text-slate-400">Txt</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
               </div>
+
+              <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+                 <button onClick={() => setIsEditorOpen(false)} className="flex-1 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 transition-all">Cancel</button>
+                 <button 
+                  onClick={handleSubmit} 
+                  disabled={loading}
+                  className="flex-[2] py-4 bg-slate-900 hover:bg-blue-600 text-white rounded-2xl font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-slate-200 disabled:opacity-50 flex items-center justify-center gap-2"
+                 >
+                    {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                    {editingId ? "Apply Configuration" : "Deploy Hero Asset"}
+                 </button>
+              </div>
             </div>
 
-            <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
-              <button
-                onClick={() => setOpenUpload(false)}
-                className="flex-1 px-6 py-3 bg-white border border-slate-200 text-slate-600 font-bold text-sm rounded-xl hover:bg-slate-100 transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={uploadBanner}
-                disabled={loading}
-                className="flex-[2] px-6 py-3 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                {loading ? 'Processing...' : 'Upload Banner'}
-              </button>
+            {/* Right: Live Preview Panel */}
+            <div className="lg:w-1/2 bg-slate-50 p-8 lg:p-12 flex flex-col items-center justify-center border-l border-slate-100">
+               <div className="w-full max-w-xl">
+                 <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-2">
+                       <Eye size={16} className="text-blue-500" />
+                       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500">Live Production Preview</span>
+                    </div>
+                    <div className="flex gap-1.5">
+                       <div className="w-2 h-2 rounded-full bg-slate-200" />
+                       <div className="w-2 h-2 rounded-full bg-slate-200" />
+                       <div className="w-2 h-2 rounded-full bg-slate-200" />
+                    </div>
+                 </div>
+                 <HeroPreview />
+                 <div className="mt-12 space-y-4 opacity-40">
+                    <div className="h-4 bg-slate-200 rounded-lg w-full" />
+                    <div className="h-4 bg-slate-200 rounded-lg w-3/4" />
+                    <div className="h-32 bg-white rounded-2xl border border-slate-200 w-full" />
+                 </div>
+               </div>
             </div>
           </div>
         </div>

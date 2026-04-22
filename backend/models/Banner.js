@@ -96,9 +96,21 @@ import mongoose from "mongoose";
 const bannerSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
+    titleColor: { type: String, default: "#FFFFFF" },
     desc: { type: String },
-    highlight: { type: String },
+    descColor: { type: String, default: "#CBD5E1" },
+    highlight: { type: String }, // Keeping for backward compatibility, will migrate to badgeText
+    badgeText: { type: String, default: "Limited Time" },
+    badgeBgColor: { type: String, default: "rgba(255,255,255,0.1)" },
+    badgeTextColor: { type: String, default: "#FFFFFF" },
+    buttonText: { type: String },
+    buttonLink: { type: String },
+    buttonBgColor: { type: String, default: "#FFFFFF" },
+    buttonTextColor: { type: String, default: "#000000" },
     image: { type: String, required: true },
+    overlayColor: { type: String, default: "#000000" },
+    overlayOpacity: { type: Number, default: 0.4 },
+    alignment: { type: String, enum: ["left", "center", "right"], default: "left" },
     active: { type: Boolean, default: true },
   },
   { timestamps: true },

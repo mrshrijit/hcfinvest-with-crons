@@ -44,22 +44,15 @@ const upload = multer({ storage });
 
 router.post("/create", upload.single("image"), async (req, res) => {
   try {
-    const { title, desc, highlight } = req.body;
+    if (!req.file) return res.status(400).json({ success: false, message: "Image is required" });
 
     const banner = new Banner({
-      title,
-      desc,
-      highlight,
+      ...req.body,
       image: req.file.filename
     });
 
     await banner.save();
-
-    res.json({
-      success: true,
-      data: banner
-    });
-
+    res.json({ success: true, data: banner });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -74,12 +67,41 @@ router.post("/create", upload.single("image"), async (req, res) => {
 router.get("/getall", async (req, res) => {
   try {
     const banners = await Banner.find({ active: true }).sort({ createdAt: -1 });
+    res.json({ success: true, data: banners });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
-    res.json({
-      success: true,
-      data: banners
-    });
 
+
+// ===============================
+// UPDATE BANNER
+// ===============================
+
+router.put("/update/:id", upload.single("image"), async (req, res) => {
+  try {
+    const banner = await Banner.findById(req.params.id);
+    if (!banner) return res.status(404).json({ success: false, message: "Banner not found" });
+
+    const updateData = { ...req.body };
+
+    if (req.file) {
+      // Delete old image
+      const oldImagePath = path.join(uploadPath, banner.image);
+      if (fs.existsSync(oldImagePath)) {
+        fs.unlinkSync(oldImagePath);
+      }
+      updateData.image = req.file.filename;
+    }
+
+    const updatedBanner = await Banner.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true }
+    );
+
+    res.json({ success: true, data: updatedBanner });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -92,25 +114,20 @@ router.get("/getall", async (req, res) => {
 // ===============================
 
 router.delete("/delete/:id", async (req, res) => {
-
   try {
+    const banner = await Banner.findById(req.params.id);
+    if (banner) {
+      const imagePath = path.join(uploadPath, banner.image);
+      if (fs.existsSync(imagePath)) {
+        fs.unlinkSync(imagePath);
+      }
+      await Banner.findByIdAndDelete(req.params.id);
+    }
 
-    await Banner.findByIdAndDelete(req.params.id);
-
-    res.json({
-      success: true,
-      message: "Banner deleted successfully"
-    });
-
+    res.json({ success: true, message: "Banner deleted successfully" });
   } catch (error) {
-
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
-
+    res.status(500).json({ success: false, message: error.message });
   }
-
 });
 
 
