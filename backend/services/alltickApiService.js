@@ -551,10 +551,14 @@ class AllTickApiService {
       data: {
         code: alltickSymbol,
         kline_type: klineType,
-        query_kline_num: Math.min(adjustedLimit, 5000),
         adjust_type: 0
       }
     };
+
+    // If we have both timestamps, we omit query_kline_num as per AllTick range query best practices
+    if (!startTime || !effectiveEndTime) {
+      queryPayload.data.query_kline_num = Math.min(adjustedLimit, 5000);
+    }
     
     if (startTime) {
        let ts = parseInt(startTime);

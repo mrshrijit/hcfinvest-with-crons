@@ -6,11 +6,17 @@ const API_URL = `${BASE_API_URL}/modular-ib`;
 const getAuthHeaders = () => {
     const adminToken = localStorage.getItem('adminToken');
     const userToken = localStorage.getItem('token');
+    const isAdminPath = window.location.pathname.includes('/admin');
     
-    // In admin context, we MUST use adminToken. 
-    // In user context, we use token.
-    // If adminToken exists, it's safer to use it for modular-ib admin routes.
-    const token = adminToken || userToken;
+    // If we're on an admin path, MUST use adminToken.
+    // If we're on a user path, use userToken if available (even if adminToken exists).
+    // This prevents "Invalid token" when an admin is testing user flows.
+    let token;
+    if (isAdminPath) {
+        token = adminToken || userToken;
+    } else {
+        token = userToken || adminToken;
+    }
 
     return {
         Authorization: `Bearer ${token}`

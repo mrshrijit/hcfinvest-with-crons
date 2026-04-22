@@ -555,10 +555,12 @@
 
 // server.js
 
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import dotenv from "dotenv";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import authRoutes from "./routes/auth.js";
@@ -1205,25 +1207,45 @@ const PORT = process.env.PORT || 8080;
 //   console.log(`Server running on port ${PORT}`)
 // })
 
-httpServer.listen(PORT, "0.0.0.0", async () => {
+httpServer.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 
-  // Initialize IB Rule Engine (In-memory cache)
-  await ibRuleEngine.init();
+  // Initialize Background Services (Non-blocking)
+  (async () => {
+    try {
+      console.log("[System] Initializing background services...");
 
-  // Start IB Commission Worker (Async Queue)
-  // Initialize modular IB worker for background commissions
-  try {
-    startIBWorker(io);
-  } catch (err) {
-    console.error("[IB Worker] Could not start worker:", err.message);
-    if (err.message.includes("Redis version")) {
-      console.warn("[IB Worker] WARNING: Redis 5.0+ is required for BullMQ. Commissions will not process in background.");
+      // 1. Initialize IB Rule Engine (In-memory cache)
+      if (ibRuleEngine && typeof ibRuleEngine.init === "function") {
+        await ibRuleEngine.init().catch((err) =>
+          console.error("IB Rule Engine Init failed:", err.message),
+        );
+      }
+
+      // 2. Start IB Commission Worker (Async Queue)
+      if (typeof startIBWorker === "function") {
+        try {
+          startIBWorker(io);
+        } catch (err) {
+          console.error("[IB Worker] Could not start worker:", err.message);
+          if (err.message.includes("Redis version")) {
+            console.warn(
+              "[IB Worker] WARNING: Redis 5.0+ is required for BullMQ.",
+            );
+          }
+        }
+      }
+
+      // 3. Initialize Market Insight Jobs
+      if (typeof initMarketInsightCron === "function") {
+        initMarketInsightCron(io);
+      }
+
+      console.log("[System] Background services initialized.");
+    } catch (err) {
+      console.error("[System] Background service initialization error:", err);
     }
-  }
-
-  // Initialize Market Insight Jobs
-  initMarketInsightCron(io);
+  })();
 
   // Start XAUUSD streamer
 
