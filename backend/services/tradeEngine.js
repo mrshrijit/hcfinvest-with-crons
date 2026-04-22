@@ -720,11 +720,15 @@ class TradeEngine {
     return executedTrades
   }
 
-  /**
-   * Apply swap to all open trades (called at rollover time)
-   * Institutional Standard: Triple Swap on Friday night (UTC midnight rolling into Saturday)
-   */
   async applySwap() {
+    console.log('[TradeEngine] Starting Swap Application. Preloading rule cache...');
+    const AccountType = mongoose.model('AccountType');
+    
+    // Batch preload to prevent N+1 DB locks and event loop starvation
+    const allCharges = await Charges.find({ isActive: true }).sort({ createdAt: -1 });
+    const accountTypes = await AccountType.find();
+    const preloadedData = { allCharges, accountTypes };
+
     const openTrades = await Trade.find({ status: 'OPEN' }).populate({
       path: 'tradingAccountId',
       populate: { path: 'accountTypeId' }
@@ -734,37 +738,57 @@ class TradeEngine {
     // Institutional standard: Triple swap on Friday to cover Saturday/Sunday
     const multiplier = (dayOfWeek === 5) ? 3 : 1;
 
-    for (const trade of openTrades) {
-      try {
-        const charges = await Charges.getChargesForTrade(
-          trade.userId,
-          trade.symbol,
-          trade.segment,
-          trade.tradingAccountId?.accountTypeId?._id
-        )
+    console.log(`[TradeEngine] Loaded ${openTrades.length} open trades for Swap processing. Multiplier=${multiplier}`);
 
-        const swapRate = trade.side === 'BUY' ? (charges.swapLong || 0) : (charges.swapShort || 0)
-        if (swapRate === 0) continue;
+    let processed = 0;
+    const BULK_SIZE = 50; // Batch limit to prevent memory locks
 
-        let swapAmount = 0
-        const config = getInstrumentConfig(trade.symbol);
+    for (let i = 0; i < openTrades.length; i += BULK_SIZE) {
+      const batch = openTrades.slice(i, i + BULK_SIZE);
+      const updates = [];
+      
+      await Promise.all(batch.map(async (trade) => {
+        try {
+          const charges = await Charges.getChargesForTrade(
+            trade.userId,
+            trade.symbol,
+            trade.segment,
+            trade.tradingAccountId?.accountTypeId?._id,
+            preloadedData
+          )
 
-        if (charges.swapType === 'POINTS') {
-          // BUG FIX: Incorporate PointSize (e.g. 0.00001) to prevent account wipe-out
-          swapAmount = trade.quantity * config.contractSize * swapRate * config.pointSize
-        } else {
-          // Percentage of trade value
-          const tradeValue = trade.quantity * config.contractSize * trade.openPrice
-          swapAmount = tradeValue * (swapRate / 100)
+          const swapRate = trade.side === 'BUY' ? (charges.swapLong || 0) : (charges.swapShort || 0)
+          if (swapRate === 0) return;
+
+          let swapAmount = 0
+          const config = getInstrumentConfig(trade.symbol);
+
+          if (charges.swapType === 'POINTS') {
+            // BUG FIX: Incorporate PointSize (e.g. 0.00001) to prevent account wipe-out
+            swapAmount = trade.quantity * config.contractSize * swapRate * config.pointSize
+          } else {
+            // Percentage of trade value
+            const tradeValue = trade.quantity * config.contractSize * trade.openPrice
+            swapAmount = tradeValue * (swapRate / 100)
+          }
+
+          // Apply institutional multiplier (Triple Swap Friday)
+          trade.swap += (swapAmount * multiplier);
+          updates.push(trade.save()); // Push to bulk buffer
+        } catch (err) {
+          console.error(`[TradeEngine] Swap application failed for trade ${trade._id}:`, err.message);
         }
-
-        // Apply institutional multiplier (Triple Swap Friday)
-        trade.swap += (swapAmount * multiplier);
-        await trade.save()
-      } catch (err) {
-        console.error(`[TradeEngine] Swap application failed for trade ${trade._id}:`, err.message);
-      }
+      }));
+      
+      // Await all saves in this batch
+      await Promise.all(updates);
+      processed += batch.length;
+      
+      // Yield strictly to event loop allowing WebSockets and Cron Jobs to breathe
+      await new Promise(resolve => setTimeout(resolve, 50));
     }
+    
+    console.log(`[TradeEngine] Completed Swap processing for ${processed} trades.`);
   }
 }
 

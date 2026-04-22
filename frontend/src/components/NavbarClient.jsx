@@ -383,12 +383,8 @@ const fetchNotifications = async () => {
           setNewIds(newItems.map((item) => item._id));
         }
 
-        // ✅ ALWAYS OPEN ON LOGIN (only once per session)
-        if (!alreadyOpened) {
-          setNotifOpen(true);
-          sessionStorage.setItem("announcementOpened", "true");
+          // Removed forced auto-open behavior entirely
         }
-      }
     } catch (error) {
       // silently handle announcement fetch failure
     }
@@ -660,38 +656,49 @@ const fetchNotifications = async () => {
                   announcements.map((item) => (
                     <div
                       key={item._id}
-                      className={`p-3 border-b transition ${getPriorityStyle(item.priority)}`}
+                      className={`p-4 border-b transition-colors flex flex-col gap-2 ${
+                        newIds.includes(item._id) 
+                          ? "bg-blue-50 border-l-4 border-blue-500" 
+                          : "hover:bg-gray-50 bg-white"
+                      }`}
                     >
-                      <p className="font-semibold text-sm text-gray-800 flex items-center">
-                        {item.title}
-
-                        {/* 🆕 NEW BADGE (already present) */}
-                        {newIds.includes(item._id) && (
-                          <span className="ml-2 text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded">
-                            NEW
+                      {/* Top Row: Title & Badges */}
+                      <div className="flex justify-between items-start gap-3">
+                        <h4 className="font-bold text-sm text-gray-800 leading-snug">
+                          {item.title}
+                        </h4>
+                        
+                        <div className="flex shrink-0 gap-1 mt-0.5">
+                          {newIds.includes(item._id) && (
+                            <span className="text-[9px] bg-blue-600 text-white font-bold px-2 py-0.5 rounded shadow-sm tracking-wider">
+                              NEW
+                            </span>
+                          )}
+                          <span
+                            className={`text-[9px] text-white font-bold px-2 py-0.5 rounded shadow-sm tracking-wider ${
+                              item.priority === "high"
+                                ? "bg-red-500"
+                                : item.priority === "medium"
+                                  ? "bg-amber-500"
+                                  : "bg-emerald-500"
+                            }`}
+                          >
+                            {item.priority?.toUpperCase() || "LOW"}
                           </span>
-                        )}
+                        </div>
+                      </div>
 
-                        {/* 🔥 PRIORITY BADGE */}
-                        <span
-                          className={`ml-2 text-[10px] text-white px-2 py-0.5 rounded ${
-                            item.priority === "high"
-                              ? "bg-red-500"
-                              : item.priority === "medium"
-                                ? "bg-yellow-500"
-                                : "bg-blue-500"
-                          }`}
-                        >
-                          {item.priority?.toUpperCase() || "LOW"}
-                        </span>
-                      </p>
-
-                      <p className="text-xs text-gray-600 mt-1">
+                      {/* Body Row: Description */}
+                      <p className="text-xs text-gray-600 leading-relaxed max-w-[280px]">
                         {item.description}
                       </p>
 
-                      <p className="text-[10px] text-gray-400 mt-1">
-                        {new Date(item.createdAt).toLocaleString()}
+                      {/* Bottom Row: Timestamp */}
+                      <p className="text-[10px] text-gray-400 font-medium tracking-wide">
+                        {new Intl.DateTimeFormat('en-US', {
+                          month: 'short', day: 'numeric', year: 'numeric',
+                          hour: 'numeric', minute: '2-digit', hour12: true
+                        }).format(new Date(item.createdAt))}
                       </p>
                     </div>
                   ))

@@ -439,16 +439,16 @@ const AdminForexCharges = () => {
                     </div>
                   )}
 
-                  {form.level === 'ACCOUNT_TYPE' && (
+                  {['ACCOUNT_TYPE', 'INSTRUMENT'].includes(form.level) && (
                     <div className="space-y-2">
-                      <label className="text-xs text-slate-500 font-bold uppercase tracking-tight ml-1">Account Tier</label>
+                      <label className="text-xs text-slate-500 font-bold uppercase tracking-tight ml-1">Account Tier {form.level === 'INSTRUMENT' && '(Optional)'}</label>
                       <select
                         value={form.accountTypeId}
                         onChange={(e) => setForm({...form, accountTypeId: e.target.value})}
                         className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                        required
+                        required={form.level === 'ACCOUNT_TYPE'}
                       >
-                        <option value="">Select Tier</option>
+                        <option value="">{form.level === 'INSTRUMENT' ? 'All Account Tiers' : 'Select Tier'}</option>
                         {accountTypes.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
                       </select>
                     </div>

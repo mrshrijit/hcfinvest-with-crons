@@ -37,6 +37,7 @@ const MobileLayout = ({ children, activeTab = 'home' }) => {
   }
 
   const moreMenuItems = [
+    { name: 'Analytics', icon: TrendingUp, path: '/analytics' },
     { name: 'Wallet', icon: Wallet, path: '/wallet' },
     { name: 'Copy Trade', icon: Copy, path: '/copytrade' },
     { name: 'IB Program', icon: Users, path: '/ib' },

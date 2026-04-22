@@ -112,6 +112,7 @@ router.get("/leaderboard/:competitionId", async (req, res) => {
         userId: uid,
         name: participant.userId?.firstName || "Trader",
         email: participant.userId?.email || "",
+        initialDeposit: initialDeposit,
         profitLoss: totalPnl,
         roi: roi,
         equity: equity,

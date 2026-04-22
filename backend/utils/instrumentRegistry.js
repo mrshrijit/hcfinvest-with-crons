@@ -50,7 +50,12 @@ const DEFAULT = { type: 'forex', contractSize: 100000, pipSize: 0.0001, pointSiz
  * Gets the consolidated config for a symbol
  */
 export const getInstrumentConfig = (symbol) => {
-  const s = String(symbol || '').toUpperCase().replace(/\.I$/i, '');
+  // ✅ ELITE: Standardize normalization to match primary symbols.js logic
+  const s = String(symbol || '')
+    .toUpperCase()
+    .replace(/\.I$/i, '')
+    .replace(/\.[A-Z]$/i, '')
+    .replace(/[^A-Z0-9]/g, '');
   
   // High-performance matching
   if (REGISTRY[s]) return REGISTRY[s];
@@ -61,6 +66,12 @@ export const getInstrumentConfig = (symbol) => {
   // Metal detection (XAU, XAG, etc)
   if (s.startsWith('XAU') || s.startsWith('XAG') || s.startsWith('XPT')) {
     return REGISTRY.XAUUSD;
+  }
+
+  // 🛡️ Crypto protection: Don't assume 6-char USD suffix is Forex if it has crypto-like base
+  const cryptoBases = ['BTC', 'ETH', 'BNB', 'SOL', 'LTC', 'DOGE', 'XRP', 'ADA'];
+  if (cryptoBases.some(base => s.startsWith(base))) {
+    return REGISTRY.BTCUSD; // Fallback to BTC-like config for other cryptos
   }
 
   if (s.endsWith('USD') && s.length === 6) return DEFAULT; // Assume major forex

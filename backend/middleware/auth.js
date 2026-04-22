@@ -122,4 +122,40 @@ export const optionalAuth = async (req, res, next) => {
   }
 }
 
-export default { authMiddleware, adminMiddleware, optionalAuth }
+// Middleware that accepts either a valid admin OR a valid user
+export const accessAnyAuthMiddleware = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, message: 'No token provided' })
+    }
+
+    const token = authHeader.split(' ')[1]
+    const decoded = jwt.verify(token, getJwtSecret())
+    
+    // Check Admin first
+    const adminId = decoded.adminId || decoded.id
+    let account = await Admin.findById(adminId).select('-password')
+    
+    if (account && account.status === 'ACTIVE') {
+      req.admin = account
+      req.isAdmin = true
+      return next()
+    }
+
+    // Check User if not admin
+    account = await User.findById(decoded.id).select('-password')
+    if (account && !account.isBlocked && !account.isBanned) {
+      req.user = account
+      req.isAdmin = false
+      return next()
+    }
+
+    res.status(403).json({ success: false, message: 'Access denied' })
+  } catch (error) {
+    res.status(401).json({ success: false, message: 'Invalid or expired token' })
+  }
+}
+
+export default { authMiddleware, adminMiddleware, optionalAuth, accessAnyAuthMiddleware }

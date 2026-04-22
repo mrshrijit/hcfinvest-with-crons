@@ -50,6 +50,8 @@ const AdminUserDetails = () => {
   phone: '',
   email: '',
   country: 'India',
+  countryCode: '+1',
+  countryFlag: '🇺🇸',
   gender: 'Male',
   usCitizen: 'NO',
   dateOfBirth: '',
@@ -234,6 +236,8 @@ if(data.user){
     phone: data.user.phone || '',
     email: data.user.email || '',
     country: data.user.country || 'India',
+    countryCode: data.user.countryCode || '+1',
+    countryFlag: data.user.countryFlag || '🇺🇸',
     gender: data.user.gender || 'Male',
     usCitizen: data.user.usCitizen || 'NO',
     dateOfBirth: data.user.dateOfBirth || '',
@@ -596,6 +600,24 @@ className="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-600"
 value={formData.country}
 onChange={(e)=>handleInputChange("country",e.target.value)}
 className="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-600"
+/>
+</div>
+
+<div>
+<label className="text-gray-400 text-sm">Country Code</label>
+<input
+value={formData.countryCode}
+onChange={(e)=>handleInputChange("countryCode",e.target.value)}
+className="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-600"
+/>
+</div>
+
+<div>
+<label className="text-gray-400 text-sm">Country Flag</label>
+<input
+value={formData.countryFlag}
+onChange={(e)=>handleInputChange("countryFlag",e.target.value)}
+className="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-600 text-xl font-bold"
 />
 </div>
 

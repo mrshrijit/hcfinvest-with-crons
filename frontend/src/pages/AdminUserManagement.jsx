@@ -153,7 +153,8 @@ const AdminUserManagement = () => {
   const filteredUsers = users.filter(user => 
     user.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.phone?.includes(searchTerm)
+    user.phone?.includes(searchTerm) ||
+    user.country?.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   // Pagination calculations
@@ -743,6 +744,10 @@ const AdminUserManagement = () => {
                   <div className="bg-slate-50 p-3 rounded-lg">
                     <p className="text-gray-500 text-xs mb-1">Phone</p>
                     <p className="text-slate-900">{selectedUser.phone || 'N/A'}</p>
+                  </div>
+                  <div className="bg-slate-50 p-3 rounded-lg">
+                    <p className="text-gray-500 text-xs mb-1">Country</p>
+                    <p className="text-slate-900">{selectedUser.countryFlag} {selectedUser.country || 'N/A'}</p>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-lg">
                     <p className="text-gray-500 text-xs mb-1">Joined</p>
@@ -2040,6 +2045,7 @@ const AdminUserManagement = () => {
                       </select>
                     </td>
                     <td className="py-3 px-4 text-sm" style={{ color: modeColors.textSecondary }}>
+                      <span className="text-lg mr-1">{user.countryFlag}</span>
                       {user.country || 'N/A'}
                     </td>
                     {/* <td className="py-3 px-4 text-sm" style={{ color: modeColors.textSecondary }}>

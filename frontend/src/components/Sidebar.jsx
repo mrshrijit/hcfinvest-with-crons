@@ -10,6 +10,7 @@ import {
   HelpCircle,
   FileText,
   Menu,
+  TrendingUp,
 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { MdLeaderboard } from "react-icons/md";
@@ -28,6 +29,7 @@ const Sidebar = ({ activeMenu = "Dashboard" }) => {
     { name: "Account", icon: User, path: "/account" },
     { name: "Wallet", icon: Wallet, path: "/wallet" },
     { name: "Orders", icon: FileText, path: "/orders" },
+    { name: "Analytics", icon: TrendingUp, path: "/analytics" },
     { name: "IB", icon: Users, path: "/ib" },
     { name: "Copytrade", icon: Copy, path: "/copytrade" },
     { name: "Competition", icon: MdLeaderboard, path: "/competition" },

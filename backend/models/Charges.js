@@ -96,11 +96,11 @@ chargesSchema.index({ level: 1, userId: 1, instrumentSymbol: 1, segment: 1, acco
 
 // Static method to get applicable charges for a trade
 // Priority: USER > INSTRUMENT > ACCOUNT_TYPE > SEGMENT > GLOBAL
-chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segment, accountTypeId) {
+chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segment, accountTypeId, preloadedData = null) {
   const normSymbol = String(symbol || '').toUpperCase().replace(/\.I$/i, '')
   
-  // Build query to find all potentially applicable charges
-  const allCharges = await this.find({ isActive: true }).sort({ createdAt: -1 })
+  // Build query to find all potentially applicable charges (use cache if provided)
+  const allCharges = preloadedData?.allCharges || await this.find({ isActive: true }).sort({ createdAt: -1 })
   
   // Filter and Return merged results
   const applicable = allCharges.filter(charge => {
@@ -136,8 +136,8 @@ chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segmen
 
   // Fallback to AccountType defaults
   if (accountTypeId) {
-    const AccountType = mongoose.model('AccountType')
-    const accountType = await AccountType.findById(accountTypeId)
+    const accountType = preloadedData?.accountTypes?.find(a => a._id.toString() === accountTypeId?.toString()) 
+                       || await mongoose.model('AccountType').findById(accountTypeId)
     if (accountType) {
       if (result.spreadValue === 0 && accountType.minSpread > 0) {
         result.spreadValue = accountType.minSpread

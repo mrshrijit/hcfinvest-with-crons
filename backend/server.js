@@ -612,7 +612,9 @@ import mobileRoutes from "./routes/mobile/index.js";
 import modularIbRoutes from "./modules/ib/routes/ibRoutes.js";
 import { startIBWorker } from "./modules/ib/services/ibWorker.js";
 import ibRuleEngine from "./modules/ib/services/ibRuleEngine.js";
-
+import marketInsightRoutes from "./routes/marketInsight.js";
+import currencyStrengthRoutes from "./routes/currencyStrength.js";
+import { initMarketInsightCron } from "./utils/marketInsightCron.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1175,7 +1177,10 @@ app.use("/api/withdraw-limit", withdrawLimitRoutes);
 // app.use("/api/history", historyRoute);
 
 app.use("/api/market", marketRoutes);
+app.use("/api/market-insight", marketInsightRoutes);
+app.use("/api/market-insight/currency-strength", currencyStrengthRoutes);
 app.use("/api/trading-accounts", deleteTradingAccountRoute);
+
 
 // Serve uploaded files statically
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -1217,9 +1222,11 @@ httpServer.listen(PORT, "0.0.0.0", async () => {
     }
   }
 
-
+  // Initialize Market Insight Jobs
+  initMarketInsightCron(io);
 
   // Start XAUUSD streamer
+
   // streamer.startXAUUSDStreamer().catch(err => console.error('[Streamer] Error:', err.message));
 
   // Start background sync WITHOUT BLOCKING - fire and forget

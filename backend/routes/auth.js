@@ -26,7 +26,7 @@ const generateToken = (userId) => {
 // POST /api/auth/signup
 router.post('/signup', async (req, res) => {
   try {
-    const { firstName, email, phone, countryCode, password, adminSlug, referralCode } = req.body
+    const { firstName, email, phone, countryCode, country, countryFlag, password, adminSlug, referralCode } = req.body
 
     // Check if user already exists
     const existingUser = await User.findOne({ email })
@@ -67,6 +67,8 @@ router.post('/signup', async (req, res) => {
       email,
       phone,
       countryCode,
+      country,
+      countryFlag,
       password,
       assignedAdmin,
       adminUrlSlug,
@@ -158,7 +160,7 @@ router.post('/signup/send-otp', async (req, res) => {
 // POST /api/auth/signup-with-otp - OTP-based signup (Step 2: Verify OTP and Create User)
 router.post('/signup/verify-otp', async (req, res) => {
   try {
-    const { firstName, email, phone, countryCode, password, otp, adminSlug, referralCode } = req.body
+    const { firstName, email, phone, countryCode, country, countryFlag, password, otp, adminSlug, referralCode } = req.body
 
     if (!email || !otp) {
       return res.status(400).json({ 
@@ -211,6 +213,8 @@ router.post('/signup/verify-otp', async (req, res) => {
       email: email.toLowerCase(),
       phone,
       countryCode,
+      country,
+      countryFlag,
       password,
       assignedAdmin,
       adminUrlSlug,
