@@ -23,7 +23,7 @@
 
 // // const New_Dashboard = () => {
 // //   const [banners, setBanners] = useState([]);
-// //   const BASE_URL = API_URL.replace("/api", "");
+// //   const BASE_URL = API_URL.replace(/\/api$/, "");
 // //   const { sidebarExpanded } = useSidebar();
 
 // //   const [current, setCurrent] = useState(0);
@@ -783,7 +783,7 @@
 
 // const New_Dashboard = () => {
 //   const [banners, setBanners] = useState([]);
-//   const BASE_URL = API_URL.replace("/api", "");
+//   const BASE_URL = API_URL.replace(/\/api$/, "");
 
 //   const [current, setCurrent] = useState(0);
 //   const { sidebarExpanded } = useSidebar();
@@ -1545,7 +1545,7 @@ import { authHeaders } from "../utils/auth";
 
 const New_Dashboard = () => {
   const [banners, setBanners] = useState([]);
-  const BASE_URL = API_URL.replace("/api", "");
+  const BASE_URL = API_URL.replace(/\/api$/, "");
 
   const [current, setCurrent] = useState(0);
 
@@ -2012,7 +2012,7 @@ const New_Dashboard = () => {
               </div>
             </div>
             <h3 className="text-gray-500 text-sm font-bold">Total Balance</h3>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold text-slate-900">
               ${totalLiveBalance.toLocaleString()}
             </p>
           </div>
@@ -2025,7 +2025,7 @@ const New_Dashboard = () => {
               </div>
             </div>
             <h3 className="text-gray-500 text-sm font-bold">Current Equity</h3>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold text-slate-900">
               ${totalLiveEquity.toLocaleString()}
             </p>
           </div>
@@ -2038,7 +2038,7 @@ const New_Dashboard = () => {
               </div>
             </div>
             <h3 className="text-gray-500 text-sm font-bold">Wallet Balance</h3>
-            <p className="text-2xl font-bold">${walletBalance}</p>
+            <p className="text-2xl font-bold text-slate-900">${walletBalance}</p>
           </div>
         </div>
 
@@ -2061,7 +2061,7 @@ const New_Dashboard = () => {
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-green-100 text-green-600">
                     ↓
                   </div>
-                  <p className="text-sm font-bold ">Deposit</p>
+                  <p className="text-sm font-bold text-slate-900">Deposit</p>
                   <p className="text-xs text-gray-500">Add funds instantly</p>
                 </div>
 
@@ -2073,7 +2073,7 @@ const New_Dashboard = () => {
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-blue-100 text-blue-600">
                     ↑
                   </div>
-                  <p className="text-sm font-bold">Withdraw</p>
+                  <p className="text-sm font-bold text-slate-900">Withdraw</p>
                   <p className="text-xs text-gray-500">Cash out your profits</p>
                 </div>
 
@@ -2085,7 +2085,7 @@ const New_Dashboard = () => {
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-orange-100 text-orange-600">
                     ⇄
                   </div>
-                  <p className="text-sm font-bold">Transfer</p>
+                  <p className="text-sm font-bold text-slate-900">Transfer</p>
                   <p className="text-xs text-gray-500">Between accounts</p>
                 </div>
 
@@ -2102,7 +2102,7 @@ const New_Dashboard = () => {
                   <div className="w-10 h-10 mx-auto flex items-center justify-center rounded-lg mb-2 bg-purple-100 text-purple-600">
                     👤
                   </div>
-                  <p className="text-sm font-bold">Account</p>
+                  <p className="text-sm font-bold text-slate-900">Account</p>
                   <p className="text-xs text-gray-500">Manage your accounts</p>
                 </div>
               </div>
@@ -2127,7 +2127,7 @@ const New_Dashboard = () => {
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-gray-500 text-sm">Total Live Accounts</p>
-                    <p className="text-3xl font-bold mt-1">
+                    <p className="text-3xl font-bold mt-1 text-slate-900">
                       {liveAccounts.length}
                     </p>
                   </div>
@@ -2157,7 +2157,7 @@ const New_Dashboard = () => {
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-gray-500 text-sm">Total Demo Accounts</p>
-                    <p className="text-3xl font-bold mt-1">
+                    <p className="text-3xl font-bold mt-1 text-slate-900">
                       {demoAccounts.length}
                     </p>
                   </div>
@@ -2268,7 +2268,7 @@ const New_Dashboard = () => {
 
           <div className="bg-white rounded-2xl p-5 shadow-sm">
             <div className="flex justify-between mb-4">
-              <h3 className="font-semibold">Active Positions</h3>
+              <h3 className="font-semibold text-slate-900">Active Positions</h3>
               <span
                 onClick={() => navigate("/orders")}
                 className="text-blue-500 text-sm cursor-pointer"
@@ -2277,13 +2277,13 @@ const New_Dashboard = () => {
               </span>
             </div>
 
-            <p className="text-gray-400 text-sm mb-2">
+            <p className="text-gray-500 text-sm mb-2">
               {openTrades.length} open trades
             </p>
 
             {/* Total P/L */}
             <div className="bg-gray-100 rounded-lg p-3 mb-3 flex justify-between">
-              <span>Total P/L</span>
+              <span className="text-slate-900">Total P/L</span>
               <span
                 className={`font-semibold ${
                   totalPnl >= 0 ? "text-green-600" : "text-red-500"
@@ -2295,7 +2295,7 @@ const New_Dashboard = () => {
 
             {/* Trades List */}
             {openTrades.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center">
+              <p className="text-gray-500 text-sm text-center">
                 No active trades
               </p>
             ) : (
@@ -2307,7 +2307,7 @@ const New_Dashboard = () => {
                     key={trade._id}
                     className="flex justify-between items-center border rounded-lg px-3 py-2 mb-2"
                   >
-                    <span className="font-medium">{trade.symbol}</span>
+                    <span className="font-medium text-slate-900">{trade.symbol}</span>
                     <span
                       className={pnl >= 0 ? "text-green-600" : "text-red-500"}
                     >

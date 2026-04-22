@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { API_URL } from "../config/api";
 
@@ -11,7 +11,7 @@ import "swiper/css/pagination";
 const ClientDashboardBannerSlider = () => {
   const [banners, setBanners] = useState([]);
 
-  const BASE_URL = API_URL.replace("/api", "");
+  const BASE_URL = API_URL.replace(/\/api$/, "");
 
   useEffect(() => {
     fetchBanners();

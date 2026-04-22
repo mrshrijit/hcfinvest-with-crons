@@ -272,9 +272,9 @@ const fetchNotifications = async () => {
         {isMobile && (
           <button
             onClick={toggleSidebar}
-            className="p-0 rounded-lg bg-gray-200 hover:bg-gray-300"
+            className="p-1 rounded-lg bg-gray-200 hover:bg-gray-300"
           >
-            <Menu size={20} />
+            <Menu size={20} className="text-gray-800" />
           </button>
         )}
         <div>

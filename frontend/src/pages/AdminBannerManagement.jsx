@@ -49,7 +49,7 @@ const AdminBannerManagement = () => {
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
 
-  const BASE_URL = API_URL.replace("/api", "");
+  const BASE_URL = API_URL.replace(/\/api$/, "");
 
   useEffect(() => {
     fetchBanners();

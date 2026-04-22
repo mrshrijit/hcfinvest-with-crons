@@ -92,7 +92,7 @@ const Sidebar = () => {
 
           <button
             onClick={toggleSidebar}
-            className="p-2 hover:bg-gray-100 rounded"
+            className="p-2 hover:bg-gray-100 rounded text-gray-800"
           >
             {isMobile ? <X size={22} /> : <Menu size={25} />}
           </button>
