@@ -13,7 +13,8 @@ const privateDealSchema = new mongoose.Schema({
         type: { 
             type: String, 
             enum: ['PER_LOT', 'PERCENT'], 
-            required: true 
+            required: true,
+            default: 'PER_LOT'
         },
         value: { type: Number, required: true }
     }],

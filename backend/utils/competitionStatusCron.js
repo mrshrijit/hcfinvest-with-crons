@@ -52,13 +52,16 @@ const syncCompetitionLeaderboard = async (competitionId) => {
     let livePrices = {};
     try {
       if (symbols.length > 0) {
-        const priceRes = await axios.post(`${process.env.PRICE_API_URL}/prices/batch`, { symbols });
+        // Use environment variable or fallback to a relative/local API path
+        const priceApiUrl = process.env.PRICE_API_URL || 'http://localhost:5001/api';
+        const priceRes = await axios.post(`${priceApiUrl}/prices/batch`, { symbols });
+        
         if (priceRes.data?.success && priceRes.data?.prices) {
           livePrices = priceRes.data.prices;
         }
       }
     } catch (err) {
-      console.error("Cron price fetch error:", err.message);
+      console.error(`[CompCron] Price fetch failed (${symbols.join(',')}):`, err.message);
     }
 
     const tradesByUser = {};
