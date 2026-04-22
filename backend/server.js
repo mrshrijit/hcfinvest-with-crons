@@ -1093,6 +1093,7 @@ const allowedOrigins = [
   "https://testing.hcfinvest.com",
   "https://hcfinvest.com",
   "https://www.hcfinvest.com",
+  "https://admin.hcfinvest.com",
   "https://heddgecapitals.com",
   "https://www.heddgecapitals.com",
   "http://localhost:5173",

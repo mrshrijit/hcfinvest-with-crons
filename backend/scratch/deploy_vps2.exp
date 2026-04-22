@@ -1,0 +1,32 @@
+#!/usr/bin/expect -f
+
+set timeout 600
+set password {pune@N!lesh$2025}
+set host "206.189.142.175"
+set user "hcfinvest"
+
+# The project is confirmed to be in ~/hcfinvest
+set deploy_cmd "cd ~/hcfinvest && \
+                echo \"Working Directory: \$(pwd)\" && \
+                git fetch origin Prod_Final && \
+                git reset --hard origin/Prod_Final && \
+                git pull origin Prod_Final && \
+                echo '--- Backend Update ---' && \
+                cd backend && \
+                npm install --omit=dev && \
+                pm2 restart all || pm2 restart hc-backend && \
+                echo '--- Frontend Update ---' && \
+                cd ../frontend && \
+                npm install && \
+                npm run build && \
+                echo '--- Deployment Complete ---'"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host $deploy_cmd
+
+expect {
+    "*?password:*" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}
