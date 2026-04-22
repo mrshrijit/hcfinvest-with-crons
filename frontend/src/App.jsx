@@ -370,6 +370,7 @@ function App() {
       <MarketNotificationListener />
       <Routes>
         <Route path="/" element={<Signup />} />
+        <Route path="/register" element={<Signup />} />
         <Route path="/switch-account" element={<Switch_Account />} />
         <Route path="/user/signup" element={<Signup />} />
         <Route path="/user/trial" element={<Trial />} />

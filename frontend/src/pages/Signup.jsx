@@ -235,6 +235,8 @@ const Signup = () => {
   const [resendTimer, setResendTimer] = useState(0)
   
   const [formData, setFormData] = useState({
+    firstName: '',
+    email: '',
     phone: '',
     countryCode: '+93',
     country: 'Afghanistan',
