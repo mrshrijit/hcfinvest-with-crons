@@ -52,8 +52,9 @@ const syncCompetitionLeaderboard = async (competitionId) => {
     let livePrices = {};
     try {
       if (symbols.length > 0) {
-        // Use environment variable or fallback to a relative/local API path
-        const priceApiUrl = process.env.PRICE_API_URL || 'http://localhost:5001/api';
+        // Use environment variable or fallback to a relative/local API path using the dynamic server port
+        const serverPort = process.env.PORT || 8080;
+        const priceApiUrl = process.env.PRICE_API_URL || `http://localhost:${serverPort}/api`;
         const priceRes = await axios.post(`${priceApiUrl}/prices/batch`, { symbols });
         
         if (priceRes.data?.success && priceRes.data?.prices) {

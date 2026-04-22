@@ -6,6 +6,7 @@ import IBWallet from '../models/IBWallet.js';
 import ReferralLog from '../models/ReferralLog.js';
 import IBCommission from '../models/IBCommission.js';
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 
 
 class IBService {
