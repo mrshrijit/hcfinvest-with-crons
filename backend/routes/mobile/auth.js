@@ -5,6 +5,8 @@ import User from '../../models/User.js';
 import Admin from '../../models/Admin.js';
 import EmailOTP from '../../models/EmailOTP.js';
 import emailService from '../../services/emailService.js';
+import ibService from '../../modules/ib/services/ibService.js';
+
 
 const router = express.Router();
 
@@ -188,6 +190,16 @@ router.post('/signup/verify-otp', async (req, res) => {
       await Admin.findByIdAndUpdate(assignedAdmin, { $inc: { 'stats.totalUsers': 1 } });
     }
 
+    // NEW: Process IB Referral Logic
+    if (parentIBId) {
+      await ibService.processNewReferral(user._id, parentIBId);
+    } else if (assignedAdmin) {
+      // If direct signup without referral but under an admin slug
+      user.ibPath = `,${assignedAdmin},`;
+      user.ibLevel = 1;
+      await user.save();
+    }
+
     const token = generateMobileToken(user._id);
 
     emailService.sendWelcomeEmail(user, password).catch(err => {
@@ -263,6 +275,16 @@ router.post('/signup', async (req, res) => {
 
     if (assignedAdmin) {
       await Admin.findByIdAndUpdate(assignedAdmin, { $inc: { 'stats.totalUsers': 1 } });
+    }
+
+    // NEW: Process IB Referral Logic
+    if (parentIBId) {
+      await ibService.processNewReferral(user._id, parentIBId);
+    } else if (assignedAdmin) {
+      // If direct signup without referral but under an admin slug
+      user.ibPath = `,${assignedAdmin},`;
+      user.ibLevel = 1;
+      await user.save();
     }
 
     const token = generateMobileToken(user._id);
