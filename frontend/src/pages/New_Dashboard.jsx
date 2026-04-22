@@ -51,7 +51,6 @@
 // //   },
 // // ];
 
-
 // //   const liveAccounts = userAccounts.filter(
 // //     (acc) => !acc.isDemo && !acc.accountTypeId?.isDemo,
 // //   );
@@ -410,7 +409,7 @@
 // //           </div>
 // //         ) : (
 // //   <div className="relative overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-blue-600 to-indigo-700 h-80 flex items-center">
-    
+
 // //     {/* Content */}
 // //     <div className="px-8 text-white">
 // //       <span className="text-xs bg-white/20 px-3 py-1 rounded-full">
@@ -613,7 +612,7 @@
 // //             </div>
 
 // //             {/* ACTIVE POSITIONS */}
-// //             {/*               
+// //             {/*
 // //               <div className="bg-white rounded-2xl p-5 shadow-sm">
 // //                 <div className="flex justify-between mb-4">
 // //                   <h3 className="font-semibold">Active Positions</h3>
@@ -667,7 +666,7 @@
 // //                     );
 // //                   })
 // //                 )}
-// //               </div> 
+// //               </div>
 // // */}
 // //           </div>
 
@@ -764,7 +763,6 @@
 
 // // export default New_Dashboard;
 
-
 // // New_Dashboard.jsx
 
 // import {
@@ -812,7 +810,6 @@
 //     image: "default-banner.jpg", // put this image in public/uploads/banners
 //   },
 // ];
-
 
 //   const liveAccounts = userAccounts.filter(
 //     (acc) => !acc.isDemo && !acc.accountTypeId?.isDemo,
@@ -1173,7 +1170,7 @@
 //           </div>
 //         ) : (
 //   <div className="relative overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-blue-600 to-indigo-700 h-80 flex items-center">
-    
+
 //     {/* Content */}
 //     <div className="px-8 text-white">
 //       <span className="text-xs bg-white/20 px-3 py-1 rounded-full">
@@ -1376,7 +1373,7 @@
 //             </div>
 
 //             {/* ACTIVE POSITIONS */}
-//             {/*               
+//             {/*
 //               <div className="bg-white rounded-2xl p-5 shadow-sm">
 //                 <div className="flex justify-between mb-4">
 //                   <h3 className="font-semibold">Active Positions</h3>
@@ -1430,7 +1427,7 @@
 //                     );
 //                   })
 //                 )}
-//               </div> 
+//               </div>
 // */}
 //           </div>
 
@@ -1562,20 +1559,30 @@ const New_Dashboard = () => {
   const [livePrices, setLivePrices] = useState({});
   const [loading, setLoading] = useState(true);
 
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const navigate = useNavigate();
 
-const defaultBanner = [
-  {
-    _id: "default1",
-    title: "Welcome to HcFinvest",
-    highlight: "Start Trading Today",
-    desc: "Trade smarter with real-time insights and powerful tools.",
-    image: "default-banner.jpg", // put this image in public/uploads/banners
-  },
-];
-
+  const defaultBanner = [
+    {
+      _id: "default1",
+      title: "Welcome to HcFinvest",
+      highlight: "Start Trading Today",
+      desc: "Trade smarter with real-time insights and powerful tools.",
+      image: "default-banner.jpg", // put this image in public/uploads/banners
+    },
+  ];
 
   const liveAccounts = userAccounts.filter(
     (acc) => !acc.isDemo && !acc.accountTypeId?.isDemo,
@@ -1587,7 +1594,9 @@ const defaultBanner = [
 
   const fetchWalletBalance = async () => {
     try {
-      const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/wallet/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       setWalletBalance(data.wallet?.balance || 0);
     } catch (error) {
@@ -1603,7 +1612,7 @@ const defaultBanner = [
         try {
           const res = await fetch(
             `${API_URL}/trading-accounts/user/${user._id}`,
-            { headers: authHeaders() }
+            { headers: authHeaders() },
           );
           const data = await res.json();
           setUserAccounts(data.accounts || []);
@@ -1621,7 +1630,10 @@ const defaultBanner = [
 
     const fetchUserAccounts = async () => {
       try {
-        const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
+        const res = await fetch(
+          `${API_URL}/trading-accounts/user/${user._id}`,
+          { headers: authHeaders() },
+        );
         const data = await res.json();
         setUserAccounts(data.accounts || []);
       } catch (error) {
@@ -1659,7 +1671,9 @@ const defaultBanner = [
       let allTrades = [];
 
       for (const acc of userAccounts) {
-        const res = await fetch(`${API_URL}/trade/open/${acc._id}`, { headers: authHeaders() });
+        const res = await fetch(`${API_URL}/trade/open/${acc._id}`, {
+          headers: authHeaders(),
+        });
         const data = await res.json();
 
         if (data.success && data.trades) {
@@ -1829,7 +1843,9 @@ const defaultBanner = [
 
   const fetchBanners = async () => {
     try {
-      const res = await fetch(`${API_URL}/banners/getall`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/banners/getall`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
 
       if (data.success) {
@@ -1850,9 +1866,8 @@ const defaultBanner = [
       {/* Main Content */}
       {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
       <div
-        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
-          sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
-        }`}
+        className={`flex-1 overflow-y-auto p-6 transition-all duration-300 
+  ${isDesktop ? (sidebarExpanded ? "ml-[280px]" : "ml-[64px]") : "ml-0"}`}
       >
         <NavbarClient title="Dashbaord" subtitle="Welcome back to hcfinvest." />
 
@@ -1926,36 +1941,36 @@ const defaultBanner = [
             )}
           </div>
         ) : (
-  <div className="relative overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-blue-600 to-indigo-700 h-80 flex items-center">
-    
-    {/* Content */}
-    <div className="px-8 text-white">
-      <span className="text-xs bg-white/20 px-3 py-1 rounded-full">
-        Welcome
-      </span>
+          <div className="relative overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-blue-600 to-indigo-700 h-80 flex items-center">
+            {/* Content */}
+            <div className="px-8 text-white">
+              <span className="text-xs bg-white/20 px-3 py-1 rounded-full">
+                Welcome
+              </span>
 
-      <h2 className="text-3xl font-bold mt-3">
-        Welcome to <span className="text-green-300">HC Finvest</span>
-      </h2>
+              <h2 className="text-3xl font-bold mt-3">
+                Welcome to <span className="text-green-300">HC Finvest</span>
+              </h2>
 
-      <p className="mt-2 text-gray-200 max-w-md">
-        Start trading, manage your accounts and track performance in one place.
-      </p>
+              <p className="mt-2 text-gray-200 max-w-md">
+                Start trading, manage your accounts and track performance in one
+                place.
+              </p>
 
-      <button
-        onClick={() => navigate("/account")}
-        className="mt-4 bg-white text-black px-5 py-2 rounded-lg font-medium hover:bg-gray-200"
-      >
-        Get Started →
-      </button>
-    </div>
+              <button
+                onClick={() => navigate("/account")}
+                className="mt-4 bg-white text-black px-5 py-2 rounded-lg font-medium hover:bg-gray-200"
+              >
+                Get Started →
+              </button>
+            </div>
 
-    {/* Decorative Right Side */}
-    <div className="absolute right-0 top-0 w-1/2 h-full opacity-20">
-      <div className="w-full h-full bg-[radial-gradient(circle_at_center,_white,_transparent)]"></div>
-    </div>
-  </div>
-)}
+            {/* Decorative Right Side */}
+            <div className="absolute right-0 top-0 w-1/2 h-full opacity-20">
+              <div className="w-full h-full bg-[radial-gradient(circle_at_center,_white,_transparent)]"></div>
+            </div>
+          </div>
+        )}
 
         {/* Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
@@ -2272,14 +2287,12 @@ const defaultBanner = [
                 );
               })
             )}
+          </div>
         </div>
+        <Footer />
       </div>
-      <Footer />
     </div>
-  </div>
-);
+  );
 };
 
 export default New_Dashboard;
-
-

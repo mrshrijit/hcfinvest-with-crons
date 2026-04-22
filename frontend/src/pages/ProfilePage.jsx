@@ -21,8 +21,8 @@ import {
   XCircle,
   FileCheck,
   Check,
-    ShieldCheck, Lock
-  
+  ShieldCheck,
+  Lock,
 } from "lucide-react";
 // import { User, ShieldCheck, Lock } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
@@ -38,7 +38,7 @@ const fadeInUp = "animate-[fadeInUp_0.5s_ease-out_forwards]";
 const fadeIn = "animate-[fadeIn_0.3s_ease-out_forwards]";
 const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
- const ProfilePage = () => {
+const ProfilePage = () => {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
   const [currentUser, setCurrentUser] = useState(
@@ -166,7 +166,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(
         `${API_URL}/payment-methods/user-banks/${currentUser._id}`,
-        { headers: authHeaders() }
+        { headers: authHeaders() },
       );
       const data = await res.json();
       setUserBankAccounts(data.accounts || []);
@@ -200,7 +200,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         method: "POST",
         headers: {
           ...authHeaders(),
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: currentUser._id,
@@ -278,7 +278,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         method: "POST",
         headers: {
           ...authHeaders(),
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: currentUser._id,
@@ -315,7 +315,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
     try {
       const res = await fetch(
         `${API_URL}/auth/login-history/${currentUser._id}`,
-        { headers: authHeaders() }
+        { headers: authHeaders() },
       );
       const data = await res.json();
       if (data.success) {
@@ -330,7 +330,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
   const fetchKycStatus = async () => {
     try {
       const res = await fetch(`${API_URL}/kyc/status/${currentUser._id}`, {
-        headers: authHeaders()
+        headers: authHeaders(),
       });
       const data = await res.json();
       if (data.success && data.hasKYC) {
@@ -379,7 +379,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         method: "POST",
         headers: {
           ...authHeaders(),
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: currentUser._id,
@@ -411,7 +411,9 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/prop/status`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       if (data.success) {
         setChallengeModeEnabled(data.enabled);
@@ -462,13 +464,13 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-  userId: currentUser._id,
-  firstName,   // full name goes here
-  phone: profile.phone,
-  city: profile.city,
-  bankDetails: profile.bankDetails,
-  upiId: profile.upiId,
-})
+          userId: currentUser._id,
+          firstName, // full name goes here
+          phone: profile.phone,
+          city: profile.city,
+          bankDetails: profile.bankDetails,
+          upiId: profile.upiId,
+        }),
       });
 
       if (!res.ok) {
@@ -545,21 +547,20 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
   return (
     <>
-      <div className="min-h-screen flex bg-[#F8F8F8] text-gray-800">    
-
+      <div className="min-h-screen flex bg-[#F8F8F8] text-gray-800">
         {!isMobile && <Sidebar activeMenu="Profile" />}
         {isMobile && <MobilePageHeader title="Profile" />}
 
         {/* Main Content - Scrollable */}
-          <main
-            className={`flex-1 overflow-y-auto transition-all duration-300 ${
-              isMobile
-                ? "p-4 pt-20"
-                : sidebarExpanded
+        <main
+          className={`flex-1 overflow-y-auto transition-all duration-300 ${
+            isMobile
+              ? "p-4 pt-20"
+              : sidebarExpanded
                 ? "p-6 ml-[280px]"
                 : "p-6 ml-[64px]"
-            }`}
-          >
+          }`}
+        >
           <div className={`space-y-6`}>
             {/* Success/Error Messages */}
             {success && (
@@ -659,14 +660,14 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
             {/* Tabs */}
             <div className="inline-flex h-9 items-center rounded-lg p-[3px] justify-start overflow-x-auto bg-[#f1f5f9] text-[#64748b]">
               {[
-                  { id: "profile", label: "Profile", icon: User },
-                  { id: "kyc", label: "KYC Verification", icon: ShieldCheck },
-                  { id: "security", label: "Security", icon: Lock },
-                ].map((tab) => (
+                { id: "profile", label: "Profile", icon: User },
+                { id: "kyc", label: "KYC Verification", icon: ShieldCheck },
+                { id: "security", label: "Security", icon: Lock },
+              ].map((tab) => (
                 <button
-  key={tab.id}
-  onClick={() => setActiveTab(tab.id)}
-  className={`
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`
     flex-1 inline-flex items-center justify-center text-bold
     rounded-md border border-transparent 
     px-2 py-1 text-sm font-medium 
@@ -678,13 +679,13 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         : "text-[#64748b] hover:text-[#0f172a]"
     }
   `}
->
-  {/* ICON */}
-  <tab.icon size={16} />
+                >
+                  {/* ICON */}
+                  <tab.icon size={16} />
 
-  {/* TEXT */}
-  {tab.label}
-</button>
+                  {/* TEXT */}
+                  {tab.label}
+                </button>
               ))}
             </div>
 
@@ -712,25 +713,25 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                       </button>
                     ) : (
                       <div className="flex gap-2">
-                          <button
-                            onClick={() => {
-                              setEditing(false);
-                              fetchUserData();
-                            }}
-                            className="flex items-center gap-2 bg-gray-200 text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
-                          >
-                            <X size={16} />
-                            Cancel
-                          </button>
+                        <button
+                          onClick={() => {
+                            setEditing(false);
+                            fetchUserData();
+                          }}
+                          className="flex items-center gap-2 bg-gray-200 text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+                        >
+                          <X size={16} />
+                          Cancel
+                        </button>
 
-                          <button
-                            onClick={handleSave}
-                            disabled={loading}
-                            className="flex items-center gap-2 bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 disabled:opacity-50 transition"
-                          >
-                            <Save size={16} />
-                            {loading ? "Saving..." : "Save"}
-                          </button>
+                        <button
+                          onClick={handleSave}
+                          disabled={loading}
+                          className="flex items-center gap-2 bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 disabled:opacity-50 transition"
+                        >
+                          <Save size={16} />
+                          {loading ? "Saving..." : "Save"}
+                        </button>
                       </div>
                     )}
                   </div>
@@ -739,9 +740,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-2 gap-6"}`}
                   >
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         Full Name
                       </label>
                       {editing ? (
@@ -754,31 +753,21 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className={`w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none ${isDarkMode ? "bg-dark-700 border-gray-600 text-white" : "bg-gray-50 border-gray-300 text-gray-900"}`}
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.fullName || "-"}
                         </p>
                       )}
                     </div>
 
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium flex items-center gap-2 text-gray-600"
-                      >
+                      <label className="text-sm font-medium flex items-center gap-2 text-gray-600">
                         <Mail size={14} className="text-blue-400" /> Email
                       </label>
-                      <p
-                        className="py-2 text-gray-900"
-                      >
-                        {profile.email}
-                      </p>
+                      <p className="py-2 text-gray-900">{profile.email}</p>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium flex items-center gap-2 text-gray-600"
-                      >
+                      <label className="text-sm font-medium flex items-center gap-2 text-gray-600">
                         <Phone size={14} className="text-green-400" /> Phone
                       </label>
                       {editing ? (
@@ -791,9 +780,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.phone || "-"}
                         </p>
                       )}
@@ -805,20 +792,27 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                 <div
                   className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
-                  <h3
-                    className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 text-gray-900`}
-                  >
-                    <Building2 size={18} className="text-blue-400" /> Bank
-                    Details (For Withdrawals)
-                  </h3>
+                  <div className={`flex ${isMobile ? "flex-col gap-3" : "items-center justify-between"} mb-4`}>
+                    <h3
+                      className={`font-semibold ${isMobile ? "mb-4 text-base" : "mb-6"} flex items-center gap-2 text-gray-900`}
+                    >
+                      <Building2 size={18} className="text-blue-400" /> Bank
+                      Details (For Withdrawals)
+                    </h3>
+
+                    <button
+                      onClick={() => setShowBankForm(true)}
+                      className={`${isMobile ? "w-full" : ""} px-4 py-2 bg-green-500/20 text-green-500 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-all duration-200 active:scale-98`}
+                    >
+                      + Add Account
+                    </button>
+                  </div>
 
                   <div
                     className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-2 gap-6"}`}
                   >
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         Bank Name
                       </label>
                       {editing ? (
@@ -838,18 +832,14 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.bankDetails?.bankName || "-"}
                         </p>
                       )}
                     </div>
 
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         Account Holder Name
                       </label>
                       {editing ? (
@@ -869,18 +859,14 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.bankDetails?.accountHolderName || "-"}
                         </p>
                       )}
                     </div>
 
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         Account Number
                       </label>
                       {editing ? (
@@ -900,18 +886,14 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.bankDetails?.accountNumber || "-"}
                         </p>
                       )}
                     </div>
 
                     <div className="space-y-1.5">
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         IFSC Code
                       </label>
                       {editing ? (
@@ -931,9 +913,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none uppercase bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.bankDetails?.ifscCode || "-"}
                         </p>
                       )}
@@ -942,9 +922,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     <div
                       className={`${isMobile ? "" : "col-span-2"} space-y-1.5`}
                     >
-                      <label
-                        className="text-sm font-medium block text-gray-600"
-                      >
+                      <label className="text-sm font-medium block text-gray-600">
                         Branch Name
                       </label>
                       {editing ? (
@@ -964,9 +942,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                           className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                         />
                       ) : (
-                        <p
-                          className="py-2 text-gray-900"
-                        >
+                        <p className="py-2 text-gray-900">
                           {profile.bankDetails?.branchName || "-"}
                         </p>
                       )}
@@ -986,9 +962,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </h3>
 
                   <div className="space-y-1.5">
-                    <label
-                      className="text-sm font-medium block text-gray-600"
-                    >
+                    <label className="text-sm font-medium block text-gray-600">
                       UPI ID
                     </label>
                     {editing ? (
@@ -1002,9 +976,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                         className="w-full rounded-xl px-4 py-3 border transition-all duration-200 focus:ring-2 focus:ring-accent-green/50 focus:border-accent-green outline-none bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400"
                       />
                     ) : (
-                      <p
-                        className="py-2 text-gray-900"
-                      >
+                      <p className="py-2 text-gray-900">
                         {profile.upiId || "-"}
                       </p>
                     )}
@@ -1013,12 +985,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   {!editing &&
                     !profile.bankDetails?.accountNumber &&
                     !profile.upiId && (
-                      <div
-                        className="mt-4 p-4 rounded-xl border bg-yellow-50 border-yellow-200"
-                      >
-                        <p
-                          className="text-sm text-yellow-700"
-                        >
+                      <div className="mt-4 p-4 rounded-xl border bg-yellow-50 border-yellow-200">
+                        <p className="text-sm text-yellow-700">
                           Please add your bank details or UPI ID to receive
                           withdrawals. Click "Edit Profile" to add.
                         </p>
@@ -1033,38 +1001,30 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   <div
                     className={`flex ${isMobile ? "flex-col gap-3" : "items-center justify-between"} mb-4`}
                   >
-                    <h3
-                      className="font-semibold flex items-center gap-2 text-gray-900"
-                    >
+                    <h3 className="font-semibold flex items-center gap-2 text-gray-900">
                       <CreditCard size={18} className="text-orange-400" />{" "}
                       Withdrawal Accounts
                     </h3>
-                    <button
+                    {/* <button
                       onClick={() => setShowBankForm(true)}
                       className={`${isMobile ? "w-full" : ""} px-4 py-2 bg-green-500/20 text-green-500 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-all duration-200 active:scale-98`}
                     >
                       + Add Account
-                    </button>
+                    </button> */}
                   </div>
 
-                  <p
-                    className="text-sm mb-4 text-gray-600"
-                  >
+                  <p className="text-sm mb-4 text-gray-600">
                     Add bank accounts or UPI IDs for withdrawals. Accounts
                     require admin approval before use.
                   </p>
 
                   {userBankAccounts.length === 0 ? (
-                    <div
-                      className="p-6 rounded-xl text-center bg-gray-50"
-                    >
+                    <div className="p-6 rounded-xl text-center bg-gray-50">
                       <CreditCard
                         size={32}
                         className={`mx-auto mb-2 ${isDarkMode ? "text-gray-600" : "text-gray-400"}`}
                       />
-                      <p
-                        className="text-gray-600"
-                      >
+                      <p className="text-gray-600">
                         No withdrawal accounts added yet
                       </p>
                     </div>
@@ -1096,9 +1056,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                               </div>
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span
-                                    className="font-medium text-gray-900"
-                                  >
+                                  <span className="font-medium text-gray-900">
                                     {acc.type === "Bank Transfer"
                                       ? acc.bankName
                                       : "UPI"}
@@ -1116,9 +1074,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                                   </span>
                                 </div>
                                 {acc.type === "Bank Transfer" ? (
-                                  <p
-                                    className="text-sm mt-0.5 text-gray-600"
-                                  >
+                                  <p className="text-sm mt-0.5 text-gray-600">
                                     A/C: {acc.accountNumber} | IFSC:{" "}
                                     {acc.ifscCode}
                                   </p>
@@ -1460,16 +1416,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
-                    <p
-                      className="font-medium text-gray-900"
-                    >
-                      Password
-                    </p>
-                    <p
-                     className="text-sm text-gray-600"
-                    >
-                      Last changed: Never
-                    </p>
+                    <p className="font-medium text-gray-900">Password</p>
+                    <p className="text-sm text-gray-600">Last changed: Never</p>
                   </div>
                   <button
                     onClick={() => setShowPasswordModal(true)}
@@ -1482,14 +1430,10 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
-                    <p
-                      className="font-medium text-gray-900"
-                    >
+                    <p className="font-medium text-gray-900">
                       Two-Factor Authentication
                     </p>
-                    <p
-                      className="text-sm text-gray-600"
-                    >
+                    <p className="text-sm text-gray-600">
                       Add an extra layer of security
                     </p>
                   </div>
@@ -1506,14 +1450,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   className={`flex ${isMobile ? "flex-col gap-2" : "items-center justify-between"} p-4 rounded-xl transition-all duration-200 bg-gray-50 hover:bg-gray-100`}
                 >
                   <div>
-                    <p
-                      className="font-medium text-gray-900"
-                    >
-                      Login History
-                    </p>
-                    <p
-                      className="text-sm text-gray-600"
-                    >
+                    <p className="font-medium text-gray-900">Login History</p>
+                    <p className="text-sm text-gray-600">
                       View recent login activity
                     </p>
                   </div>
@@ -1534,15 +1472,9 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           {/* Bank Account Form Modal */}
           {showBankForm && (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-[fadeIn_0.2s_ease-out]">
-              <div
-                className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl animate-[scaleIn_0.2s_ease-out]"
-              >
-                <div
-                  className="p-4 border-b flex items-center justify-between border-gray-200"
-                >
-                  <h3
-                    className="font-semibold text-gray-900"
-                  >
+              <div className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl animate-[scaleIn_0.2s_ease-out]">
+                <div className="p-4 border-b flex items-center justify-between border-gray-200">
+                  <h3 className="font-semibold text-gray-900">
                     Add Withdrawal Account
                   </h3>
                   <button
@@ -1684,8 +1616,8 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
 
                   <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
                     <p className="text-yellow-500 text-xs">
-                      âš ï¸ Your account will be reviewed by admin before it can be
-                      used for withdrawals.
+                      âš ï¸ Your account will be reviewed by admin before it can
+                      be used for withdrawals.
                     </p>
                   </div>
 
@@ -1712,15 +1644,9 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           {/* Change Password Modal */}
           {showPasswordModal && (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
-              <div
-                className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]"
-              >
-                <div
-                  className="flex items-center justify-between p-4 border-b border-gray-200"
-                >
-                  <h3
-                    className="font-semibold text-gray-900"
-                  >
+              <div className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+                <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                  <h3 className="font-semibold text-gray-900">
                     Change Password
                   </h3>
                   <button
@@ -1735,10 +1661,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     }}
                     className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-dark-700" : "hover:bg-gray-100"}`}
                   >
-                    <X
-                      size={18}
-                      className="text-gray-500"
-                    />
+                    <X size={18} className="text-gray-500" />
                   </button>
                 </div>
                 <div className="p-4 space-y-4">
@@ -1750,9 +1673,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <label
-                      className="block text-sm font-medium text-gray-600"
-                    >
+                    <label className="block text-sm font-medium text-gray-600">
                       Current Password
                     </label>
                     <input
@@ -1769,9 +1690,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label
-                      className="block text-sm font-medium text-gray-600"
-                    >
+                    <label className="block text-sm font-medium text-gray-600">
                       New Password
                     </label>
                     <input
@@ -1788,9 +1707,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label
-                      className="block text-sm font-medium text-gray-600"
-                    >
+                    <label className="block text-sm font-medium text-gray-600">
                       Confirm New Password
                     </label>
                     <input
@@ -1841,32 +1758,19 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
         {/* Login History Modal */}
         {showLoginHistoryModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
-            <div
-              className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]"
-            >
-              <div
-                className="flex items-center justify-between p-4 border-b border-gray-200"
-              >
-                <h3
-                  className="font-semibold text-gray-900"
-                >
-                  Login History
-                </h3>
+            <div className="bg-white border-gray-200 rounded-2xl w-full max-w-md border shadow-2xl overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+              <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                <h3 className="font-semibold text-gray-900">Login History</h3>
                 <button
                   onClick={() => setShowLoginHistoryModal(false)}
                   className="p-2 rounded-lg transition-colors hover:bg-gray-100"
                 >
-                  <X
-                    size={18}
-                    className="text-gray-500"
-                  />
+                  <X size={18} className="text-gray-500" />
                 </button>
               </div>
               <div className="p-4 max-h-96 overflow-y-auto">
                 {loginHistory.length === 0 ? (
-                  <div
-                    className="text-center py-8 text-gray-600"
-                  >
+                  <div className="text-center py-8 text-gray-600">
                     <Clock size={48} className="mx-auto mb-3 opacity-50" />
                     <p>Login history tracking coming soon</p>
                     <p className="text-sm mt-1">
@@ -1876,25 +1780,16 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                 ) : (
                   <div className="space-y-3">
                     {loginHistory.map((item, index) => (
-                      <div
-                        key={index}
-                        className="p-3 rounded-xl bg-gray-50"
-                      >
+                      <div key={index} className="p-3 rounded-xl bg-gray-50">
                         <div className="flex items-center justify-between">
-                          <span
-                            className="text-sm font-medium text-gray-900"
-                          >
+                          <span className="text-sm font-medium text-gray-900">
                             {item.device || "Unknown Device"}
                           </span>
-                          <span
-                            className="text-xs text-gray-600"
-                          >
+                          <span className="text-xs text-gray-600">
                             {new Date(item.timestamp).toLocaleString()}
                           </span>
                         </div>
-                        <p
-                          className="text-xs mt-1 text-gray-500"
-                        >
+                        <p className="text-xs mt-1 text-gray-500">
                           {item.ip || "Unknown IP"} â€¢{" "}
                           {item.location || "Unknown Location"}
                         </p>
@@ -1903,9 +1798,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
                   </div>
                 )}
               </div>
-              <div
-                className="p-4 border-t border-gray-200"
-              >
+              <div className="p-4 border-t border-gray-200">
                 <button
                   onClick={() => setShowLoginHistoryModal(false)}
                   className="w-full py-3 rounded-xl font-medium transition-all duration-200 active:scale-98 bg-gray-200 text-gray-600 hover:bg-gray-300"
@@ -1917,7 +1810,7 @@ const scaleIn = "animate-[scaleIn_0.3s_ease-out_forwards]";
           </div>
         )}
       </div>
-  </>
+    </>
   );
 };
 

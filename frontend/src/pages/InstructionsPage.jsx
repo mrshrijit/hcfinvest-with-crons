@@ -1,10 +1,9 @@
-
 // // InstructionsPage.jsx
 
 // import { API_URL } from '../config/api'
 // import { useState, useEffect } from 'react'
 // import { useNavigate } from 'react-router-dom'
-// import { 
+// import {
 //   LayoutDashboard, User, Wallet, Users, Copy, UserCircle, HelpCircle, FileText, LogOut,
 //   ChevronDown, ChevronRight, BookOpen, PlayCircle, DollarSign, TrendingUp, Shield, Settings, Trophy,
 //   ArrowLeft, Home, Sun, Moon, RefreshCw, ShieldCheck,
@@ -199,7 +198,7 @@
 //                       <ChevronRight size={isMobile ? 16 : 20} className="text-gray-400" />
 //                     )}
 //                   </button>
-                  
+
 //                   {expandedSection === section.id && (
 //                     <div className={`${isMobile ? 'px-3 pb-3' : 'px-5 pb-5'} border-t ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
 //                       <div className={`pt-3 space-y-${isMobile ? '2' : '4'}`}>
@@ -269,20 +268,20 @@
 //                       <div className="font-semibold text-sm sm:text-base">
 //                         Instructions
 //                       </div>
-            
+
 //                       <div className="flex items-center gap-4 sm:gap-5">
 //                         <RefreshCw size={18} className="cursor-pointer" />
-            
+
 //                         <div className="relative">
 //                           <Settings
 //                             size={20}
 //                             className="cursor-pointer hover:text-blue-300 transition"
 //                             onClick={() => setShowSettingsMenu(!showSettingsMenu)}
 //                           />
-            
+
 //                           {showSettingsMenu && (
 //                             <div className="absolute right-0 mt-3 w-44 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-50">
-                            
+
 //                               <button
 //                                 onClick={() => navigate("/profile")}
 //                                 className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
@@ -290,14 +289,12 @@
 //                                 <User size={16} />
 //                                 Profile
 //                               </button>
-            
-                         
+
 //                               <button className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
 //                                 <ShieldCheck size={16} />
 //                                 KYC
 //                               </button>
-            
-                          
+
 //                               <button
 //                                 onClick={toggleDarkMode}
 //                                 className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition"
@@ -305,11 +302,9 @@
 //                                 {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
 //                                 Theme
 //                               </button>
-            
-                           
+
 //                               <div className="border-t border-gray-200"></div>
-            
-                            
+
 //                               <button
 //                                 onClick={handleLogout}
 //                                 className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition"
@@ -428,143 +423,244 @@
 
 // export default InstructionsPage
 
-
 // InstructionsPage.jsx
 
 // InstructionsPage.jsx
 
-import { API_URL } from '../config/api'
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { 
-  LayoutDashboard, User, Wallet, Users, Copy, UserCircle, HelpCircle, FileText, LogOut,
-  ChevronDown, ChevronRight, BookOpen, PlayCircle, DollarSign, TrendingUp, Shield, Settings, Trophy,
-  ArrowLeft, Home, Sun, Moon, RefreshCw, ShieldCheck,
-} from 'lucide-react'
-import { useTheme } from '../context/ThemeContext'
-import Sidebar from '../components/Sidebar'
-import NavbarClient from '../components/NavbarClient'
+import { API_URL } from "../config/api";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  User,
+  Wallet,
+  Users,
+  Copy,
+  UserCircle,
+  HelpCircle,
+  FileText,
+  LogOut,
+  ChevronDown,
+  ChevronRight,
+  BookOpen,
+  PlayCircle,
+  DollarSign,
+  TrendingUp,
+  Shield,
+  Settings,
+  Trophy,
+  ArrowLeft,
+  Home,
+  Sun,
+  Moon,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+import Sidebar from "../components/Sidebar";
+import NavbarClient from "../components/NavbarClient";
 import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
 
 const InstructionsPage = () => {
-  const navigate = useNavigate()
-  const { isDarkMode, toggleDarkMode } = useTheme()
+  const navigate = useNavigate();
+  const { isDarkMode, toggleDarkMode } = useTheme();
   // const [sidebarExpanded, setSidebarExpanded] = useState(false)
-  const [expandedSection, setExpandedSection] = useState('getting-started')
-  const [challengeModeEnabled, setChallengeModeEnabled] = useState(false)
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
-    // const { isDarkMode, toggleDarkMode } = useTheme();
+  const [expandedSection, setExpandedSection] = useState("getting-started");
+  const [challengeModeEnabled, setChallengeModeEnabled] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
+  // const { isDarkMode, toggleDarkMode } = useTheme();
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const { sidebarExpanded } = useSidebar();
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
-    fetchChallengeStatus()
-  }, [])
+    fetchChallengeStatus();
+  }, []);
 
   const fetchChallengeStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/prop/status`)
-      const data = await res.json()
-      if (data.success) setChallengeModeEnabled(data.enabled)
+      const res = await fetch(`${API_URL}/prop/status`);
+      const data = await res.json();
+      if (data.success) setChallengeModeEnabled(data.enabled);
     } catch (error) {}
-  }
+  };
 
   const menuItems = [
-    { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-    { name: 'Account', icon: User, path: '/account' },
-    { name: 'Wallet', icon: Wallet, path: '/wallet' },
-    { name: 'Orders', icon: FileText, path: '/orders' },
-    { name: 'IB', icon: Users, path: '/ib' },
-    { name: 'Copytrade', icon: Copy, path: '/copytrade' },
-    { name: 'Profile', icon: UserCircle, path: '/profile' },
-    { name: 'Support', icon: HelpCircle, path: '/support' },
-    { name: 'Instructions', icon: FileText, path: '/instructions' },
-  ]
+    { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+    { name: "Account", icon: User, path: "/account" },
+    { name: "Wallet", icon: Wallet, path: "/wallet" },
+    { name: "Orders", icon: FileText, path: "/orders" },
+    { name: "IB", icon: Users, path: "/ib" },
+    { name: "Copytrade", icon: Copy, path: "/copytrade" },
+    { name: "Profile", icon: UserCircle, path: "/profile" },
+    { name: "Support", icon: HelpCircle, path: "/support" },
+    { name: "Instructions", icon: FileText, path: "/instructions" },
+  ];
 
   const sections = [
     {
-      id: 'getting-started',
-      title: 'Getting Started',
+      id: "getting-started",
+      title: "Getting Started",
       icon: PlayCircle,
       content: [
-        { title: 'Create an Account', text: 'Sign up with your email and complete the verification process.' },
-        { title: 'Complete KYC', text: 'Submit your identity documents for verification. This is required for deposits and withdrawals.' },
-        { title: 'Create Trading Account', text: 'Go to Account section and create a new trading account. Choose your preferred account type.' },
-        { title: 'Fund Your Account', text: 'Deposit funds to your wallet and transfer to your trading account.' },
-      ]
+        {
+          title: "Create an Account",
+          text: "Sign up with your email and complete the verification process.",
+        },
+        {
+          title: "Complete KYC",
+          text: "Submit your identity documents for verification. This is required for deposits and withdrawals.",
+        },
+        {
+          title: "Create Trading Account",
+          text: "Go to Account section and create a new trading account. Choose your preferred account type.",
+        },
+        {
+          title: "Fund Your Account",
+          text: "Deposit funds to your wallet and transfer to your trading account.",
+        },
+      ],
     },
     {
-      id: 'deposits',
-      title: 'Deposits & Withdrawals',
+      id: "deposits",
+      title: "Deposits & Withdrawals",
       icon: DollarSign,
       content: [
-        { title: 'Making a Deposit', text: 'Go to Wallet → Deposit. Select your payment method, enter the amount, and follow the instructions.' },
-        { title: 'Deposit Processing', text: 'Deposits are usually processed within 24 hours after admin verification.' },
-        { title: 'Making a Withdrawal', text: 'Go to Wallet → Withdraw. Enter the amount and your payment details. Minimum withdrawal may apply.' },
-        { title: 'Withdrawal Processing', text: 'Withdrawals are processed within 1-3 business days after approval.' },
-      ]
+        {
+          title: "Making a Deposit",
+          text: "Go to Wallet → Deposit. Select your payment method, enter the amount, and follow the instructions.",
+        },
+        {
+          title: "Deposit Processing",
+          text: "Deposits are usually processed within 24 hours after admin verification.",
+        },
+        {
+          title: "Making a Withdrawal",
+          text: "Go to Wallet → Withdraw. Enter the amount and your payment details. Minimum withdrawal may apply.",
+        },
+        {
+          title: "Withdrawal Processing",
+          text: "Withdrawals are processed within 1-3 business days after approval.",
+        },
+      ],
     },
     {
-      id: 'trading',
-      title: 'Trading Guide',
+      id: "trading",
+      title: "Trading Guide",
       icon: TrendingUp,
       content: [
-        { title: 'Opening a Trade', text: 'Select an instrument, set your volume (lot size), and click Buy or Sell to open a market order.' },
-        { title: 'Pending Orders', text: 'Use pending orders (Limit/Stop) to enter the market at a specific price.' },
-        { title: 'Stop Loss & Take Profit', text: 'Set SL/TP to automatically close your trade at a certain profit or loss level.' },
-        { title: 'Closing a Trade', text: 'Click the X button on your open position to close it at the current market price.' },
-        { title: 'Understanding Margin', text: 'Margin is the amount required to open a position. It depends on your leverage and position size.' },
-      ]
+        {
+          title: "Opening a Trade",
+          text: "Select an instrument, set your volume (lot size), and click Buy or Sell to open a market order.",
+        },
+        {
+          title: "Pending Orders",
+          text: "Use pending orders (Limit/Stop) to enter the market at a specific price.",
+        },
+        {
+          title: "Stop Loss & Take Profit",
+          text: "Set SL/TP to automatically close your trade at a certain profit or loss level.",
+        },
+        {
+          title: "Closing a Trade",
+          text: "Click the X button on your open position to close it at the current market price.",
+        },
+        {
+          title: "Understanding Margin",
+          text: "Margin is the amount required to open a position. It depends on your leverage and position size.",
+        },
+      ],
     },
     {
-      id: 'copy-trading',
-      title: 'Copy Trading',
+      id: "copy-trading",
+      title: "Copy Trading",
       icon: Copy,
       content: [
-        { title: 'What is Copy Trading?', text: 'Copy trading allows you to automatically copy trades from experienced traders (Masters).' },
-        { title: 'Following a Master', text: 'Go to Copytrade → Discover Masters. Select a master and click Follow.' },
-        { title: 'Copy Settings', text: 'Choose Fixed Lot (same lot size for all trades) or Lot Multiplier (proportional to master).' },
-        { title: 'Commission', text: 'Masters charge a commission on profitable days only. This is deducted automatically.' },
-        { title: 'Managing Subscriptions', text: 'You can pause, resume, or stop following a master at any time.' },
-      ]
+        {
+          title: "What is Copy Trading?",
+          text: "Copy trading allows you to automatically copy trades from experienced traders (Masters).",
+        },
+        {
+          title: "Following a Master",
+          text: "Go to Copytrade → Discover Masters. Select a master and click Follow.",
+        },
+        {
+          title: "Copy Settings",
+          text: "Choose Fixed Lot (same lot size for all trades) or Lot Multiplier (proportional to master).",
+        },
+        {
+          title: "Commission",
+          text: "Masters charge a commission on profitable days only. This is deducted automatically.",
+        },
+        {
+          title: "Managing Subscriptions",
+          text: "You can pause, resume, or stop following a master at any time.",
+        },
+      ],
     },
     {
-      id: 'ib-program',
-      title: 'IB Program',
+      id: "ib-program",
+      title: "IB Program",
       icon: Users,
       content: [
-        { title: 'What is IB?', text: 'Introducing Broker (IB) program lets you earn commissions by referring traders.' },
-        { title: 'Becoming an IB', text: 'Go to IB section and click Apply Now. Your application will be reviewed by admin.' },
-        { title: 'Referral Link', text: 'Once approved, you get a unique referral link. Share it to invite new traders.' },
-        { title: 'Commission Structure', text: 'Earn commission on every trade your referrals make. Up to 5 levels of referrals.' },
-        { title: 'Withdrawing Commission', text: 'Your IB earnings are credited to your IB wallet. You can withdraw anytime.' },
-      ]
+        {
+          title: "What is IB?",
+          text: "Introducing Broker (IB) program lets you earn commissions by referring traders.",
+        },
+        {
+          title: "Becoming an IB",
+          text: "Go to IB section and click Apply Now. Your application will be reviewed by admin.",
+        },
+        {
+          title: "Referral Link",
+          text: "Once approved, you get a unique referral link. Share it to invite new traders.",
+        },
+        {
+          title: "Commission Structure",
+          text: "Earn commission on every trade your referrals make. Up to 5 levels of referrals.",
+        },
+        {
+          title: "Withdrawing Commission",
+          text: "Your IB earnings are credited to your IB wallet. You can withdraw anytime.",
+        },
+      ],
     },
     {
-      id: 'security',
-      title: 'Security',
+      id: "security",
+      title: "Security",
       icon: Shield,
       content: [
-        { title: 'Password Security', text: 'Use a strong password with letters, numbers, and symbols. Change it regularly.' },
-        { title: 'Two-Factor Authentication', text: 'Enable 2FA for an extra layer of security on your account.' },
-        { title: 'Trading PIN', text: 'Your trading account has a 4-digit PIN. Never share it with anyone.' },
-        { title: 'Suspicious Activity', text: 'If you notice any suspicious activity, contact support immediately.' },
-      ]
+        {
+          title: "Password Security",
+          text: "Use a strong password with letters, numbers, and symbols. Change it regularly.",
+        },
+        {
+          title: "Two-Factor Authentication",
+          text: "Enable 2FA for an extra layer of security on your account.",
+        },
+        {
+          title: "Trading PIN",
+          text: "Your trading account has a 4-digit PIN. Never share it with anyone.",
+        },
+        {
+          title: "Suspicious Activity",
+          text: "If you notice any suspicious activity, contact support immediately.",
+        },
+      ],
     },
-  ]
+  ];
 
   const handleLogout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    navigate('/user/login')
-  }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/user/login");
+  };
 
   /* return (
     <div className={`min-h-screen flex flex-col md:flex-row transition-colors duration-300 ${isDarkMode ? 'bg-dark-900' : 'bg-gray-100'}`}>
@@ -673,32 +769,26 @@ const InstructionsPage = () => {
     </div>
   ) */
 
-    return (
-  <div className="flex min-h-screen bg-gray-100">
+  return (
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
+      <Sidebar activeMenu="Instructions" />
 
-    {/* Sidebar */}
-    <Sidebar activeMenu="Instructions" />
-
-    {/* MAIN CONTENT */}
-    {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
-    <div
-      className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
-        isMobile
-          ? ""
-          : sidebarExpanded
-          ? "ml-[280px]"
-          : "ml-[64px]"
-      }`}
-    >
-
-      {/* TOP BAR */}
-      {/* {!isMobile && (
+      {/* MAIN CONTENT */}
+      {/* <div className="flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6"> */}
+      <div
+        className={`flex-1 overflow-y-auto p-4 md:p-6 pt-16 md:pt-20 lg:pt-6 transition-all duration-300 ${
+          isMobile ? "" : sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
+        }`}
+      >
+        {/* TOP BAR */}
+        {/* {!isMobile && (
         <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-6 text-white">
           <h1 className="text-lg font-semibold">Instructions & Guide</h1>
         </div>
       )} */}
 
-                    {/* <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-3 sm:px-6 text-white">
+        {/* <div className="h-14 bg-[#2f3f74] flex items-center justify-between px-3 sm:px-6 text-white">
                       <div className="font-semibold text-sm sm:text-base">
                         Instructions
                       </div>
@@ -756,108 +846,110 @@ const InstructionsPage = () => {
                       </div>
                     </div> */}
 
-      <NavbarClient title="Instructions"  subtitle="“Follow the guidelines to use the platform effectively"/>
+        <NavbarClient
+          title="Instructions"
+          subtitle="“Follow the guidelines to use the platform effectively"
+        />
 
-      {/* PAGE CONTENT */}
-      <div className="flex-1 sm:p-6 space-y-6 overflow-y-auto">
-
-        {/* Welcome Banner */}
-        <div className="bg-white border rounded-xl p-6 flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-            <BookOpen size={24} className="text-blue-600" />
-          </div>
-
-          <div>
-            <h2 className="font-semibold text-lg">Welcome to hcfinvest</h2>
-            <p className="text-sm text-gray-500">
-              Learn how to use our trading platform
-            </p>
-          </div>
-        </div>
-
-        {/* Accordion Sections */}
-        <div className="space-y-4">
-          {sections.map((section) => (
-            <div
-              key={section.id}
-              className="bg-white border rounded-xl overflow-hidden"
-            >
-              <button
-                onClick={() =>
-                  setExpandedSection(
-                    expandedSection === section.id ? "" : section.id
-                  )
-                }
-                className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                    <section.icon size={20} className="text-blue-600" />
-                  </div>
-
-                  <span className="font-semibold text-gray-800">
-                    {section.title}
-                  </span>
-                </div>
-
-                {expandedSection === section.id ? (
-                  <ChevronDown size={20} className="text-gray-500" />
-                ) : (
-                  <ChevronRight size={20} className="text-gray-500" />
-                )}
-              </button>
-
-              {expandedSection === section.id && (
-                <div className="px-5 pb-5 border-t">
-                  <div className="pt-4 space-y-4">
-                    {section.content.map((item, idx) => (
-                      <div key={idx} className="flex gap-4">
-                        <div className="w-6 h-6 bg-blue-50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-blue-600 text-xs font-bold">
-                            {idx + 1}
-                          </span>
-                        </div>
-
-                        <div>
-                          <h4 className="font-medium text-gray-800">
-                            {item.title}
-                          </h4>
-
-                          <p className="text-sm text-gray-500 mt-1">
-                            {item.text}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+        {/* PAGE CONTENT */}
+        <div className="flex-1 sm:p-6 space-y-6 overflow-y-auto">
+          {/* Welcome Banner */}
+          <div className="bg-white border rounded-xl p-6 flex items-center gap-4">
+            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <BookOpen size={24} className="text-blue-600" />
             </div>
-          ))}
+
+            <div>
+              <h2 className="font-semibold text-lg">Welcome to hcfinvest</h2>
+              <p className="text-sm text-gray-500">
+                Learn how to use our trading platform
+              </p>
+            </div>
+          </div>
+
+          {/* Accordion Sections */}
+          <div className="space-y-4">
+            {sections.map((section) => (
+              <div
+                key={section.id}
+                className="bg-white border rounded-xl overflow-hidden"
+              >
+                <button
+                  onClick={() =>
+                    setExpandedSection(
+                      expandedSection === section.id ? "" : section.id,
+                    )
+                  }
+                  className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                      <section.icon size={20} className="text-blue-600" />
+                    </div>
+
+                    <span className="font-semibold text-gray-800">
+                      {section.title}
+                    </span>
+                  </div>
+
+                  {expandedSection === section.id ? (
+                    <ChevronDown size={20} className="text-gray-500" />
+                  ) : (
+                    <ChevronRight size={20} className="text-gray-500" />
+                  )}
+                </button>
+
+                {expandedSection === section.id && (
+                  <div className="px-5 pb-5 border-t">
+                    <div className="pt-4 space-y-4">
+                      {section.content.map((item, idx) => (
+                        <div key={idx} className="flex gap-4">
+                          <div className="w-6 h-6 bg-blue-50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <span className="text-blue-600 text-xs font-bold">
+                              {idx + 1}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h4 className="font-medium text-gray-800">
+                              {item.title}
+                            </h4>
+
+                            <p className="text-sm text-gray-500 mt-1">
+                              {item.text}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Contact Support */}
+          <div className="bg-white border rounded-xl p-6">
+            <h3 className="font-semibold mb-2">Need More Help?</h3>
+
+            <p className="text-gray-500 mb-4">
+              If you couldn't find what you're looking for, our support team is
+              ready to help.
+            </p>
+
+            <button
+              onClick={() => navigate("/support")}
+              className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
+            >
+              Contact Support
+            </button>
+          </div>
+
+          <Footer />
         </div>
-
-        {/* Contact Support */}
-        <div className="bg-white border rounded-xl p-6">
-          <h3 className="font-semibold mb-2">Need More Help?</h3>
-
-          <p className="text-gray-500 mb-4">
-            If you couldn't find what you're looking for, our support team is
-            ready to help.
-          </p>
-
-          <button
-            onClick={() => navigate("/support")}
-            className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
-          >
-            Contact Support
-          </button>
-        </div>
-
-      <Footer />
       </div>
     </div>
-  </div>
-);
-}
+  );
+};
 
-export default InstructionsPage
+export default InstructionsPage;

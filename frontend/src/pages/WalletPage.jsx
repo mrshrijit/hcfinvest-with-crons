@@ -357,7 +357,6 @@
 //           />
 //         )}
 
-
 //         {/* CARDS */}
 //         <div className="grid gap-4 mb-6 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
 //           {cards.map((card, index) => (
@@ -594,7 +593,6 @@
 //                   });
 
 //                   const data = await res.json();
-
 
 //                   if (res.ok) {
 //                     alert("Deposit Success");
@@ -1091,7 +1089,8 @@
 //   </div>
 // );
 
-// export default WalletPage;  
+// export default WalletPage;
+
 
 
 
@@ -1126,12 +1125,13 @@ import Sidebar from "../components/Sidebar";
 import { Internal_Transfer } from "./Internal_Transfer";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
+import { toast } from "react-toastify";
 import Footer from "../components/Footer";
 import { authHeaders } from "../utils/auth";
 
 const WalletPage = () => {
   const [activeTab, setActiveTab] = useState("deposit");
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState("");
 
   const [wallet, setWallet] = useState(null);
 
@@ -1176,6 +1176,17 @@ const WalletPage = () => {
   const { sidebarExpanded } = useSidebar();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const [withdrawLimits, setWithdrawLimits] = useState({
     min: 0,
     max: 0,
@@ -1193,7 +1204,9 @@ const WalletPage = () => {
 
   const fetchPaymentMethods = async () => {
     try {
-      const res = await fetch(`${API_URL}/payment-methods`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/payment-methods`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       setPaymentMethods(data.paymentMethods || []);
     } catch (error) {
@@ -1203,7 +1216,9 @@ const WalletPage = () => {
 
   const fetchWithdrawLimits = async () => {
     try {
-      const res = await fetch(`${API_URL}/withdraw-limit`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/withdraw-limit`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
 
       if (data.settings) {
@@ -1258,7 +1273,9 @@ const WalletPage = () => {
 
     const fetchWallet = async () => {
       try {
-        const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
+        const res = await fetch(`${API_URL}/wallet/${user._id}`, {
+          headers: authHeaders(),
+        });
         const data = await res.json();
         setWallet(data.wallet);
       } catch (error) {
@@ -1276,7 +1293,9 @@ const WalletPage = () => {
 
   const fetchCryptoWithdrawStatus = async () => {
     try {
-      const res = await fetch(`${API_URL}/oxapay/withdraw/status`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/oxapay/withdraw/status`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
 
       if (data.success && data.available) {
@@ -1293,7 +1312,9 @@ const WalletPage = () => {
 
     const fetchWallet = async () => {
       try {
-        const res = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
+        const res = await fetch(`${API_URL}/wallet/${user._id}`, {
+          headers: authHeaders(),
+        });
         const data = await res.json();
         setWallet(data.wallet);
       } catch (error) {
@@ -1378,7 +1399,9 @@ const WalletPage = () => {
         setWithdrawError("");
 
         // refresh wallet
-        const walletRes = await fetch(`${API_URL}/wallet/${user._id}`, { headers: authHeaders() });
+        const walletRes = await fetch(`${API_URL}/wallet/${user._id}`, {
+          headers: authHeaders(),
+        });
         const walletData = await walletRes.json();
         setWallet(walletData.wallet);
 
@@ -1393,7 +1416,9 @@ const WalletPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
       setAccounts(data.accounts || []);
     } catch (err) {
@@ -1424,6 +1449,7 @@ const WalletPage = () => {
       const data = await res.json();
 
       if (res.ok) {
+        toast.success("Transfer successful");
         setTransferSuccess("Transfer successful");
         setTransferError("");
         setTransferAmount("");
@@ -1443,7 +1469,9 @@ const WalletPage = () => {
     setLoadingTransactions(true);
 
     try {
-      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, { headers: authHeaders() });
+      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, {
+        headers: authHeaders(),
+      });
       const data = await res.json();
 
       setTransactions(data.transactions || []);
@@ -1490,9 +1518,8 @@ const WalletPage = () => {
       <Sidebar activeMenu="Wallet" />
 
       <main
-        className={`flex-1 p-6 overflow-y-auto transition-all duration-300 ${
-          isMobile ? "pt-14" : sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
-        }`}
+        className={`flex-1 p-6 overflow-y-auto transition-all duration-300
+  ${isDesktop ? (sidebarExpanded ? "ml-[280px]" : "ml-[64px]") : "ml-0"}`}
       >
         <NavbarClient
           title="Funds & Wallet"
@@ -1564,8 +1591,8 @@ const WalletPage = () => {
               <label className="text-sm">Amount</label>
               <input
                 type="number"
-                value={amount}
-                onChange={(e) => setAmount(Number(e.target.value))}
+                value={amount || ""}
+                onChange={(e) => setAmount(e.target.value)}
                 className="w-full border rounded-md px-3 py-2 mb-4"
               />
 
@@ -1723,7 +1750,7 @@ const WalletPage = () => {
                     return;
                   }
 
-                  const res = await fetch(`${API_URL}/wallet/deposit`, {
+                  /* const res = await fetch(`${API_URL}/wallet/deposit`, {
                     method: "POST",
                     headers: authHeaders(),
                     body: JSON.stringify({
@@ -1733,13 +1760,33 @@ const WalletPage = () => {
                       transactionRef,
                       screenshot: screenshotPreview, // optional
                     }),
+                  }); */
+
+                  const formData = new FormData();
+
+                  formData.append("userId", user._id);
+                  formData.append("amount", parseFloat(amount));
+                  formData.append("paymentMethod", selectedPaymentMethod.type);
+                  formData.append("transactionRef", transactionRef);
+
+                  // ✅ REAL FILE UPLOAD
+                  if (screenshot) {
+                    formData.append("screenshot", screenshot);
+                  }
+
+                  const res = await fetch(`${API_URL}/wallet/deposit`, {
+                    method: "POST",
+                    headers: {
+                      Authorization: authHeaders().Authorization, // ✅ IMPORTANT
+                    },
+                    body: formData,
                   });
 
                   const data = await res.json();
                   console.log("DEPOSIT RESPONSE:", data);
 
                   if (res.ok) {
-                    alert("Deposit Success");
+                    toast.success("Deposit Request Sended!");
                     setShowPaymentForm(false);
                     setAmount("");
                     setSelectedPaymentMethod(null);
@@ -1938,7 +1985,7 @@ const WalletPage = () => {
                       const data = await res.json();
 
                       if (res.ok) {
-                        alert("Crypto withdrawal submitted");
+                        toast.success("Crypto withdrawal submitted");
                         setShowCryptoWithdrawModal(false);
                         setCryptoWithdrawForm({
                           amount: "",
@@ -1946,10 +1993,10 @@ const WalletPage = () => {
                           walletAddress: "",
                         });
                       } else {
-                        alert(data.message);
+                        toast.error(data.message || "Crypto withdrawal failed");
                       }
                     } catch (err) {
-                      alert("Error processing crypto withdrawal");
+                      toast.error("Error processing crypto withdrawal ❌");
                     }
 
                     setCryptoWithdrawLoading(false);

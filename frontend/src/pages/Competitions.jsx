@@ -1,12 +1,21 @@
-// New_Compition.jsx
+// Competition.jsx
 import {
   Trophy,
   Users,
   Clock,
   Medal,
   DollarSign,
-  TrendingUp, RefreshCw , Moon, Sun, Settings, LogOut, User, ShieldCheck
+  TrendingUp,
+  RefreshCw,
+  Moon,
+  Sun,
+  Settings,
+  LogOut,
+  User,
+  ShieldCheck,
 } from "lucide-react";
+
+import { toast } from "react-toastify";
 
 import axios from "axios";
 import { API_URL } from "../config/api";
@@ -14,189 +23,182 @@ import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from "../context/ThemeContext";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
 import { authHeaders } from "../utils/auth";
 
 export default function New_Compition() {
-
-
-const [tab, setTab] = useState("active");
+  const [tab, setTab] = useState("active");
   const navigate = useNavigate();
-  
-const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
+  const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
-    const [leaderboard, setLeaderboard] = useState([]);
-    const [selectedCompId, setSelectedCompId] = useState(null);
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [selectedCompId, setSelectedCompId] = useState(null);
 
+  const [competitions, setCompetitions] = useState([]);
+  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [joinedCompetitions, setJoinedCompetitions] = useState([]);
 
-    const [competitions, setCompetitions] = useState([]);
-    const [currentTime, setCurrentTime] = useState(Date.now());
-    const [joinedCompetitions, setJoinedCompetitions] = useState([]);
-  
-    const [openRules, setOpenRules] = useState(false);
-    const [selectedCompetition, setSelectedCompetition] = useState(null);
-    const [agreeTerms, setAgreeTerms] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [successDialogOpen, setSuccessDialogOpen] = useState(false);
-    const [enrollmentData, setEnrollmentData] = useState(null);
-      const { isDarkMode, toggleDarkMode } = useTheme();
-    const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [openRules, setOpenRules] = useState(false);
+  const [selectedCompetition, setSelectedCompetition] = useState(null);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [enrollmentData, setEnrollmentData] = useState(null);
+  const { isDarkMode, toggleDarkMode } = useTheme();
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
 
-    const [selectedBannerComp, setSelectedBannerComp] = useState(null);
-    const [bestRank, setBestRank] = useState(null);
-    const [competitionProfit, setCompetitionProfit] = useState(0);
-    const [totalWinnings, setTotalWinnings] = useState(0);
-    const [userCompStats, setUserCompStats] = useState({}); // ✅ New: { compId: { rank, profit } }
-    const { sidebarExpanded } = useSidebar();
-  
-  
-    const top3 = leaderboard.slice(0, 3);
-  
+  const [selectedBannerComp, setSelectedBannerComp] = useState(null);
+  const [bestRank, setBestRank] = useState(null);
+  const [competitionProfit, setCompetitionProfit] = useState(0);
+  const [totalWinnings, setTotalWinnings] = useState(0);
+  const [userCompStats, setUserCompStats] = useState({}); // ✅ New: { compId: { rank, profit } }
+  const { sidebarExpanded } = useSidebar();
 
-    // Calculations of Total winnings 
-        useEffect(() => {
-          const fetchTotalWinnings = async () => {
-            try {
-              const user = JSON.parse(localStorage.getItem("user"));
-              const clientId = user?._id;
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
 
-              if (!clientId) return;
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
 
-              const res = await axios.get(
-                `${API_URL}/competition/total-winnings/${clientId}`,
-                { headers: authHeaders() }
-              );
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-              if (res.data?.success) {
-                setTotalWinnings(res.data.totalWinnings);
-              }
+  const top3 = leaderboard.slice(0, 3);
 
-            } catch (error) {
-              console.error("Error fetching winnings:", error);
-            }
-          };
+  // Calculations of Total winnings
+  useEffect(() => {
+    const fetchTotalWinnings = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const clientId = user?._id;
 
-          fetchTotalWinnings();
-        }, []);
+        if (!clientId) return;
 
-    // Fetch All Cometitions
-    useEffect(() => {
-      const fetchCompetitions = async () => {
-  
-    try {
-  
-      const user = JSON.parse(localStorage.getItem("user"));
-      const clientId = user?._id;
-  
-      const res = await axios.get(`${API_URL}/competitions/getall`, {
-        headers: authHeaders()
-      });
-  
-      const competitionsData = res.data.data;
-  
-      setCompetitions(competitionsData);
-  
-      /* CHECK IF USER ALREADY JOINED */
-  
-      if (clientId) {
-  
-        const joined = competitionsData
-          .filter(comp =>
-            comp.participants &&
-            comp.participants.includes(clientId)
-          )
-          .map(comp => comp._id);
-  
-        setJoinedCompetitions(joined);
-  
+        const res = await axios.get(
+          `${API_URL}/competition/total-winnings/${clientId}`,
+          { headers: authHeaders() },
+        );
+
+        if (res.data?.success) {
+          setTotalWinnings(res.data.totalWinnings);
+        }
+      } catch (error) {
+        console.error("Error fetching winnings:", error);
       }
-  
-    } catch (error) {
-      console.error("Error fetching competitions:", error);
-    }
-  
-      };
-      fetchCompetitions();
-  
-    }, []);
-    // ✅ Unified User Stats: Fetch rank and profit once
-    useEffect(() => {
-        const fetchUserStats = async () => {
-          try {
-            const user = JSON.parse(localStorage.getItem("user"));
-            const clientId = user?._id;
+    };
 
-            if (!clientId || competitions.length === 0) return;
+    fetchTotalWinnings();
+  }, []);
 
-            const joined = competitions.filter(
+  // Fetch All Cometitions
+  useEffect(() => {
+    const fetchCompetitions = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const clientId = user?._id;
+
+        const res = await axios.get(`${API_URL}/competitions/getall`, {
+          headers: authHeaders(),
+        });
+
+        const competitionsData = res.data.data;
+
+        setCompetitions(competitionsData);
+
+        /* CHECK IF USER ALREADY JOINED */
+
+        if (clientId) {
+          const joined = competitionsData
+            .filter(
               (comp) =>
-                comp.participants &&
-                comp.participants.includes(clientId)
+                comp.participants && comp.participants.includes(clientId),
+            )
+            .map((comp) => comp._id);
+
+          setJoinedCompetitions(joined);
+        }
+      } catch (error) {
+        console.error("Error fetching competitions:", error);
+      }
+    };
+    fetchCompetitions();
+  }, []);
+  // ✅ Unified User Stats: Fetch rank and profit once
+  useEffect(() => {
+    const fetchUserStats = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const clientId = user?._id;
+
+        if (!clientId || competitions.length === 0) return;
+
+        const joined = competitions.filter(
+          (comp) => comp.participants && comp.participants.includes(clientId),
+        );
+
+        let statsMap = {};
+        let minRank = null;
+        let totalProfValue = 0;
+
+        for (const comp of joined) {
+          try {
+            const res = await axios.get(
+              `${API_URL}/competition/leaderboard/${comp._id}`,
+              { headers: authHeaders() },
             );
 
-            let statsMap = {};
-            let minRank = null;
-            let totalProfValue = 0;
+            const lb = res.data.leaderboard || [];
+            // Compare IDs as strings to be safe
+            const userEntry = lb.find(
+              (u) => String(u.userId) === String(clientId),
+            );
 
-            for (const comp of joined) {
-              try {
-                const res = await axios.get(
-                  `${API_URL}/competition/leaderboard/${comp._id}`,
-                  { headers: authHeaders() }
-                );
-
-                const lb = res.data.leaderboard || [];
-                // Compare IDs as strings to be safe
-                const userEntry = lb.find((u) => String(u.userId) === String(clientId));
-
-                if (userEntry) {
-                   statsMap[comp._id] = {
-                     rank: userEntry.rank,
-                     profit: userEntry.profitLoss
-                   };
-                   if (minRank === null || userEntry.rank < minRank) minRank = userEntry.rank;
-                   totalProfValue += (userEntry.profitLoss || 0);
-                }
-              } catch (err) {
-                console.error("Leaderboard error:", err);
-              }
+            if (userEntry) {
+              statsMap[comp._id] = {
+                rank: userEntry.rank,
+                profit: userEntry.profitLoss,
+              };
+              if (minRank === null || userEntry.rank < minRank)
+                minRank = userEntry.rank;
+              totalProfValue += userEntry.profitLoss || 0;
             }
-
-            setUserCompStats(statsMap);
-            setBestRank(minRank);
-            setCompetitionProfit(totalProfValue);
-
-          } catch (error) {
-            console.error("User Stats Error:", error);
+          } catch (err) {
+            console.error("Leaderboard error:", err);
           }
-        };
+        }
 
-        fetchUserStats();
-      }, [competitions]); 
+        setUserCompStats(statsMap);
+        setBestRank(minRank);
+        setCompetitionProfit(totalProfValue);
+      } catch (error) {
+        console.error("User Stats Error:", error);
+      }
+    };
 
-    
-    useEffect(() => {
-  
-      const timer = setInterval(() => {
-        setCurrentTime(Date.now());
-      }, 1000);
-  
-      return () => clearInterval(timer);
-  
-    }, []);
+    fetchUserStats();
+  }, [competitions]);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
 
-      useEffect(() => {
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     if (!selectedCompId) return;
 
     const fetchLeaderboard = async () => {
       try {
         const res = await axios.get(
           `${API_URL}/competition/leaderboard/${selectedCompId}`,
-          { headers: authHeaders() }
+          { headers: authHeaders() },
         );
 
         setLeaderboard(res.data.leaderboard || []);
@@ -213,101 +215,86 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
     return () => clearInterval(interval);
   }, [selectedCompId]);
 
+  const getCountdown = (startDate, endDate, status) => {
+    const targetDate = status === "live" ? endDate : startDate;
+    if (!targetDate) return "-";
 
+    const diff = new Date(targetDate).getTime() - currentTime;
 
-  
-    const getCountdown = (startDate, endDate, status) => {
-      const targetDate = status === "live" ? endDate : startDate;
-      if (!targetDate) return "-";
+    if (diff <= 0) return status === "live" ? "Ended" : "Live Soon";
 
-      const diff = new Date(targetDate).getTime() - currentTime;
-  
-      if (diff <= 0) return status === "live" ? "Ended" : "Live Soon";
-  
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-  
-      return `${days}d ${hours}h ${minutes}m ${seconds}s`;
-  
-    };
-  
-    const getStatusStyle = (status) => {
-  
-      if (status === "live") return { color: "#16A34A", fontWeight: 600 };
-      if (status === "completed") return { color: "#DC2626", fontWeight: 600 };
-      if (status === "upcoming") return { color: "#2563EB", fontWeight: 600 };
-  
-      return { color: colors.textPrimary };
-  
-    };
-  
-        const filteredCompetitions = competitions.filter((comp) => {
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
 
-          if (tab === "active") return comp.competitionStatus === "live";
+    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  };
 
-          if (tab === "upcoming") return comp.competitionStatus === "upcoming";
+  const getStatusStyle = (status) => {
+    if (status === "live") return { color: "#16A34A", fontWeight: 600 };
+    if (status === "completed") return { color: "#DC2626", fontWeight: 600 };
+    if (status === "upcoming") return { color: "#2563EB", fontWeight: 600 };
 
-          if (tab === "past") return comp.competitionStatus === "completed";
+    return { color: colors.textPrimary };
+  };
 
-          return true;
+  const filteredCompetitions = competitions.filter((comp) => {
+    if (tab === "active") return comp.competitionStatus === "live";
 
-        });
+    if (tab === "upcoming") return comp.competitionStatus === "upcoming";
 
-    const openJoinDialog = (competitionId) => {
-  
-      setSelectedCompetition(competitionId);
-      setAgreeTerms(false);
-      setOpenRules(true);
-  
-    };
+    if (tab === "past") return comp.competitionStatus === "completed";
 
-      const handleLogout = () => {
+    return true;
+  });
+
+  const openJoinDialog = (competitionId) => {
+    setSelectedCompetition(competitionId);
+    setAgreeTerms(false);
+    setOpenRules(true);
+  };
+
+  const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/user/login");
   };
 
-  
   const joinCompetition = async (competitionId) => {
-  
-      try {
-  
-        const user = JSON.parse(localStorage.getItem("user"));
-        const clientId = user?._id;
-  
-        if (!clientId) {
-          alert("User not logged in");
-          return;
-        }
-  
-        await axios.post(
-          `${API_URL}/competitions/join/${competitionId}`,
-          { userId: clientId },
-          { headers: authHeaders() }
-        );
-  
-        setJoinedCompetitions(prev => [...prev, competitionId]);
-  
-        setCompetitions(prev =>
-          prev.map(comp =>
-            comp._id === competitionId
-              ? {
-                  ...comp,
-                  participants: comp.participants
-                    ? [...comp.participants, clientId]
-                    : [clientId]
-                }
-              : comp
-          )
-        );
-  
-      } catch (error) {
-        console.error(error);
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const clientId = user?._id;
+
+      if (!clientId) {
+        toast.error("User not logged in");
+        return;
       }
-  
-    };
+
+      await axios.post(
+        `${API_URL}/competitions/join/${competitionId}`,
+        { userId: clientId },
+        { headers: authHeaders() },
+      );
+
+      setJoinedCompetitions((prev) => [...prev, competitionId]);
+
+      setCompetitions((prev) =>
+        prev.map((comp) =>
+          comp._id === competitionId
+            ? {
+                ...comp,
+                participants: comp.participants
+                  ? [...comp.participants, clientId]
+                  : [clientId],
+              }
+            : comp,
+        ),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const confirmJoinCompetition = async () => {
     try {
@@ -316,24 +303,28 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       const clientId = user?._id;
 
       if (!clientId) {
-        alert("User not logged in");
+        toast.error("User not logged in");
         return;
       }
 
       const selectedComp = competitions.find(
-        (comp) => comp._id === selectedCompetition
+        (comp) => comp._id === selectedCompetition,
       );
 
       if (!selectedComp) {
-        alert("Competition not found");
+        toast.error("Competition not found");
         return;
       }
 
       // ✅ ATOMIC JOIN: Deduct fee, open demo, enroll via single secure backend call
-      const res = await axios.post(`${API_URL}/competitions/join-competition`, {
-        competitionId: selectedCompetition,
-        userId: clientId,
-      }, { headers: authHeaders() });
+      const res = await axios.post(
+        `${API_URL}/competitions/join-competition`,
+        {
+          competitionId: selectedCompetition,
+          userId: clientId,
+        },
+        { headers: authHeaders() },
+      );
 
       if (res.data?.success) {
         setJoinedCompetitions((prev) => [...prev, selectedCompetition]);
@@ -346,14 +337,17 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                     ? [...comp.participants, clientId]
                     : [clientId],
                 }
-              : comp
-          )
+              : comp,
+          ),
         );
 
         setEnrollmentData({
           name: user.firstName,
           email: user.email,
-          accountNumber: res.data.account?.accountName || res.data.account?.accountId || "Competition Account",
+          accountNumber:
+            res.data.account?.accountName ||
+            res.data.account?.accountId ||
+            "Competition Account",
           username: user.email,
           password: user.password || "******",
           startDate: selectedComp.startDate,
@@ -362,59 +356,58 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         setSuccessDialogOpen(true);
         setOpenRules(false);
       }
-
     } catch (error) {
       console.error(error);
       const data = error.response?.data;
       const msg = data?.message || "Something went wrong";
       const code = data?.code;
-      
-      if (code === "INSUFFICIENT_BALANCE" || msg.includes("Insufficient") || msg.toLowerCase().includes("balance")) {
+
+      if (
+        code === "INSUFFICIENT_BALANCE" ||
+        msg.includes("Insufficient") ||
+        msg.toLowerCase().includes("balance")
+      ) {
         setInsufficientDialogOpen(true);
         setOpenRules(false);
       } else {
-        alert(`Error: ${msg}`);
+        toast.error(`Error: ${msg}`);
       }
-
     } finally {
       setLoading(false);
     }
   };
 
-        useEffect(() => {
-        if (filteredCompetitions.length > 0 && !selectedBannerComp) {
-          setSelectedBannerComp(filteredCompetitions[0]);
-          setSelectedCompId(filteredCompetitions[0]._id); // for leaderboard
-        }
-      }, [filteredCompetitions]);
+  useEffect(() => {
+    if (filteredCompetitions.length > 0 && !selectedBannerComp) {
+      setSelectedBannerComp(filteredCompetitions[0]);
+      setSelectedCompId(filteredCompetitions[0]._id); // for leaderboard
+    }
+  }, [filteredCompetitions]);
 
+  const joinedCount = joinedCompetitions.length;
 
-      const joinedCount = joinedCompetitions.length;
+  const activeCount = competitions.filter(
+    (comp) => comp.competitionStatus === "live",
+  ).length;
 
-        const activeCount = competitions.filter(
-          (comp) => comp.competitionStatus === "live"
-        ).length;
+  const upcomingCount = competitions.filter(
+    (comp) => comp.competitionStatus === "upcoming",
+  ).length;
 
-        const upcomingCount = competitions.filter(
-          (comp) => comp.competitionStatus === "upcoming"
-        ).length;
-
-        // const pastCount = competitions.filter(
-        //   (comp) => comp.competitionStatus === "completed"
-        // ).length;
-
+  // const pastCount = competitions.filter(
+  //   (comp) => comp.competitionStatus === "completed"
+  // ).length;
 
   return (
     <div className="min-h-screen flex bg-[#f4f6fb] text-gray-800">
       {/* SIDEBAR */}
-      <Sidebar activeMenu="Competition" />
+      <Sidebar />
 
       {/* MAIN CONTENT */}
       {/* <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 "> */}
       <div
-        className={`flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 transition-all duration-300 ${
-          sidebarExpanded ? "ml-[280px]" : "ml-[64px]"
-        }`}
+        className={`flex-1 overflow-y-auto p-3 sm:p-6 space-y-6 transition-all duration-300
+  ${isDesktop ? (sidebarExpanded ? "ml-[280px]" : "ml-[64px]") : "ml-0"}`}
       >
         {/* HEADER */}
         {/* <div className="mb-6 ">
@@ -424,60 +417,63 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
           </p>
         </div> */}
 
-        <NavbarClient title="Trading Competitions" subtitle="Compete with other traders and win amazing prizes." />
+        <NavbarClient
+          title="Trading Competitions"
+          subtitle="Compete with other traders and win amazing prizes."
+        />
 
         {/* MAIN BANNER */}
-  <div className="border rounded-2xl p-6 mb-6 bg-white border-gray-200 text-gray-700">
-    <div className="flex justify-between items-start flex-wrap gap-4">
+        <div className="border rounded-2xl p-6 mb-6 bg-white border-gray-200 text-gray-700">
+          <div className="flex justify-between items-start flex-wrap gap-4">
+            {/* LEFT */}
+            <div>
+              <span className="bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full text-xs">
+                {selectedBannerComp?.competitionStatus === "live"
+                  ? "Live Now"
+                  : selectedBannerComp?.competitionStatus}
+              </span>
 
-    {/* LEFT */}
-    <div>
-      <span className="bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full text-xs">
-        {selectedBannerComp?.competitionStatus === "live"
-          ? "Live Now"
-          : selectedBannerComp?.competitionStatus}
-      </span>
+              <h2 className="text-xl font-semibold mt-3">
+                {selectedBannerComp?.competitionName || "No Active Competition"}
+              </h2>
 
-      <h2 className="text-xl font-semibold mt-3">
-        {selectedBannerComp?.competitionName || "No Active Competition"}
-      </h2>
+              <p className="text-gray-400 text-sm mt-1">
+                {selectedBannerComp?.description || "Trading competition"}
+              </p>
 
-      <p className="text-gray-400 text-sm mt-1">
-        {selectedBannerComp?.description || "Trading competition"}
-      </p>
+              <div className="flex items-center gap-4 mt-4 text-sm flex-wrap">
+                {/* ðŸ’° Prize */}
+                <div className="flex items-center gap-1">
+                  <Trophy size={16} className="text-yellow-400" />$
+                  {selectedBannerComp?.totalPrizePool || 0}
+                </div>
 
-      <div className="flex items-center gap-4 mt-4 text-sm flex-wrap">
+                {/* ðŸ‘¥ Participants */}
+                <div className="flex items-center gap-1">
+                  <Users size={16} />
+                  {selectedBannerComp?.participants?.length || 0}
+                </div>
 
-        {/* ðŸ’° Prize */}
-        <div className="flex items-center gap-1">
-          <Trophy size={16} className="text-yellow-400" />
-          ${selectedBannerComp?.totalPrizePool || 0}
-        </div>
+                {/* â³ Countdown */}
+                <div className="flex items-center gap-1 text-red-400 min-w-fit">
+                  <Clock size={16} />
+                  {selectedBannerComp
+                    ? getCountdown(
+                        selectedBannerComp.startDate,
+                        selectedBannerComp.endDate,
+                        selectedBannerComp.competitionStatus,
+                      )
+                    : "-"}
+                </div>
+              </div>
+            </div>
 
-        {/* ðŸ‘¥ Participants */}
-        <div className="flex items-center gap-1">
-          <Users size={16} />
-          {selectedBannerComp?.participants?.length || 0}
-        </div>
+            {/* RIGHT */}
+            <div className="text-right">
+              <div className="flex items-center justify-end gap-5 mb-1">
+                {/* Start Know More Button for more Hwo the competition works */}
 
-        {/* â³ Countdown */}
-        <div className="flex items-center gap-1 text-red-400 min-w-fit">
-          <Clock size={16} />
-          {selectedBannerComp
-            ? getCountdown(selectedBannerComp.startDate, selectedBannerComp.endDate, selectedBannerComp.competitionStatus)
-            : "-"}
-        </div>
-      </div>
-    </div>
-
-    {/* RIGHT */}
-<div className="text-right">
-
-  <div className="flex items-center justify-end gap-5 mb-1">
-    
-    {/* Start Know More Button for more Hwo the competition works */}
-
-    {/* <button
+                {/* <button
       onClick={() => {
         // console.log("Know More clicked");
       }}
@@ -486,24 +482,30 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
       Know More
     </button> */}
 
-    {/* End  Know More Button for more Hwo the competition works */}
+                {/* End  Know More Button for more Hwo the competition works */}
 
-    <p className="text-gray-400 text-sm">Your Current Rank</p>
-  </div>
+                <p className="text-gray-400 text-sm">Your Current Rank</p>
+              </div>
 
-  <h2 className="text-3xl font-bold">
-    #{selectedBannerComp?._id ? (userCompStats[selectedBannerComp._id]?.rank || "-") : "-"}
-  </h2>
+              <h2 className="text-3xl font-bold">
+                #
+                {selectedBannerComp?._id
+                  ? userCompStats[selectedBannerComp._id]?.rank || "-"
+                  : "-"}
+              </h2>
 
-  <p className="text-gray-400 text-sm mt-3">Your Profit</p>
-  <p className="text-blue-600 text-lg font-semibold">
-    ${selectedBannerComp?._id ? (userCompStats[selectedBannerComp._id]?.profit || 0).toFixed(2) : "0.00"}
-  </p>
-
-</div>
-
-  </div>
-</div>
+              <p className="text-gray-400 text-sm mt-3">Your Profit</p>
+              <p className="text-blue-600 text-lg font-semibold">
+                $
+                {selectedBannerComp?._id
+                  ? (
+                      userCompStats[selectedBannerComp._id]?.profit || 0
+                    ).toFixed(2)
+                  : "0.00"}
+              </p>
+            </div>
+          </div>
+        </div>
 
         {/* STATS */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -614,9 +616,9 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                   <div
                     key={comp._id}
                     onClick={() => {
-                    setSelectedBannerComp(comp);
-                    setSelectedCompId(comp._id);
-                  }}
+                      setSelectedBannerComp(comp);
+                      setSelectedCompId(comp._id);
+                    }}
                     className="flex flex-col gap-6 rounded-xl border border-gray-200 shadow-sm py-6 bg-white"
                   >
                     <div className="px-6 pt-6">
@@ -652,7 +654,6 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                               </span>
                             </div>
 
-
                             <div className="flex items-center gap-1 text-sm">
                               <DollarSign className="h-4 w-4 text-green-500" />
                               <span className="text-gray-600">
@@ -668,7 +669,6 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                               </span>
                             </div>
 
-
                             {/* ðŸ“… Start Date */}
                             <div className="flex items-center gap-1 text-sm">
                               <Clock className="h-4 w-4 text-gray-400" />
@@ -681,7 +681,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
 
                         {/* RIGHT */}
                         <div className="flex items-center gap-4">
-                           <div className="text-right">
+                          <div className="text-right">
                             <p className="text-sm text-gray-400">Your Rank</p>
                             <p className="text-xl font-bold text-gray-800">
                               #{userCompStats[comp._id]?.rank || "-"}
@@ -936,7 +936,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                       <th className="text-left p-2">ROI</th>
                     </tr>
                   </thead>
-                          {/* Body */}
+                  {/* Body */}
                   <tbody>
                     {leaderboard.slice(0, 10).map((user) => (
                       <tr
@@ -957,13 +957,13 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                           ${user.initialDeposit?.toFixed(2)}
                         </td>
 
-                        <td className="p-2">
-                          ${user.equity?.toFixed(2)}
-                        </td>
+                        <td className="p-2">${user.equity?.toFixed(2)}</td>
 
                         <td
                           className={`p-2 font-medium ${
-                            user.profitLoss >= 0 ? "text-green-500" : "text-red-500"
+                            user.profitLoss >= 0
+                              ? "text-green-500"
+                              : "text-red-500"
                           }`}
                         >
                           ${user.profitLoss?.toFixed(2)}
@@ -993,37 +993,35 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
             <div className="space-y-4">
               {/* CARD 1 */}
               <div className="space-y-4">
-  {filteredCompetitions.map((comp) => (
-    <div
-      key={comp._id}
-      onClick={() => setSelectedCompId(comp._id)}
-      className="flex flex-col gap-6 rounded-xl border border-gray-200 shadow-sm py-6 bg-white"
-    >
-      <div className="px-6 pt-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                {filteredCompetitions.map((comp) => (
+                  <div
+                    key={comp._id}
+                    onClick={() => setSelectedCompId(comp._id)}
+                    className="flex flex-col gap-6 rounded-xl border border-gray-200 shadow-sm py-6 bg-white"
+                  >
+                    <div className="px-6 pt-6">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        {/* LEFT */}
+                        <div className="space-y-1">
+                          {/* ðŸ”¥ NAME */}
+                          <h3 className="font-semibold text-gray-800">
+                            {comp.competitionName}
+                          </h3>
 
-          {/* LEFT */}
-          <div className="space-y-1">
-            {/* ðŸ”¥ NAME */}
-            <h3 className="font-semibold text-gray-800">
-              {comp.competitionName}
-            </h3>
+                          {/* ðŸ”¥ DESCRIPTION */}
+                          <p className="text-sm text-gray-400">
+                            {comp.description || "Trading competition"}
+                          </p>
 
-            {/* ðŸ”¥ DESCRIPTION */}
-            <p className="text-sm text-gray-400">
-              {comp.description || "Trading competition"}
-            </p>
-
-            {/* ðŸ”¥ DETAILS */}
-            <div className="flex items-center gap-4 pt-1">
-
-              {/* ðŸ’° PRIZE */}
-              <div className="flex items-center gap-1 text-sm">
-                <Trophy className="h-4 w-4 text-yellow-500" />
-                <span className="text-black">
-                  ${comp.totalPrizePool}
-                </span>
-              </div>
+                          {/* ðŸ”¥ DETAILS */}
+                          <div className="flex items-center gap-4 pt-1">
+                            {/* ðŸ’° PRIZE */}
+                            <div className="flex items-center gap-1 text-sm">
+                              <Trophy className="h-4 w-4 text-yellow-500" />
+                              <span className="text-black">
+                                ${comp.totalPrizePool}
+                              </span>
+                            </div>
 
                             <div className="flex items-center gap-1 text-sm">
                               <DollarSign className="h-4 w-4 text-green-500" />
@@ -1032,139 +1030,128 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
                               </span>
                             </div>
 
-              {/* ðŸ“… START DATE */}
-              <div className="flex items-center gap-1 text-sm">
-                <Clock className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-400">
-                  Starts{" "}
-                  {new Date(comp.startDate).toLocaleDateString()}
-                </span>
+                            {/* ðŸ“… START DATE */}
+                            <div className="flex items-center gap-1 text-sm">
+                              <Clock className="h-4 w-4 text-gray-400" />
+                              <span className="text-gray-400">
+                                Starts{" "}
+                                {new Date(comp.startDate).toLocaleDateString()}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1 text-sm">
+                              {/* <Clock className="h-4 w-4 text-gray-400" /> */}
+                              <span className="text-gray-400">
+                                {/* {new Date(comp.startDate).toLocaleDateString()} */}
+                                {comp.competitionStatus === "upcoming"
+                                  ? getCountdown(comp.startDate)
+                                  : "-"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* RIGHT BUTTON */}
+                        <button
+                          onClick={() => openJoinDialog(comp._id)}
+                          disabled={joinedCompetitions.includes(comp._id)}
+                          className={`px-4 py-2 rounded-md text-sm font-medium ${
+                            joinedCompetitions.includes(comp._id)
+                              ? "bg-blue-500 hover:bg-blue-700 text-white"
+                              : "bg-blue-500 hover:bg-blue-700 text-white"
+                          }`}
+                        >
+                          {joinedCompetitions.includes(comp._id)
+                            ? "Joined"
+                            : "Register Now"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-
-              <div className="flex items-center gap-1 text-sm">
-                {/* <Clock className="h-4 w-4 text-gray-400" /> */}
-                <span className="text-gray-400">
-                  {/* {new Date(comp.startDate).toLocaleDateString()} */}
-                  {comp.competitionStatus==="upcoming" 
-                    ? getCountdown(comp.startDate)
-                     : "-"}
-                </span>
-              </div>
-
-
-            </div>
-          </div>
-
-          {/* RIGHT BUTTON */}
-          <button
-            onClick={() => openJoinDialog(comp._id)}
-            disabled={joinedCompetitions.includes(comp._id)}
-            className={`px-4 py-2 rounded-md text-sm font-medium ${
-              joinedCompetitions.includes(comp._id)
-                ? "bg-blue-500 hover:bg-blue-700 text-white"
-                : "bg-blue-500 hover:bg-blue-700 text-white"
-            }`}
-          >
-            {joinedCompetitions.includes(comp._id)
-              ? "Joined"
-              : "Register Now"}
-          </button>
-
-        </div>
-      </div>
-    </div>
-  ))}
-</div>
-
             </div>
 
+            {successDialogOpen && enrollmentData && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+                <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[380px]">
+                  <h2 className="text-xl font-bold text-green-600 mb-4">
+                    ðŸŽ‰ Congratulations!
+                  </h2>
 
-          {successDialogOpen && enrollmentData && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-              
-              <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[380px]">
-                
-                <h2 className="text-xl font-bold text-green-600 mb-4">
-                  ðŸŽ‰ Congratulations!
-                </h2>
-
-                <p className="text-gray-700 mb-4">
-                  You have successfully joined the competition.
-                </p>
-
-                {/* ðŸ”¥ USER DETAILS */}
-                <div className="text-left text-sm space-y-2 bg-gray-50 p-4 rounded-lg">
-                  
-                  <p><strong>Name:</strong> {enrollmentData.name}</p>
-
-                  <p><strong>Email:</strong> {enrollmentData.email}</p>
-
-                  <p><strong>Account No:</strong> {enrollmentData.accountNumber || "************"}</p>
-
-                  <p>
-                    <strong>Start Date:</strong>{" "}
-                    {new Date(enrollmentData.startDate).toLocaleDateString()}
+                  <p className="text-gray-700 mb-4">
+                    You have successfully joined the competition.
                   </p>
 
-                </div>
+                  {/* ðŸ”¥ USER DETAILS */}
+                  <div className="text-left text-sm space-y-2 bg-gray-50 p-4 rounded-lg">
+                    <p>
+                      <strong>Name:</strong> {enrollmentData.name}
+                    </p>
 
-                <button
-                  onClick={() => setSuccessDialogOpen(false)}
-                  className="mt-5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full"
-                >
-                  OK
-                </button>
+                    <p>
+                      <strong>Email:</strong> {enrollmentData.email}
+                    </p>
 
-              </div>
-            </div>
-          )}
+                    <p>
+                      <strong>Account No:</strong>{" "}
+                      {enrollmentData.accountNumber || "************"}
+                    </p>
 
+                    <p>
+                      <strong>Start Date:</strong>{" "}
+                      {new Date(enrollmentData.startDate).toLocaleDateString()}
+                    </p>
+                  </div>
 
-          {insufficientDialogOpen && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-              
-              <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[360px]">
-                
-                <h2 className="text-xl font-bold text-red-600 mb-4">
-                  ! Insufficient Balance
-                </h2>
-
-                <p className="text-gray-700 mb-4">
-                  You don't have enough balance to join this competition.
-                </p>
-
-                <p className="text-sm text-gray-500">
-                  Please add funds to your wallet and try again.
-                </p>
-
-                <div className="flex gap-3 mt-5">
-                  
-                  {/* Close Button */}
                   <button
-                    onClick={() => setInsufficientDialogOpen(false)}
-                    className="flex-1 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
+                    onClick={() => setSuccessDialogOpen(false)}
+                    className="mt-5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full"
                   >
-                    Cancel
+                    OK
                   </button>
-
-                  {/* Add Funds Button */}
-                  <button
-                    onClick={() => {
-                      setInsufficientDialogOpen(false);
-                      navigate("/wallet"); // ðŸ”¥ change route if needed
-                    }}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  >
-                    Add Funds
-                  </button>
-
                 </div>
-
               </div>
-            </div>
-          )}
-          
+            )}
+
+            {insufficientDialogOpen && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+                <div className="bg-white p-6 rounded-xl shadow-lg text-center w-[360px]">
+                  <h2 className="text-xl font-bold text-red-600 mb-4">
+                    ! Insufficient Balance
+                  </h2>
+
+                  <p className="text-gray-700 mb-4">
+                    You don't have enough balance to join this competition.
+                  </p>
+
+                  <p className="text-sm text-gray-500">
+                    Please add funds to your wallet and try again.
+                  </p>
+
+                  <div className="flex gap-3 mt-5">
+                    {/* Close Button */}
+                    <button
+                      onClick={() => setInsufficientDialogOpen(false)}
+                      className="flex-1 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
+
+                    {/* Add Funds Button */}
+                    <button
+                      onClick={() => {
+                        setInsufficientDialogOpen(false);
+                        navigate("/wallet"); // ðŸ”¥ change route if needed
+                      }}
+                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    >
+                      Add Funds
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* ðŸ”¥ LEADERBOARD HEADER */}
             {/* <div className="border border-gray-200 shadow-sm rounded-2xl p-5 bg-white">
@@ -1350,7 +1337,6 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
               </div>
             </div> */}
 
-           
             {/* <div className="rounded-xl border border-gray-200 bg-[linear-gradient(135deg,#ecfdf5,#ffffff,#d1fae5)] border border-green-200 p-3">
              
               <div className="mb-3 flex items-center justify-between">
@@ -1483,7 +1469,7 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         )}
 
         {/* PAST */}
-        
+
         {tab === "past" && (
           <div className="mt-6 space-y-6">
             {/* ðŸ”¥ COMPETITION LIST */}
@@ -1814,98 +1800,99 @@ const [insufficientDialogOpen, setInsufficientDialogOpen] = useState(false);
         <Footer />
       </div>
 
-{/* RULES DIALOG */}
-{openRules && (
-  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-    
-    <div className="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-lg">
-      
-      {/* TITLE */}
-      <h2 className="text-xl font-bold text-center mb-4">
-        Trading Competition Rules
-      </h2>
+      {/* RULES DIALOG */}
+      {openRules && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-lg">
+            {/* TITLE */}
+            <h2 className="text-xl font-bold text-center mb-4">
+              Trading Competition Rules
+            </h2>
 
-      <hr />
+            <hr />
 
-      {/* CONTENT */}
-      <div className="mt-4 max-h-[400px] overflow-y-auto grid md:grid-cols-2 gap-6">
-        
-        {/* LEFT */}
-        <div className="bg-gray-50 border rounded-xl p-4">
-          <h3 className="font-semibold mb-3 text-lg text-red-500">Competition Rules</h3>
+            {/* CONTENT */}
+            <div className="mt-4 max-h-[400px] overflow-y-auto grid md:grid-cols-2 gap-6">
+              {/* LEFT */}
+              <div className="bg-gray-50 border rounded-xl p-4">
+                <h3 className="font-semibold mb-3 text-lg text-red-500">
+                  Competition Rules
+                </h3>
 
-          <ul className="text-sm text-gray-600 space-y-1">
-            {[
-              "Participants must have a registered account",
-              "Only one competition account per user",
-              "All traders start with same balance",
-              "Ranking based on highest ROI",
-              "Minimum number of trades required",
-              "Drawdown limits apply",
-              "Leaderboard updates automatically",
-              "KYC required for winners",
-              "Organizer may update rules anytime"
-            ].map((rule, i) => (
-              <li className="font-bold" key={i}>•  {rule}</li>
-            ))}
-          </ul>
+                <ul className="text-sm text-gray-600 space-y-1">
+                  {[
+                    "Participants must have a registered account",
+                    "Only one competition account per user",
+                    "All traders start with same balance",
+                    "Ranking based on highest ROI",
+                    "Minimum number of trades required",
+                    "Drawdown limits apply",
+                    "Leaderboard updates automatically",
+                    "KYC required for winners",
+                    "Organizer may update rules anytime",
+                  ].map((rule, i) => (
+                    <li className="font-bold" key={i}>
+                      • {rule}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* RIGHT */}
+              <div className="bg-gray-50 border rounded-xl p-4">
+                <h3 className="font-semibold mb-3 text-lg text-red-500">
+                  Anti-Cheating Rules
+                </h3>
+
+                <ul className="text-sm text-gray-600 space-y-1">
+                  {[
+                    "Arbitrage trading not allowed",
+                    "Multiple accounts forbidden",
+                    "Copy trading not allowed",
+                    "Collusion prohibited",
+                    "Bug exploitation = disqualification",
+                    "Suspicious activity may remove user",
+                  ].map((rule, i) => (
+                    <li className="font-bold" key={i}>
+                      • {rule}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* TERMS */}
+            <div className="mt-4 bg-blue-50 p-3 rounded-lg">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={agreeTerms}
+                  onChange={(e) => setAgreeTerms(e.target.checked)}
+                />
+                I agree to the competition terms and regulations
+              </label>
+            </div>
+
+            {/* BUTTONS */}
+            <div className="flex justify-end gap-3 mt-5">
+              <button
+                onClick={() => setOpenRules(false)}
+                className="px-4 py-2 border rounded-md"
+              >
+                Cancel
+              </button>
+
+              <button
+                disabled={!agreeTerms || loading}
+                onClick={confirmJoinCompetition}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50"
+              >
+                {loading ? "Joining..." : "Join Competition"}
+              </button>
+            </div>
+          </div>
         </div>
-
-        {/* RIGHT */}
-        <div className="bg-gray-50 border rounded-xl p-4">
-          <h3 className="font-semibold mb-3 text-lg text-red-500">
-            Anti-Cheating Rules
-          </h3>
-
-          <ul className="text-sm text-gray-600 space-y-1">
-            {[
-              "Arbitrage trading not allowed",
-              "Multiple accounts forbidden",
-              "Copy trading not allowed",
-              "Collusion prohibited",
-              "Bug exploitation = disqualification",
-              "Suspicious activity may remove user"
-            ].map((rule, i) => (
-              <li className="font-bold" key={i}>•  {rule}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* TERMS */}
-      <div className="mt-4 bg-blue-50 p-3 rounded-lg">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={agreeTerms}
-            onChange={(e) => setAgreeTerms(e.target.checked)}
-          />
-          I agree to the competition terms and regulations
-        </label>
-      </div>
-
-      {/* BUTTONS */}
-      <div className="flex justify-end gap-3 mt-5">
-        <button
-          onClick={() => setOpenRules(false)}
-          className="px-4 py-2 border rounded-md"
-        >
-          Cancel
-        </button>
-
-        <button
-          disabled={!agreeTerms || loading}
-          onClick={confirmJoinCompetition}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50"
-        >
-          {loading ? "Joining..." : "Join Competition"}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+      )}
     </div>
   );
 }
-
-

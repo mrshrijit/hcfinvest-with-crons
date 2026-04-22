@@ -1,4 +1,4 @@
-import mongoose from 'mongoose'
+/* import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 
 const userSchema = new mongoose.Schema({
@@ -201,3 +201,242 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 }
 
 export default mongoose.model('User', userSchema)
+ */
+
+
+
+
+// UserModel.js
+
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+
+const userSchema = new mongoose.Schema({
+  uniqueUserId: {
+    type: Number,
+    unique: true,
+    required: true,
+    index: true,
+  },
+  firstName: {
+    type: String,
+    required: [true, "Name is required"],
+    trim: true,
+  },
+  email: {
+    type: String,
+    required: [true, "Email is required"],
+    unique: true,
+    lowercase: true,
+    trim: true,
+  },
+  phone: {
+    type: String,
+    trim: true,
+  },
+  countryCode: {
+    type: String,
+    default: "+1",
+  },
+  country: {
+    type: String,
+    trim: true,
+  },
+  countryFlag: {
+    type: String,
+    trim: true,
+  },
+  password: {
+    type: String,
+    required: [true, "Password is required"],
+    minlength: 6,
+  },
+  walletBalance: {
+    type: Number,
+    default: 0,
+  },
+  isBlocked: {
+    type: Boolean,
+    default: false,
+  },
+  isBanned: {
+    type: Boolean,
+    default: false,
+  },
+  blockReason: {
+    type: String,
+    default: "",
+  },
+  banReason: {
+    type: String,
+    default: "",
+  },
+  emailVerified: {
+    type: Boolean,
+    default: false,
+  },
+  emailVerifiedAt: {
+    type: Date,
+  },
+  kycApproved: {
+    type: Boolean,
+    default: false,
+  },
+
+  // IB (Introducing Broker) fields
+  isIB: {
+    type: Boolean,
+    default: false,
+  },
+  ibStatus: {
+    type: String,
+    enum: ["PENDING", "ACTIVE", "BLOCKED", null],
+    default: null,
+  },
+  ibPlanId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "IBPlan",
+    default: null,
+  },
+  referralCode: {
+    type: String,
+    default: null,
+  },
+  parentIBId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
+  },
+  ibLevel: {
+    type: Number,
+    default: 0,
+  },
+  ibLevelId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "IBLevel",
+    default: null,
+  },
+  ibLevelOrder: {
+    type: Number,
+    default: 1,
+  },
+  autoUpgradeEnabled: {
+    type: Boolean,
+    default: true,
+  },
+  ibCommissionOverride: {
+    enabled: { type: Boolean, default: false },
+    commissionType: {
+      type: String,
+      enum: ["PER_LOT", "PERCENT"],
+      default: "PER_LOT",
+    },
+    levels: {
+      level1: { type: Number, default: 0 },
+      level2: { type: Number, default: 0 },
+      level3: { type: Number, default: 0 },
+      level4: { type: Number, default: 0 },
+      level5: { type: Number, default: 0 },
+    },
+    updatedAt: { type: Date, default: null },
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Admin",
+      default: null,
+    },
+    notes: { type: String, default: "" },
+  },
+  referredBy: {
+    type: String,
+    default: null,
+  },
+
+  // Assigned Admin (for multi-admin system)
+  assignedAdmin: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Admin",
+    default: null,
+  },
+  adminUrlSlug: {
+    type: String,
+    default: null,
+  },
+
+  // Bank Details for Withdrawals
+  bankDetails: {
+    bankName: { type: String, default: "" },
+    accountNumber: { type: String, default: "" },
+    accountHolderName: { type: String, default: "" },
+    ifscCode: { type: String, default: "" },
+    branchName: { type: String, default: "" },
+  },
+  upiId: {
+    type: String,
+    default: "",
+  },
+
+  // Starred trading instruments personalization
+  favoriteInstruments: {
+    type: [String],
+    default: [],
+  },
+
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+  passwordChangedAt: {
+    type: Date,
+    default: null,
+  },
+});
+
+// Hash password before saving
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  // Set passwordChangedAt when password is modified
+  this.passwordChangedAt = new Date();
+  next();
+});
+
+// Compare password method
+userSchema.methods.comparePassword = async function (candidatePassword) {
+  return await bcrypt.compare(candidatePassword, this.password);
+};
+
+// 🔹 AUTO-GENERATE uniqueUserId
+userSchema.pre("validate", async function (next) {
+  // If already exists, skip
+  if (this.uniqueUserId) return next();
+
+  try {
+    let isUnique = false;
+    let generatedId;
+
+    while (!isUnique) {
+      // 5-digit random number
+      generatedId = Math.floor(10000 + Math.random() * 90000);
+
+      const existing = await mongoose
+        .model("User")
+        .findOne({
+          uniqueUserId: generatedId,
+        })
+        .lean();
+
+      if (!existing) {
+        isUnique = true;
+      }
+    }
+
+    this.uniqueUserId = generatedId;
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default mongoose.model("User", userSchema);
+
+

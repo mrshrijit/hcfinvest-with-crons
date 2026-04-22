@@ -1,3 +1,5 @@
+// MarketInsights.jsx
+
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { 
@@ -33,6 +35,17 @@ const MarketInsights = () => {
   const [alerts, setAlerts] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const { sidebarExpanded } = useSidebar();
+
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
+
+useEffect(() => {
+  const handleResize = () => {
+    setIsDesktop(window.innerWidth >= 1024);
+  };
+
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
 
   const currencies = ['All', 'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
   const impacts = ['All', 'High', 'Medium', 'Low'];
@@ -128,9 +141,18 @@ const MarketInsights = () => {
 
   return (
     <div className="flex bg-[#F8FAFC] min-h-screen text-slate-700">
-      <Sidebar activeMenu="Analytics" />
+      <Sidebar />
       
-      <div className={`flex-1 overflow-y-auto p-4 md:p-8 transition-all duration-300 ${sidebarExpanded ? "ml-[280px]" : "ml-[64px]"}`}>
+      <div
+  className={`flex-1 overflow-y-auto p-6 transition-all duration-300 
+  ${
+    isDesktop
+      ? sidebarExpanded
+        ? "ml-[280px]"
+        : "ml-[64px]"
+      : "ml-0"
+  }`}
+>
         <NavbarClient title="Market Intelligence" subtitle="Real-time global data and financial wire" />
 
         <div className="mt-6 flex flex-col gap-6 max-w-[1500px]">
