@@ -72,12 +72,21 @@ const userSchema = new mongoose.Schema({
   ibPlanId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'IBPlan',
-    default: null
+    default: null,
+    index: true
+  },
+
+  ibPath: {
+    type: String,
+    default: null,
+    index: true
   },
   referralCode: {
     type: String,
-    default: null
+    default: null,
+    index: true
   },
+
   parentIBId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -151,6 +160,12 @@ const userSchema = new mongoose.Schema({
   favoriteInstruments: {
     type: [String],
     default: []
+  },
+
+  notificationPreferences: {
+    commissions: { type: Boolean, default: true },
+    newReferrals: { type: Boolean, default: true },
+    marketing: { type: Boolean, default: false }
   },
   
   createdAt: {

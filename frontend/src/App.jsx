@@ -256,6 +256,25 @@ import Admin_Set_Withdrable_Limit from "./pages/Admin_Set_Withdrable.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import { logout } from "./utils/auth";
+import IBRequestsPage from "./modules/ib/pages/IBRequestsPage";
+import IBPlansPage from "./modules/ib/pages/IBPlansPage";
+import IBClientsPage from "./modules/ib/pages/IBClientsPage";
+import DynamicGroupsPage from "./modules/ib/pages/DynamicGroupsPage";
+import PrivateDealsPage from "./modules/ib/pages/PrivateDealsPage";
+import PrivateAssignmentsPage from "./modules/ib/pages/PrivateAssignmentsPage";
+import IBDashboard from "./modules/ib/pages/IBDashboard";
+import ReferralPage from "./modules/ib/pages/ReferralPage";
+import AnalyticsPage from "./modules/ib/pages/AnalyticsPage";
+import DownlinePage from "./modules/ib/pages/DownlinePage";
+import IBProfilePage from "./modules/ib/pages/IBProfilePage";
+import TransactionsPage from "./modules/ib/pages/TransactionsPage";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+
+
+
+
 
 // ðŸ›¡ï¸ Guard to restrict admin access to admin.hcfinvest.com
 const AdminHostGuard = ({ children }) => {
@@ -313,6 +332,7 @@ const SessionMonitor = () => {
 function App() {
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ToastContainer position="top-right" theme="dark" />
       <SessionMonitor />
       <Routes>
         <Route path="/" element={<Signup />} />
@@ -332,8 +352,15 @@ function App() {
         <Route path="/orders" element={<ProtectedRoute><OrderBook /></ProtectedRoute>} />
         <Route path="/trade/:accountId" element={<ProtectedRoute><TradingPage /></ProtectedRoute>} />
         <Route path="/copytrade" element={<ProtectedRoute><CopyTradePage /></ProtectedRoute>} />
-        <Route path="/ib" element={<ProtectedRoute><IBPage /></ProtectedRoute>} />
+        <Route path="/ib" element={<ProtectedRoute><IBDashboard /></ProtectedRoute>} />
+        <Route path="/ib/dashboard" element={<ProtectedRoute><IBDashboard /></ProtectedRoute>} />
+        <Route path="/ib/referral" element={<ProtectedRoute><ReferralPage /></ProtectedRoute>} />
+        <Route path="/ib/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
+        <Route path="/ib/downline" element={<ProtectedRoute><DownlinePage /></ProtectedRoute>} />
+        <Route path="/ib/transactions" element={<ProtectedRoute><TransactionsPage /></ProtectedRoute>} />
+        <Route path="/ib/profile" element={<ProtectedRoute><IBProfilePage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+
         <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
         <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
 
@@ -476,6 +503,70 @@ function App() {
             </AdminHostGuard>
           }
         />
+        <Route
+          path="/admin/ib/requests"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <IBRequestsPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+        <Route
+          path="/admin/ib/plans"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <IBPlansPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+        <Route
+          path="/admin/ib/clients"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <IBClientsPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+        <Route
+          path="/admin/ib/rules"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <DynamicGroupsPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+        <Route
+          path="/admin/ib/private-deals"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <PrivateDealsPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+        <Route
+          path="/admin/ib/private-assignments"
+          element={
+            <AdminHostGuard>
+              <AdminProtectedRoute>
+                <PrivateAssignmentsPage />
+              </AdminProtectedRoute>
+            </AdminHostGuard>
+          }
+        />
+
+
+
+
         <Route
           path="/admin/forex-charges"
           element={

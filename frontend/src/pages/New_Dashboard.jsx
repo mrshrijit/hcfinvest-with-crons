@@ -1680,16 +1680,8 @@ const defaultBanner = [
   };
 
   useEffect(() => {
-    console.log("Banners:", banners.length);
-  }, [banners]);
-
-  useEffect(() => {
     setCurrent(0);
   }, [banners]);
-
-  useEffect(() => {
-    console.log("Current Slide:", current);
-  }, [current]);
 
   useEffect(() => {
     if (userAccounts.length > 0) {
@@ -1844,7 +1836,7 @@ const defaultBanner = [
         setBanners(data.data);
       }
     } catch (err) {
-      console.log(err);
+      // silently handle banner fetch failure
     } finally {
       setLoading(false);
     }

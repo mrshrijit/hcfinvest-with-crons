@@ -260,10 +260,21 @@ const AdminLayout = ({ children, title, subtitle }) => {
   const menuItems = [
     { name: 'Overview Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
     { name: 'User Management', icon: Users, path: '/admin/users' },
+    { 
+      name: 'IB Management', 
+      icon: UserCog, 
+      id: 'ib',
+      subItems: [
+        { name: 'Partner Network', path: '/admin/ib/clients' },
+        { name: 'Partner Requests', path: '/admin/ib/requests' },
+        { name: 'Commission Plans', path: '/admin/ib/plans' },
+        { name: 'Private Deals', path: '/admin/ib/private-deals' },
+        { name: 'Legacy Panel', path: '/admin/ib-management' },
+      ]
+    },
     { name: 'Trade Management', icon: TrendingUp, path: '/admin/trades' },
     { name: 'Fund Management', icon: Wallet, path: '/admin/funds' },
     { name: 'Bank Settings', icon: Building2, path: '/admin/bank-settings' },
-    { name: 'IB Management', icon: UserCog, path: '/admin/ib-management' },
     { name: 'Forex Charges', icon: DollarSign, path: '/admin/forex-charges' },
     { name: 'Earnings Report', icon: TrendingUp, path: '/admin/earnings' },
     { name: 'Copy Trade Management', icon: Copy, path: '/admin/copy-trade' },
@@ -271,7 +282,6 @@ const AdminLayout = ({ children, title, subtitle }) => {
     { name: 'Account Types', icon: CreditCard, path: '/admin/account-types' },
     { name: 'Theme Settings', icon: Palette, path: '/admin/theme' },
     { name: 'Banner Management', icon: Image, path: '/admin/banners' },
-    // { name: 'Carousel Management', icon: Images, path: '/admin/carousel' },
     { name: 'Competitions', icon: MdLeaderboard, path: '/admin/competition' },
     { name: 'Email Management', icon: Mail, path: '/admin/email' },
     { name: 'Email Logs', icon: Mail, path: '/admin/email-logs' },
@@ -279,11 +289,8 @@ const AdminLayout = ({ children, title, subtitle }) => {
     { name: 'Admin Management', icon: Shield, path: '/admin/admin-management' },
     { name: 'KYC Verification', icon: FileCheck, path: '/admin/kyc' },
     { name: 'Support Tickets', icon: HeadphonesIcon, path: '/admin/support' },
-  
     { name: 'Announcement Managment', icon: Megaphone, path: '/admin/announcement' },
-
     { name: 'Set Withdrawable Limit', icon: MdMoney, path: '/admin/set-withdrable-limit' },
-
   ]
 
   useEffect(() => {
@@ -294,6 +301,32 @@ const AdminLayout = ({ children, title, subtitle }) => {
       navigate('/admin')
     }
   }, [navigate])
+
+  // Sanket v2.0 - Auto-expand sidebar groups if they contain the active child route
+  useEffect(() => {
+    const findAndExpandSection = () => {
+      const currentPath = location.pathname;
+      const sectionsToExpand = {};
+
+      menuItems.forEach(item => {
+        if (item.subItems) {
+          const hasActiveChild = item.subItems.some(sub => sub.path === currentPath);
+          if (hasActiveChild && item.id) {
+            sectionsToExpand[item.id] = true;
+          }
+        }
+      });
+
+      if (Object.keys(sectionsToExpand).length > 0) {
+        setExpandedSections(prev => ({
+          ...prev,
+          ...sectionsToExpand
+        }));
+      }
+    };
+
+    findAndExpandSection();
+  }, [location.pathname]); // Re-run when navigation occurs
 
   const handleLogout = () => {
     localStorage.removeItem('adminToken')
@@ -364,27 +397,69 @@ const AdminLayout = ({ children, title, subtitle }) => {
           </button>
         </div>
 
-        {/* Menu */}
         <nav className="flex-1 px-3 py-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200">
           {menuItems.map((item) => (
-            <button
-              key={item.name}
-              onClick={() => {
-                navigate(item.path)
-                setMobileMenuOpen(false)
-              }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl mb-1.5 transition-all duration-200 ${
-                isActive(item.path)
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-200 border border-blue-500' 
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
-              }`}
-              title={!sidebarExpanded ? item.name : ''}
-            >
-              <item.icon size={20} className={`${isActive(item.path) ? 'text-white' : 'text-slate-400'} flex-shrink-0`} />
-              {sidebarExpanded && (
-                <span className="text-sm font-semibold tracking-wide whitespace-nowrap truncate">{item.name}</span>
+            <div key={item.name} className="mb-1.5">
+              {item.subItems ? (
+                <div>
+                  <button
+                    onClick={() => toggleSection(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                      item.subItems.some(sub => isActive(sub.path))
+                        ? 'bg-blue-50 text-blue-700 font-bold border border-blue-100'
+                        : 'text-slate-500 hover:bg-slate-50 border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <item.icon size={20} className={item.subItems.some(sub => isActive(sub.path)) ? 'text-blue-600' : 'text-slate-400'} />
+                      {sidebarExpanded && <span className="text-sm tracking-wide">{item.name}</span>}
+                    </div>
+                    {sidebarExpanded && (
+                      expandedSections[item.id] ? <ChevronDown size={14} /> : <ChevronRight size={14} />
+                    )}
+                  </button>
+                  
+                  {expandedSections[item.id] && sidebarExpanded && (
+                    <div className="mt-1 ml-4 pl-4 border-l border-slate-100 space-y-1">
+                      {item.subItems.map(sub => (
+                        <button
+                          key={sub.name}
+                          onClick={() => {
+                            navigate(sub.path)
+                            setMobileMenuOpen(false)
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                            isActive(sub.path)
+                              ? 'text-blue-600 bg-blue-50'
+                              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                          }`}
+                        >
+                          {sub.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    navigate(item.path)
+                    setMobileMenuOpen(false)
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                    isActive(item.path)
+                      ? 'bg-blue-600 text-white shadow-md shadow-blue-200 border border-blue-500' 
+                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                  }`}
+                  title={!sidebarExpanded ? item.name : ''}
+                >
+                  <item.icon size={20} className={`${isActive(item.path) ? 'text-white' : 'text-slate-400'} flex-shrink-0`} />
+                  {sidebarExpanded && (
+                    <span className="text-sm font-semibold tracking-wide whitespace-nowrap truncate">{item.name}</span>
+                  )}
+                </button>
               )}
-            </button>
+            </div>
           ))}
         </nav>
 

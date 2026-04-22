@@ -1,7 +1,7 @@
 import User from '../models/User.js'
-import IBPlan from '../models/IBPlanNew.js'
-import IBCommission from '../models/IBCommissionNew.js'
-import IBWallet from '../models/IBWallet.js'
+import IBPlan from '../modules/ib/models/IBPlan.js'
+import IBCommission from '../modules/ib/models/IBCommission.js'
+import IBWallet from '../modules/ib/models/IBWallet.js'
 import IBLevel from '../models/IBLevel.js'
 
 class IBEngine {

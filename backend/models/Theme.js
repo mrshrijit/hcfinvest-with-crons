@@ -98,4 +98,6 @@ themeSchema.statics.getActiveTheme = async function() {
   return theme
 }
 
-export default mongoose.model('Theme', themeSchema)
+const Theme = mongoose.models.Theme || mongoose.model('Theme', themeSchema);
+
+export default Theme;

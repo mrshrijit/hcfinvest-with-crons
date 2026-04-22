@@ -8,7 +8,8 @@ import Charges from '../models/Charges.js'
 import TradeSettings from '../models/TradeSettings.js'
 import MasterTrader from '../models/MasterTrader.js'
 import AdminLog from '../models/AdminLog.js'
-import ibEngine from './ibEngineNew.js'
+import { addCommissionJob } from '../modules/ib/services/ibQueue.js'
+
 
 class TradeEngine {
   constructor() {
@@ -459,13 +460,26 @@ class TradeEngine {
       })
     }
 
-    // Process IB commission for this trade (proportional for partial close)
+    // Process IB commission via Async queue (Non-blocking)
     try {
-      // Pass the quantity closed to the IB engine if it supports it
-      await ibEngine.processTradeCommission(finalTradeForResponse)
+      const TradingAccount = (await import('../models/TradingAccount.js')).default
+      const tAcc = await TradingAccount.findById(finalTradeForResponse.tradingAccountId).populate('accountTypeId')
+      
+      // Ignore demo accounts as per security rules
+      if (!tAcc?.isDemo) {
+        await addCommissionJob({
+          tradeId: finalTradeForResponse._id.toString(),
+          userId: finalTradeForResponse.userId,
+          symbol: finalTradeForResponse.symbol,
+          group: tAcc?.accountTypeId?.name || 'STANDARD',
+          lot: finalTradeForResponse.quantity,
+          volume: finalTradeForResponse.quantity * (finalTradeForResponse.contractSize || 100000) * (finalTradeForResponse.openPrice || 1)
+        });
+      }
     } catch (ibError) {
-      console.error('Error processing IB commission:', ibError)
+      console.error('Error enqueuing IB commission:', ibError)
     }
+
 
     // Close follower trades if this is a master trade
     // This ensures SL/TP triggered closes also propagate to followers

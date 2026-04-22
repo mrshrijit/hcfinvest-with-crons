@@ -129,4 +129,6 @@ ibLevelSchema.statics.initializeDefaultLevels = async function() {
   }
 }
 
-export default mongoose.model('IBLevel', ibLevelSchema)
+const IBLevel = mongoose.models.IBLevel || mongoose.model('IBLevel', ibLevelSchema);
+
+export default IBLevel;

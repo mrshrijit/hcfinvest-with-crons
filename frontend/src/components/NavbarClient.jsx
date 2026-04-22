@@ -1,4 +1,4 @@
-﻿// NavbarClient.jsx
+// NavbarClient.jsx
 
 // import { User, LogOut, Bell, Megaphone } from "lucide-react";
 // import { useNavigate } from "react-router-dom";
@@ -390,7 +390,7 @@ const fetchNotifications = async () => {
         }
       }
     } catch (error) {
-      console.log("Error fetching announcements", error);
+      // silently handle announcement fetch failure
     }
   };
 
@@ -455,13 +455,10 @@ const fetchNotifications = async () => {
  */
 
     newSocket.on("connect", () => {
-      console.log("✅ Connected:", newSocket.id);
       newSocket.emit("joinUserRoom", user._id);
     });
 
-    // ✅ CORRECT PLACE
     newSocket.on("newAnnouncement", (data) => {
-      console.log("📢 REALTIME RECEIVED:", data);
 
       setAnnouncements((prev) => {
         if (prev.find((a) => a._id === data._id)) return prev;
@@ -477,13 +474,11 @@ const fetchNotifications = async () => {
       }
     });
 
-    // ✅ DEBUG CONFIRMATION (VERY IMPORTANT)
-    newSocket.on("connect_error", (err) => {
-      console.log("❌ Socket error:", err.message);
+    newSocket.on("connect_error", () => {
+      // socket connection failed — reconnection is automatic
     });
 
     newSocket.on("newNotification", (data) => {
-      console.log("🔔 RECEIVED:", data);
 
       setNotifications((prev) => {
         if (prev.find((n) => n._id === data._id)) return prev;

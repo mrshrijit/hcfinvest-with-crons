@@ -43,51 +43,81 @@ const Sidebar = ({ activeMenu = "Dashboard" }) => {
     navigate("/user/login");
   };
 
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    if (path === '/dashboard') return location.pathname === '/dashboard';
+    return location.pathname.startsWith(path);
+  };
+
   return (
-<aside
-  className={`${
-    sidebarExpanded ? "w-[280px]" : "w-[64px]"
-  } fixed top-0 left-0 h-screen bg-white border-r border-gray-200 flex flex-col transition-all duration-300`}
->
+    <aside
+      className={`${
+        sidebarExpanded ? "w-[280px]" : "w-[64px]"
+      } fixed top-0 left-0 h-screen bg-white border-r border-gray-200 flex flex-col transition-all duration-300 z-50`}
+    >
       {/* TOP SECTION */}
-      <div className="flex items-center justify-between p-4 border-b h-24">
+      <div className="flex items-center justify-between p-4 border-b h-20">
+        {/* LOGO */}
+        <div className="flex items-center gap-3 overflow-hidden">
+          {sidebarExpanded && (
+            <img
+              src="/sidebarlogo.jpeg"
+              alt="HCFinvest"
+              className="h-8 w-auto object-contain transition-all duration-300 transform scale-110"
+            />
+          )}
+        </div>
 
-        {/* 🔥 LOGO (ONLY WHEN EXPANDED) */}
-    {sidebarExpanded && (
-      <img
-        src="/sidebarlogo.jpeg"
-        alt="logo"
-        className="h-8 object-contain "
-      />
-
-      
-    )}
-
-            <button
+        <button
           onClick={toggleSidebar}
-          className="p-2 hover:bg-gray-100 rounded "
+          className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-500 hover:text-blue-600"
+          aria-label="Toggle Sidebar"
         >
-          <Menu size={25} />
+          <Menu size={20} />
         </button>
       </div>
 
       {/* MENU */}
-      <nav className="flex-1 p-3 space-y-2">
-        {menuItems.map((item) => (
-          <button
-            key={item.name}
-            onClick={() => navigate(item.path)}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${
-              location.pathname === item.path
-                ? "bg-blue-50 text-blue-600"
-                : "text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            <item.icon size={18} />
-            {sidebarExpanded && <span>{item.name}</span>}
-          </button>
-        ))}
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
+        {menuItems.map((item) => {
+          const active = isActive(item.path);
+          return (
+            <button
+              key={item.name}
+              onClick={() => navigate(item.path)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
+                active
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-200 font-semibold"
+                  : "text-gray-500 hover:bg-blue-50 hover:text-blue-600"
+              }`}
+            >
+              <item.icon 
+                size={18} 
+                className={`transition-colors duration-200 ${
+                  active ? "text-white" : "text-gray-400 group-hover:text-blue-500"
+                }`} 
+              />
+              {sidebarExpanded && (
+                <span className="text-sm whitespace-nowrap">{item.name}</span>
+              )}
+              {active && sidebarExpanded && (
+                <div className="ml-auto w-1.5 h-1.5 bg-white rounded-full shadow-inner" />
+              )}
+            </button>
+          );
+        })}
       </nav>
+
+      {/* LOGOUT / BOTTOM SECTION */}
+      <div className="p-4 border-t">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-600 transition-all duration-200 group"
+        >
+          <Menu size={18} className="rotate-180 text-gray-400 group-hover:text-red-500" />
+          {sidebarExpanded && <span className="text-sm font-medium">Logout</span>}
+        </button>
+      </div>
     </aside>
   );
 };

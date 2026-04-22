@@ -55,7 +55,9 @@
 // import candleEngine from './charting/CandleEngine.js';
 // import syncWorker   from './charting/SyncWorker.js';
 // import chartHistoryRoutes from './routes/chartHistory.js';
-// import deleteTradingAccountRoute from "./routes/deleteTradingAccountRoute.js";
+// import { startIBWorker } from './modules/ib/services/ibWorker.js';
+
+
 
 // const __filename = fileURLToPath(import.meta.url)
 // const __dirname = path.dirname(__filename)
@@ -450,6 +452,8 @@
 // app.use('/api/admin/trade', adminTradeRoutes)
 // app.use('/api/copy', copyTradingRoutes)
 // app.use('/api/ib', ibRoutes)
+// app.use('/api/modular-ib', modularIbRoutes)
+
 // app.use('/api/prop', propTradingRoutes)
 // app.use('/api/charges', chargesRoutes)
 // app.use('/api/prices', pricesRoutes)
@@ -605,6 +609,11 @@ import chartHistoryRoutes from "./routes/chartHistory.js";
 import withdrawLimitRoutes from "./routes/withdrawableLimitRoute.js";
 import deleteTradingAccountRoute from "./routes/deleteTradingAccountRoute.js";
 import mobileRoutes from "./routes/mobile/index.js";
+import modularIbRoutes from "./modules/ib/routes/ibRoutes.js";
+import { startIBWorker } from "./modules/ib/services/ibWorker.js";
+import ibRuleEngine from "./modules/ib/services/ibRuleEngine.js";
+
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1132,6 +1141,7 @@ app.use("/api/wallet-transfer", walletTransferRoutes);
 app.use("/api/admin/trade", adminTradeRoutes);
 app.use("/api/copy", copyTradingRoutes);
 app.use("/api/ib", ibRoutes);
+app.use("/api/modular-ib", modularIbRoutes);
 app.use("/api/prop", propTradingRoutes);
 app.use("/api/charges", chargesRoutes);
 app.use("/api/prices", pricesRoutes);
@@ -1192,6 +1202,22 @@ const PORT = process.env.PORT || 8080;
 
 httpServer.listen(PORT, "0.0.0.0", async () => {
   console.log(`Server running on port ${PORT}`);
+
+  // Initialize IB Rule Engine (In-memory cache)
+  await ibRuleEngine.init();
+
+  // Start IB Commission Worker (Async Queue)
+  // Initialize modular IB worker for background commissions
+  try {
+    startIBWorker(io);
+  } catch (err) {
+    console.error("[IB Worker] Could not start worker:", err.message);
+    if (err.message.includes("Redis version")) {
+      console.warn("[IB Worker] WARNING: Redis 5.0+ is required for BullMQ. Commissions will not process in background.");
+    }
+  }
+
+
 
   // Start XAUUSD streamer
   // streamer.startXAUUSDStreamer().catch(err => console.error('[Streamer] Error:', err.message));

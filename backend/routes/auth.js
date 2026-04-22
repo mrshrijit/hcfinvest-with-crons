@@ -5,6 +5,8 @@ import Admin from '../models/Admin.js'
 import EmailOTP from '../models/EmailOTP.js'
 import emailService from '../services/emailService.js'
 import crypto from 'crypto'
+import ibService from '../modules/ib/services/ibService.js'
+
 
 const router = express.Router()
 
@@ -76,6 +78,17 @@ router.post('/signup', async (req, res) => {
     if (assignedAdmin) {
       await Admin.findByIdAndUpdate(assignedAdmin, { $inc: { 'stats.totalUsers': 1 } })
     }
+
+    // NEW: Process IB Referral Logic
+    if (parentIBId) {
+      await ibService.processNewReferral(user._id, parentIBId);
+    } else if (assignedAdmin) {
+      // If direct signup without referral but under an admin slug
+      user.ibPath = `,${assignedAdmin},`;
+      user.ibLevel = 1;
+      await user.save();
+    }
+
 
     // Generate token
     const token = generateToken(user._id)
@@ -211,6 +224,16 @@ router.post('/signup/verify-otp', async (req, res) => {
     if (assignedAdmin) {
       await Admin.findByIdAndUpdate(assignedAdmin, { $inc: { 'stats.totalUsers': 1 } })
     }
+
+    // NEW: Process IB Referral Logic
+    if (parentIBId) {
+      await ibService.processNewReferral(user._id, parentIBId);
+    } else if (assignedAdmin) {
+      user.ibPath = `,${assignedAdmin},`;
+      user.ibLevel = 1;
+      await user.save();
+    }
+
 
     // Generate token
     const token = generateToken(user._id)
@@ -400,7 +423,7 @@ router.post('/favorites/toggle', async (req, res) => {
 // PUT /api/auth/update-profile - Update user profile
 router.put('/update-profile', async (req, res) => {
   try {
-    const { userId, firstName, lastName, phone, address, city, country, dateOfBirth, bankDetails, upiId } = req.body
+    const { userId, firstName, lastName, phone, address, city, country, dateOfBirth, bankDetails, upiId, notificationPreferences } = req.body
 
     const user = await User.findById(userId)
     if (!user) {
@@ -429,6 +452,14 @@ router.put('/update-profile', async (req, res) => {
 
     // Update UPI
     if (upiId !== undefined) user.upiId = upiId
+
+    // Update Notification Preferences
+    if (notificationPreferences) {
+        user.notificationPreferences = {
+            ...user.notificationPreferences,
+            ...notificationPreferences
+        }
+    }
 
     await user.save()
 
