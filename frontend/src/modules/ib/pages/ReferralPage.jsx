@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { QRCodeSVG } from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
+import { Download, ExternalLink } from 'lucide-react';
 
 import Sidebar from '../../../components/Sidebar';
 import NavbarClient from '../../../components/NavbarClient';
@@ -75,6 +76,34 @@ const ReferralPage = () => {
     const shareOnTelegram = () => {
         const text = `Join HCF Invest and trade with institutional tools!`;
         window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(text)}`, '_blank');
+    };
+
+    const downloadQRCode = () => {
+        const canvas = document.getElementById('referral-qr-canvas');
+        if (!canvas) return;
+        
+        const url = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `HCF-Referral-${referralCode}.png`;
+        link.href = url;
+        link.click();
+        toast.success('QR Code download started');
+    };
+
+    const handleNativeShare = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'Join HCF Invest',
+                    text: `Register as an IB partner and earn high commissions with HCF Invest!`,
+                    url: referralLink,
+                });
+            } catch (err) {
+                if (err.name !== 'AbortError') handleCopyLink();
+            }
+        } else {
+            handleCopyLink();
+        }
     };
 
     return (
@@ -219,17 +248,34 @@ const ReferralPage = () => {
                                     <div className="bg-gray-900 rounded-3xl p-10 shadow-xl overflow-hidden relative group">
                                         <div className="relative z-10 flex flex-col items-center">
                                             <div className="bg-white p-6 rounded-3xl shadow-2xl mb-8 group-hover:scale-105 transition-transform duration-500">
-                                                <QRCodeSVG 
+                                                <QRCodeCanvas 
+                                                    id="referral-qr-canvas"
                                                     value={referralLink}
-                                                    size={160}
+                                                    size={256}
+                                                    style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                                                     level="H"
                                                     includeMargin={false}
                                                 />
                                             </div>
                                             <h3 className="font-poppins text-lg font-bold text-white mb-2">Registration QR</h3>
-                                            <p className="text-gray-400 text-xs text-center leading-relaxed">
+                                            <p className="text-gray-400 text-xs text-center leading-relaxed mb-8">
                                                 Download or show this QR code to prospective partners for instant mobile registration.
                                             </p>
+
+                                            <div className="w-full grid grid-cols-2 gap-3">
+                                                <button 
+                                                    onClick={downloadQRCode}
+                                                    className="flex items-center justify-center gap-2 py-3 bg-white/10 hover:bg-white text-white hover:text-gray-900 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 border border-white/10"
+                                                >
+                                                    <Download size={14} /> Download
+                                                </button>
+                                                <button 
+                                                    onClick={handleNativeShare}
+                                                    className="flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 shadow-lg shadow-blue-900/20"
+                                                >
+                                                    <Share2 size={14} /> Share Link
+                                                </button>
+                                            </div>
                                         </div>
                                         {/* Subtle pattern background */}
                                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl" />
