@@ -379,3 +379,6 @@
 10:25:33 AM [vite] hmr update /src/pages/AdminUserDetails.jsx, /src/index.css
 10:28:37 AM [vite] hmr update /src/pages/TradingPage.jsx, /src/index.css
 10:33:28 AM [vite] hmr update /src/pages/AdminForexCharges.jsx, /src/index.css
+10:45:33 AM [vite] hmr update /src/pages/TradingPage.jsx, /src/index.css
+11:13:14 AM [vite] hmr update /src/pages/MarketInsights.jsx, /src/index.css
+11:19:12 AM [vite] hmr update /src/components/NavbarClient.jsx, /src/index.css

@@ -47,7 +47,9 @@ router.get('/analytics/earnings', authMiddleware, ibController.getEarningsAnalyt
 router.get('/analytics/referrals', authMiddleware, ibController.getReferralAnalytics);
 router.get('/analytics/performance', authMiddleware, ibController.getPerformanceAnalytics);
 router.get('/hierarchy', authMiddleware, ibController.getHierarchy);
+router.get('/downline', authMiddleware, ibController.getMyDownline);
 router.get('/transactions', authMiddleware, ibController.getTransactions);
+
 router.post('/withdraw', authMiddleware, ibController.withdraw);
 
 

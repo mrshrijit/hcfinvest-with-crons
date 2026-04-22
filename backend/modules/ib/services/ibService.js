@@ -225,25 +225,35 @@ class IBService {
     async processNewReferral(userId, parentId) {
         if (!parentId) return;
 
-        const parent = await User.findById(parentId).select('ibPath _id');
-        if (!parent) return;
+        const [user, parent] = await Promise.all([
+            User.findById(userId).select('ibPath _id'),
+            User.findById(parentId).select('ibPath _id')
+        ]);
+        
+        if (!parent || !user) return;
+        if (user.ibPath) return; // Already processed
 
         // 1. Initialize path for the new user
         // Path logic: parentPath + parentId + ","
         const parentPath = parent.ibPath || '';
         const newPath = `${parentPath}${parent._id},`;
         
+        // Calculate Level: Admin is level 0, First IB is level 1, child is level 2... 
+        // BUT user wants direct referral to be seen as Level 1 for them.
+        // We calculate absolute depth for DB, relative level is handled in display or subtracted.
+        const absLevel = newPath.split(',').filter(Boolean).length;
+
         await User.updateOne(
             { _id: userId },
             { 
                 $set: { 
                     ibPath: newPath,
-                    ibLevel: newPath.split(',').filter(Boolean).length
+                    ibLevel: absLevel
                 } 
             }
         );
 
-        // 2. Identify all uplines from path
+        // 2. Identify all uplines from path (including Admin)
         const uplineIds = newPath.split(',').filter(Boolean);
 
         // 3. Batch increment stats for all ancestors
@@ -348,6 +358,17 @@ class IBService {
         return result;
     }
 
+    /**
+     * Calculates the business tier based on direct and total referrals
+     */
+    calculateBusinessTier(stats) {
+        const direct = stats?.directReferrals || 0;
+        if (direct >= 50) return { name: 'Diamond', color: '#10B981', min: 50 };
+        if (direct >= 20) return { name: 'Gold', color: '#F59E0B', min: 20 };
+        if (direct >= 5) return { name: 'Silver', color: '#6366F1', min: 5 };
+        return { name: 'Bronze', color: '#6B7280', min: 0 };
+    }
+
     // --- User Dashboard Logic ---
     async getMyIBDashboardData(userId) {
         const [stats, wallet] = await Promise.all([
@@ -355,12 +376,16 @@ class IBService {
             ibRepository.getWallet(userId)
         ]);
 
+        const tier = this.calculateBusinessTier(stats);
+
         return {
             balance: wallet?.balance || 0,
             totalEarned: wallet?.totalEarned || 0,
             directReferrals: stats?.directReferrals || 0,
             totalReferrals: stats?.totalReferrals || 0,
-            totalVolume: stats?.totalVolume || 0
+            totalVolume: stats?.totalVolume || 0,
+            businessTier: tier.name,
+            tierColor: tier.color
         };
     }
 

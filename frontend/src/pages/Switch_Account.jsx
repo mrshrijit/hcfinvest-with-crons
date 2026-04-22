@@ -625,7 +625,7 @@ const Switch_Account = () => {
       {/* Main Content */}
       {/* <main className={`flex-1 overflow-y-auto ${isMobile ? "pt-14" : ""}`}> */}
           <main
-            className={`flex-1 overflow-y-auto transition-all duration-300 ${
+            className={`flex-1 overflow-y-auto flex flex-col transition-all duration-300 ${
               isMobile
                 ? "pt-14"
                 : sidebarExpanded
@@ -795,7 +795,7 @@ const Switch_Account = () => {
           {/* Sidebar - Hidden on Mobile, Fixed height with scroll for nav */}
 
           {/* Main Content - Scrollable */}
-          <main className={`flex-1 overflow-y-auto ${isMobile ? "pt-14" : ""}`}>
+
             <div className={`${isMobile ? "p-4" : "p-6"}`}>
               {/* Success/Error Messages */}
               {success && (
@@ -1348,9 +1348,7 @@ const Switch_Account = () => {
                   </div>
                 ))}
             </div>
-          </main>
         </div>
-      </main>
 
       {/* Create Account Modal */}
       {showCreateModal && !createOnlyMode && (
@@ -2354,7 +2352,8 @@ const Switch_Account = () => {
           </div>
         </div>
       )}
-      <Footer />
+        <Footer />
+      </main>
     </div>
   );
 };

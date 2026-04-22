@@ -191,14 +191,21 @@ const IBDashboard = () => {
                                     { label: 'Network Size', value: stats?.totalReferrals || 0, icon: <Layers className="text-purple-600" size={20} />, color: 'bg-purple-50' }
                                 ].map((item, i) => (
                                     <div key={i} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex flex-col justify-between">
-                                        <div className={`${item.color} w-10 h-10 rounded-xl flex items-center justify-center mb-4`}>
-                                            {item.icon}
-                            </div>
-                            <div>
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{item.label}</p>
-                                <p className="font-poppins text-2xl font-bold text-gray-900">{item.value}</p>
-                            </div>
-                        </div>
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className={`${item.color} w-10 h-10 rounded-xl flex items-center justify-center`}>
+                                                {item.icon}
+                                            </div>
+                                            {item.label === 'Direct Partners' && stats?.businessTier && (
+                                                <span className="px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-[10px] font-bold uppercase tracking-widest" style={{ color: stats.tierColor }}>
+                                                    {stats.businessTier} Rank
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{item.label}</p>
+                                            <p className="font-poppins text-2xl font-bold text-gray-900">{item.value}</p>
+                                        </div>
+                                    </div>
                     ))}
                 </div>
 
@@ -239,7 +246,7 @@ const IBDashboard = () => {
                                                     {[
                                                         { label: 'Weekly Growth', val: calculateGrowth(), sub: 'Performance vs last 7d' },
                                                         { label: 'Avg. Commission', val: getAvgCommission(), sub: 'Earnings per lot' },
-                                                        { label: 'Network Depth', val: `${stats?.data?.totalReferrals > 0 ? (stats.data.totalReferrals / (stats.data.directReferrals || 1)).toFixed(1) : '1.0'}x`, sub: 'Avg. network multiplier' }
+                                                        { label: 'Active Status', val: referral?.ibStatus === 'ACTIVE' ? 'Verified' : 'Pending', sub: 'Compliance status' }
                                                     ].map((m, i) => (
                                                         <div key={i} className="flex items-center justify-between pb-6 border-b border-gray-50 last:border-0 last:pb-0">
                                                             <div>

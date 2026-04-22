@@ -1,66 +1,58 @@
-// Order.jsx
+// OrderBook.jsx
 
 import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
-  LayoutDashboard,
-  User,
-  Wallet,
-  Users,
-  Copy,
-  UserCircle,
-  HelpCircle,
-  FileText,
-  LogOut,
   TrendingUp,
   TrendingDown,
   RefreshCw,
   Download,
-  Filter,
-  ChevronDown,
+  Activity,
+  History,
   Clock,
-  CheckCircle,
-  XCircle,
   ArrowLeft,
   Home,
-  BookOpen,
-  History,
-  Activity,
   Sun,
   Moon,
-  Settings,
-  ShieldCheck,
+  FileSpreadsheet,
 } from "lucide-react";
+import * as XLSX from "xlsx";
+import React from "react";
 import { useTheme } from "../context/ThemeContext";
 import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext.jsx";
 import Footer from "../components/Footer";
 import { authHeaders } from "../utils/auth";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { 
+  StatCard, 
+  LoadingSkeleton, 
+  ClosePositionModal, 
+  EmptyState 
+} from "./OrderBookComponents";
 
 const OrderBook = () => {
   const navigate = useNavigate();
   const { isDarkMode, toggleDarkMode } = useTheme();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("positions"); // positions, history, pending
+  const [activeTab, setActiveTab ] = useState("positions"); // positions, history, pending
   const [selectedAccount, setSelectedAccount] = useState("all");
-  const [accounts, setAccounts] = useState([]);
-  const [openTrades, setOpenTrades] = useState([]);
-  const [closedTrades, setClosedTrades] = useState([]);
-  const [pendingOrders, setPendingOrders] = useState([]);
-  const [transactions, setTransactions] = useState([]);
-  const [livePrices, setLivePrices] = useState([]);
+  const [livePrices, setLivePrices] = useState({});
   const [historyType, setHistoryType] = useState("all"); // all, trades, transactions
-  const [historyFilter, setHistoryFilter] = useState("month"); // all, today, week, month, year, custom - default to month to show recent trades
+  const [historyFilter, setHistoryFilter] = useState("month");
   const [currentPage, setCurrentPage] = useState(1);
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
-  // const { isDarkMode, toggleDarkMode } = useTheme();
-  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const { sidebarExpanded } = useSidebar();
+  
+  // Close Modal State
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
+  const [selectedTradeToClose, setSelectedTradeToClose] = useState(null);
+  
+  const queryClient = useQueryClient();
   const itemsPerPage = 20;
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -71,25 +63,48 @@ const OrderBook = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    if (user._id) {
-      fetchAccounts();
-    }
-  }, [user._id]);
+  // React Query Fetchers
+  const { data: accountsData } = useQuery({
+    queryKey: ['accounts', user._id],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, { headers: authHeaders() });
+      const data = await res.json();
+      return data.accounts || [];
+    },
+    enabled: !!user._id,
+  });
 
-  useEffect(() => {
-    if (accounts.length > 0) {
-      fetchAllTrades();
-    }
-  }, [accounts, selectedAccount]);
+  const { data: tradesData, isLoading: tradesLoading } = useQuery({
+    queryKey: ['user-trades', user._id],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/trade/user-trades/${user._id}`, { headers: authHeaders() });
+      const data = await res.json();
+      return data;
+    },
+    enabled: !!user._id,
+    refetchInterval: 10000, 
+  });
 
-  useEffect(() => {
-    if (user._id) {
-      fetchTransactions();
-    }
-  }, [user._id]);
+  const { data: txData } = useQuery({
+    queryKey: ['transactions', user._id],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, { headers: authHeaders() });
+      const data = await res.json();
+      return data.transactions || [];
+    },
+    enabled: !!user._id,
+  });
 
-  // Fetch live prices periodically
+  const accounts = accountsData || [];
+  const openTradesRaw = tradesData?.openTrades || [];
+  const closedTradesRaw = tradesData?.closedTrades || [];
+  const pendingOrdersRaw = tradesData?.pendingOrders || [];
+  const transactions = txData || [];
+
+  const openTrades = selectedAccount === "all" ? openTradesRaw : openTradesRaw.filter(t => t.tradingAccountId === selectedAccount);
+  const closedTrades = selectedAccount === "all" ? closedTradesRaw : closedTradesRaw.filter(t => t.tradingAccountId === selectedAccount);
+  const pendingOrders = selectedAccount === "all" ? pendingOrdersRaw : pendingOrdersRaw.filter(t => t.tradingAccountId === selectedAccount);
+
   useEffect(() => {
     const fetchPrices = async () => {
       const symbols = [...new Set(openTrades.map((t) => t.symbol))];
@@ -98,10 +113,7 @@ const OrderBook = () => {
       try {
         const res = await fetch(`${API_URL}/prices/batch`, {
           method: "POST",
-          headers: {
-            ...authHeaders(),
-            "Content-Type": "application/json",
-          },
+          headers: { ...authHeaders(), "Content-Type": "application/json" },
           body: JSON.stringify({ symbols }),
         });
         const data = await res.json();
@@ -116,113 +128,16 @@ const OrderBook = () => {
     fetchPrices();
     const interval = setInterval(fetchPrices, 3000);
     return () => clearInterval(interval);
-  }, [openTrades]);
-
-  const fetchAccounts = async () => {
-    try {
-      const res = await fetch(`${API_URL}/trading-accounts/user/${user._id}`, {
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      setAccounts(data.accounts || []);
-    } catch (error) {
-      console.error("Error fetching accounts:", error);
-    }
-  };
-
-  const fetchTransactions = async () => {
-    try {
-      const res = await fetch(`${API_URL}/wallet/transactions/${user._id}`, {
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      setTransactions(data.transactions || []);
-    } catch (error) {
-      console.error("Error fetching transactions:", error);
-    }
-  };
-
-  const fetchAllTrades = async () => {
-    setLoading(true);
-    try {
-      const accountsToFetch =
-        selectedAccount === "all"
-          ? accounts
-          : accounts.filter((a) => a._id === selectedAccount);
-
-      let allOpen = [];
-      let allClosed = [];
-      let allPending = [];
-
-      for (const account of accountsToFetch) {
-        // Fetch open trades
-        const openRes = await fetch(`${API_URL}/trade/open/${account._id}`, {
-          headers: authHeaders(),
-        });
-        const openData = await openRes.json();
-        if (openData.success && openData.trades) {
-          allOpen = [
-            ...allOpen,
-            ...openData.trades.map((t) => ({
-              ...t,
-              accountName: account.accountId,
-            })),
-          ];
-        }
-
-        // Fetch closed trades (history)
-        const historyRes = await fetch(
-          `${API_URL}/trade/history/${account._id}`,
-          {
-            headers: authHeaders(),
-          },
-        );
-        const historyData = await historyRes.json();
-        if (historyData.success && historyData.trades) {
-          allClosed = [
-            ...allClosed,
-            ...historyData.trades.map((t) => ({
-              ...t,
-              accountName: account.accountId,
-            })),
-          ];
-        }
-
-        // Fetch pending orders
-        const pendingRes = await fetch(
-          `${API_URL}/trade/pending/${account._id}`,
-          {
-            headers: authHeaders(),
-          },
-        );
-        const pendingData = await pendingRes.json();
-        if (pendingData.success && pendingData.trades) {
-          allPending = [
-            ...allPending,
-            ...pendingData.trades.map((o) => ({
-              ...o,
-              accountName: account.accountId,
-            })),
-          ];
-        }
-      }
-
-      setOpenTrades(allOpen);
-      setClosedTrades(
-        allClosed.sort((a, b) => new Date(b.closedAt) - new Date(a.closedAt)),
-      );
-      setPendingOrders(allPending);
-    } catch (error) {
-      console.error("Error fetching trades:", error);
-    }
-    setLoading(false);
-  };
+  }, [openTrades.length]);
 
   const calculateFloatingPnl = (trade) => {
     const prices = livePrices[trade.symbol];
-    if (!prices || !prices.bid) return 0;
+    if (!prices || (!prices.bid && !prices.rawBid)) return 0;
 
-    const currentPrice = trade.side === "BUY" ? prices.bid : prices.ask;
+    const bidToUse = prices.rawBid || prices.bid;
+    const askToUse = prices.rawAsk || prices.ask;
+    const currentPrice = trade.side === "BUY" ? bidToUse : askToUse;
+    
     if (!currentPrice) return 0;
 
     const contractSize = trade.contractSize || getContractSize(trade.symbol);
@@ -242,48 +157,27 @@ const OrderBook = () => {
   };
 
   const getTotalPnl = () => {
-    return openTrades.reduce(
-      (sum, trade) => sum + calculateFloatingPnl(trade),
-      0,
-    );
+    return openTrades.reduce((sum, trade) => sum + calculateFloatingPnl(trade), 0);
   };
 
   const getHistoryTotalPnl = () => {
-    return getFilteredHistory().reduce(
-      (sum, trade) => sum + (trade.realizedPnl || 0),
-      0,
-    );
+    return getFilteredHistory().reduce((sum, trade) => sum + (trade.realizedPnl || 0), 0);
   };
 
   const getFilteredHistory = () => {
     const now = new Date();
-
-    // Filter trades
     const filteredTrades = closedTrades
       .filter((trade) => {
         if (historyFilter === "all") return true;
         const tradeDate = new Date(trade.closedAt);
-        if (historyFilter === "today") {
-          return tradeDate.toDateString() === now.toDateString();
-        }
-        if (historyFilter === "week") {
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          return tradeDate >= weekAgo;
-        }
-        if (historyFilter === "month") {
-          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-          return tradeDate >= monthAgo;
-        }
-        if (historyFilter === "year") {
-          const yearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-          return tradeDate >= yearAgo;
-        }
+        if (historyFilter === "today") return tradeDate.toDateString() === now.toDateString();
+        if (historyFilter === "week") return tradeDate >= new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        if (historyFilter === "month") return tradeDate >= new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        if (historyFilter === "year") return tradeDate >= new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
         if (historyFilter === "custom" && customStartDate) {
           const startDate = new Date(customStartDate);
           startDate.setHours(0, 0, 0, 0);
-          const endDate = customEndDate
-            ? new Date(customEndDate)
-            : new Date(customStartDate);
+          const endDate = customEndDate ? new Date(customEndDate) : new Date(customStartDate);
           endDate.setHours(23, 59, 59, 999);
           return tradeDate >= startDate && tradeDate <= endDate;
         }
@@ -291,32 +185,18 @@ const OrderBook = () => {
       })
       .map((t) => ({ ...t, historyType: "trade" }));
 
-    // Filter transactions
     const filteredTransactions = transactions
       .filter((tx) => {
         if (historyFilter === "all") return true;
         const txDate = new Date(tx.createdAt);
-        if (historyFilter === "today") {
-          return txDate.toDateString() === now.toDateString();
-        }
-        if (historyFilter === "week") {
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          return txDate >= weekAgo;
-        }
-        if (historyFilter === "month") {
-          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-          return txDate >= monthAgo;
-        }
-        if (historyFilter === "year") {
-          const yearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-          return txDate >= yearAgo;
-        }
+        if (historyFilter === "today") return txDate.toDateString() === now.toDateString();
+        if (historyFilter === "week") return txDate >= new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        if (historyFilter === "month") return txDate >= new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        if (historyFilter === "year") return txDate >= new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
         if (historyFilter === "custom" && customStartDate) {
           const startDate = new Date(customStartDate);
           startDate.setHours(0, 0, 0, 0);
-          const endDate = customEndDate
-            ? new Date(customEndDate)
-            : new Date(customStartDate);
+          const endDate = customEndDate ? new Date(customEndDate) : new Date(customStartDate);
           endDate.setHours(23, 59, 59, 999);
           return txDate >= startDate && txDate <= endDate;
         }
@@ -324,22 +204,12 @@ const OrderBook = () => {
       })
       .map((tx) => ({ ...tx, historyType: "transaction" }));
 
-    // Combine based on historyType filter
     let combined = [];
-    if (historyType === "all") {
-      combined = [...filteredTrades, ...filteredTransactions];
-    } else if (historyType === "trades") {
-      combined = filteredTrades;
-    } else {
-      combined = filteredTransactions;
-    }
+    if (historyType === "all") combined = [...filteredTrades, ...filteredTransactions];
+    else if (historyType === "trades") combined = filteredTrades;
+    else combined = filteredTransactions;
 
-    // Sort by date descending
-    return combined.sort((a, b) => {
-      const dateA = new Date(a.closedAt || a.createdAt);
-      const dateB = new Date(b.closedAt || b.createdAt);
-      return dateB - dateA;
-    });
+    return combined.sort((a, b) => new Date(b.closedAt || b.createdAt) - new Date(a.closedAt || a.createdAt));
   };
 
   const getPaginatedHistory = () => {
@@ -350,78 +220,81 @@ const OrderBook = () => {
 
   const totalPages = Math.ceil(getFilteredHistory().length / itemsPerPage);
 
-  const downloadCSV = (data, filename) => {
-    const headers = [
-      "Date",
-      "Account",
-      "Symbol",
-      "Side",
-      "Quantity",
-      "Open Price",
-      "Close Price",
-      "P&L",
-      "Status",
-    ];
-    const rows = data.map((trade) => [
-      new Date(
-        trade.closedAt || trade.openedAt || trade.createdAt,
-      ).toLocaleString(),
-      trade.accountName || "N/A",
-      trade.symbol,
-      trade.side,
-      trade.quantity,
-      trade.openPrice?.toFixed(5),
-      trade.closePrice?.toFixed(5) || "-",
-      (trade.realizedPnl || calculateFloatingPnl(trade)).toFixed(2),
-      trade.status,
-    ]);
+  const exportToExcel = (data, filename) => {
+    // Transform data for Excel
+    const worksheetData = data.map((item) => {
+      const isTrade = item.historyType === "trade" || activeTab === "positions" || activeTab === "pending";
+      
+      if (isTrade) {
+        return {
+          "Date": new Date(item.closedAt || item.openedAt || item.createdAt).toLocaleString(),
+          "Account": item.accountName || "N/A",
+          "Symbol": item.symbol,
+          "Side": item.side,
+          "Quantity": item.quantity,
+          "Open Price": item.openPrice?.toFixed(5),
+          "Close Price": item.closePrice?.toFixed(5) || "-",
+          "P&L": (item.realizedPnl || (item.side ? calculateFloatingPnl(item) : 0)).toFixed(2),
+          "Status": item.status || "N/A"
+        };
+      } else {
+        // Transaction data
+        return {
+          "Date": new Date(item.createdAt).toLocaleString(),
+          "Type": item.type,
+          "Details": item.paymentMethod || "Wallet",
+          "Amount": `$${item.amount?.toFixed(2)}`,
+          "Status": item.status,
+          "Reference": item.referenceId || "-"
+        };
+      }
+    });
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((r) => r.join(",")),
-    ].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${filename}_${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
+    // Create worksheet
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    
+    // Set column widths
+    const maxWidths = {};
+    worksheetData.forEach(row => {
+      Object.keys(row).forEach(key => {
+        const val = row[key] ? row[key].toString() : "";
+        maxWidths[key] = Math.max(maxWidths[key] || 10, val.length + 2, key.length + 2);
+      });
+    });
+    
+    worksheet["!cols"] = Object.keys(maxWidths).map(key => ({ wch: maxWidths[key] }));
+
+    // Create workbook
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Order Report");
+
+    // Generate file
+    XLSX.writeFile(workbook, `${filename}_${new Date().toISOString().split("T")[0]}.xlsx`);
+    toast.success(`Excel report generated: ${filename}.xlsx`);
   };
 
-  const handleCloseTrade = async (trade) => {
-    if (
-      !confirm(
-        `Close ${trade.side} ${trade.quantity} ${trade.symbol} position?`,
-      )
-    )
-      return;
-
+  const handleCloseTrade = async (trade, quantityToClose) => {
+    setCloseModalOpen(false);
     try {
-      const currentPrice =
-        livePrices[trade.symbol]?.[trade.side === "BUY" ? "bid" : "ask"];
-      if (!currentPrice) {
+      const priceData = livePrices[trade.symbol];
+      const bid = priceData?.rawBid || priceData?.bid;
+      const ask = priceData?.rawAsk || priceData?.ask;
+
+      if (!bid || !ask) {
         toast.error("Unable to get current price. Please try again.");
         return;
       }
 
       const res = await fetch(`${API_URL}/trade/close`, {
         method: "POST",
-        headers: {
-          ...authHeaders(),
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          tradeId: trade._id,
-          closePrice: currentPrice,
-        }),
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ tradeId: trade._id, bid, ask, quantity: quantityToClose }),
       });
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success(
-          `Trade closed! P&L: $${data.trade?.realizedPnl?.toFixed(2) || "0.00"}`,
-        );
-        fetchAllTrades();
+        toast.success(`Trade ${quantityToClose < trade.quantity ? 'partially' : ''} closed! Realized P&L: $${data.realizedPnl?.toFixed(2) || "0.00"}`);
+        queryClient.invalidateQueries(['user-trades']);
       } else {
         toast.error(data.message || "Failed to close trade");
       }
@@ -432,27 +305,17 @@ const OrderBook = () => {
   };
 
   const handleCancelOrder = async (order) => {
-    if (
-      !confirm(
-        `Cancel pending ${order.side} ${order.quantity} ${order.symbol} order?`,
-      )
-    )
-      return;
-
+    if (!confirm(`Cancel pending ${order.side} ${order.quantity} ${order.symbol} order?`)) return;
     try {
       const res = await fetch(`${API_URL}/trade/cancel`, {
         method: "POST",
-        headers: {
-          ...authHeaders(),
-          "Content-Type": "application/json",
-        },
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ tradeId: order._id }),
       });
       const data = await res.json();
-
       if (res.ok && data.success) {
         toast.success("Order cancelled successfully");
-        fetchAllTrades();
+        queryClient.invalidateQueries(['user-trades']);
       } else {
         toast.error(data.message || "Failed to cancel order");
       }
@@ -462,746 +325,260 @@ const OrderBook = () => {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/user/login");
-  };
-
   const formatDate = (dateString) => {
     if (!dateString) return "-";
     return new Date(dateString).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
     });
   };
 
   return (
-    <div className="flex bg-gray-100">
+    <div className="flex bg-gray-100 min-h-screen">
       <Sidebar />
-      {/* Mobile Header */}
-      {/* {isMobile && (
-        <header className={`fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center gap-4 ${isDarkMode ? 'bg-dark-800 border-b border-gray-200' : 'bg-white border-b border-gray-200'}`}>
-          <button onClick={() => navigate('/mobile')} className={`p-2 -ml-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
-            <ArrowLeft size={22} className={isDarkMode ? 'text-white' : 'text-gray-900'} />
-          </button>
-          <h1 className={`font-semibold text-lg flex-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Order Book</h1>
-          <button 
-            onClick={toggleDarkMode}
-            className={`p-2 rounded-lg ${isDarkMode ? 'text-yellow-400 hover:bg-dark-700' : 'text-blue-500 hover:bg-gray-100'}`}
-          >
-            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <button onClick={() => navigate('/mobile')} className={`p-2 rounded-lg ${isDarkMode ? 'hover:bg-dark-700' : 'hover:bg-gray-100'}`}>
-            <Home size={20} className="text-gray-400" />
-          </button>
-        </header>
-      )} */}
-
-      {/* Sidebar - Desktop Only */}
-      {/*       
-        {!isMobile && (
-        <aside 
-          className={`${sidebarExpanded ? 'w-48' : 'w-16'} ${isDarkMode ? 'bg-dark-900 border-gray-200' : 'bg-white border-gray-200'} border-r flex flex-col transition-all duration-300`}
-          onMouseEnter={() => setSidebarExpanded(true)}
-          onMouseLeave={() => setSidebarExpanded(false)}
-        >
-          <div className="p-4 flex items-center justify-center">
-            <img src="/hcfinvest_orange_logo.png" alt="hcfinvest" className="w-8 h-8 object-contain" />
-          </div>
-          <nav className="flex-1 px-2">
-            {menuItems.map((item) => (
-              <button
-                key={item.name}
-                onClick={() => navigate(item.path)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
-                  activeMenu === item.name 
-                    ? 'bg-accent-green text-black' 
-                    : isDarkMode ? 'text-gray-600 hover:text-gray-900 hover:bg-dark-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                }`}
-              >
-                <item.icon size={18} className="flex-shrink-0" />
-                {sidebarExpanded && <span className="text-sm font-medium">{item.name}</span>}
-              </button>
-            ))}
-          </nav>
-          <div className={`p-2 border-t ${isDarkMode ? 'border-gray-200' : 'border-gray-200'}`}>
-            <button 
-              onClick={toggleDarkMode}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${isDarkMode ? 'text-yellow-400 hover:bg-dark-700' : 'text-blue-500 hover:bg-gray-100'}`}
-            >
-              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-              {sidebarExpanded && <span className="text-sm font-medium">{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>}
-            </button>
-            <button onClick={handleLogout} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg ${isDarkMode ? 'text-gray-600 hover:text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>
-              <LogOut size={18} />
-              {sidebarExpanded && <span className="text-sm">Log Out</span>}
-            </button>
-          </div>
-        </aside>
-      )}
- */}
-      {/* Main Content */}
-      <div
-        className={`flex-1 overflow-y-auto p-6 transition-all duration-300 
-  ${isMobile ? "ml-0" : sidebarExpanded ? "ml-[280px]" : "ml-[64px]"}`}
-      >
-        <NavbarClient
-          title="Order Book"
-          subtitle="Manage and track your buy and sell orders"
-        />
+      <div className={`flex-1 overflow-y-auto p-6 transition-all duration-300 ${isMobile ? "ml-0" : sidebarExpanded ? "ml-[280px]" : "ml-[64px]"}`}>
+        <NavbarClient title="Order Book" subtitle="Manage and track your buy and sell orders" />
 
         <div className={`${isMobile ? "p-4" : ""}`}>
-          {/* Account Filter & Stats */}
-          <div
-            className={`grid ${isMobile ? "grid-cols-1 gap-3" : "grid-cols-4 gap-4"} mb-4`}
-          >
-            {/* Account Selector */}
-            <div
-              className={`rounded-xl p-4 border ${isDarkMode ? "bg-white border-gray-200 shadow-sm" : "bg-white border-gray-200"}`}
-            >
-              <label
-                className={`block text-xs mb-2 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
-              >
-                Select Account
-              </label>
+          {/* Stats Bar */}
+          <div className={`grid ${isMobile ? "grid-cols-1 gap-3" : "grid-cols-4 gap-4"} mb-4`}>
+            <div className={`rounded-2xl p-4 border bg-white border-gray-100 shadow-sm`}>
+              <label className="block text-[10px] font-bold text-gray-400 uppercase mb-2 tracking-widest">Portfolio Source</label>
               <select
                 value={selectedAccount}
                 onChange={(e) => setSelectedAccount(e.target.value)}
-                className={`w-full rounded-lg px-3 py-2 text-sm ${isDarkMode ? "bg-white border-gray-300 text-gray-900" : "bg-gray-50 border-gray-300 text-gray-900"} border`}
+                className="w-full rounded-xl px-3 py-2 text-sm font-bold bg-gray-50 border border-gray-100 text-gray-900 focus:ring-2 focus:ring-accent-green/20 outline-none"
               >
-                <option value="all">All Accounts</option>
-                {accounts.map((acc) => (
-                  <option key={acc._id} value={acc._id}>
-                    {acc.accountId}
-                  </option>
-                ))}
+                <option value="all">Consolidated View</option>
+                {accounts.map((acc) => (<option key={acc._id} value={acc._id}>Account: {acc.accountId}</option>))}
               </select>
             </div>
 
-            {/* Open Positions Count */}
-            <div
-              className={`${isDarkMode ? "bg-white border-gray-200 shadow-sm" : "bg-white border-gray-200 shadow-sm"} rounded-xl p-4 border`}
-            >
-              <p
-                className={`text-xs mb-1 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
-              >
-                Open Positions
-              </p>
-              <p
-                className={`text-2xl font-bold ${isDarkMode ? "text-white" : "text-gray-900"}`}
-              >
-                {openTrades.length}
-              </p>
-            </div>
-
-            {/* Floating P&L */}
-            <div
-              className={`${isDarkMode ? "bg-white border-gray-200 shadow-sm" : "bg-white border-gray-200 shadow-sm"} rounded-xl p-4 border`}
-            >
-              <p
-                className={`text-xs mb-1 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
-              >
-                Floating P&L
-              </p>
-              <p
-                className={`text-2xl font-bold ${getTotalPnl() >= 0 ? "text-green-500" : "text-red-500"}`}
-              >
-                {getTotalPnl() >= 0 ? "+" : ""}${getTotalPnl().toFixed(2)}
-              </p>
-            </div>
-
-            {/* Total Closed P&L */}
-            <div
-              className={`${isDarkMode ? "bg-white border-gray-200 shadow-sm" : "bg-white border-gray-200 shadow-sm"} rounded-xl p-4 border`}
-            >
-              <p
-                className={`text-xs mb-1 ${isDarkMode ? "text-gray-500" : "text-gray-600"}`}
-              >
-                Realized P&L
-              </p>
-              <p
-                className={`text-2xl font-bold ${getHistoryTotalPnl() >= 0 ? "text-green-500" : "text-red-500"}`}
-              >
-                {getHistoryTotalPnl() >= 0 ? "+" : ""}$
-                {getHistoryTotalPnl().toFixed(2)}
-              </p>
-            </div>
+            <StatCard title="Active Positions" value={openTrades.length} icon={Activity} isDarkMode={isDarkMode} />
+            <StatCard 
+              title="Floating P&L" 
+              value={`${getTotalPnl() >= 0 ? "+" : ""}$${getTotalPnl().toFixed(2)}`} 
+              type={getTotalPnl() >= 0 ? 'success' : 'danger'}
+              icon={TrendingUp}
+              isDarkMode={isDarkMode} 
+            />
+            <StatCard 
+              title="Realized P&L" 
+              value={`${getHistoryTotalPnl() >= 0 ? "+" : ""}$${getHistoryTotalPnl().toFixed(2)}`} 
+              type={getHistoryTotalPnl() >= 0 ? 'success' : 'danger'}
+              icon={History}
+              isDarkMode={isDarkMode} 
+            />
           </div>
 
-          {/* Tabs */}
-          <div
-            className={`${isDarkMode ? "bg-white border-gray-200 shadow-sm" : "bg-white border-gray-200 shadow-sm"} rounded-xl border overflow-hidden`}
-          >
-            <div
-              className={`flex border-b ${isDarkMode ? "border-gray-200" : "border-gray-200"}`}
-            >
-              <button
-                onClick={() => setActiveTab("positions")}
-                className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${
-                  activeTab === "positions"
-                    ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
+          {/* Main Content Card */}
+          <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden mb-8">
+            <div className="flex border-b border-gray-200">
+              <button onClick={() => setActiveTab("positions")} className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${activeTab === "positions" ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green" : "text-gray-600 hover:text-gray-900"}`}>
                 <Activity size={16} /> Positions ({openTrades.length})
               </button>
-              <button
-                onClick={() => setActiveTab("history")}
-                className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${
-                  activeTab === "history"
-                    ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                <History size={16} /> History (
-                {closedTrades.length + transactions.length})
+              <button onClick={() => setActiveTab("history")} className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${activeTab === "history" ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green" : "text-gray-600 hover:text-gray-900"}`}>
+                <History size={16} /> History ({closedTrades.length + transactions.length})
               </button>
-              <button
-                onClick={() => setActiveTab("pending")}
-                className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${
-                  activeTab === "pending"
-                    ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
+              <button onClick={() => setActiveTab("pending")} className={`flex-1 py-3 px-4 text-sm font-medium flex items-center justify-center gap-2 ${activeTab === "pending" ? "bg-accent-green/10 text-accent-green border-b-2 border-accent-green" : "text-gray-600 hover:text-gray-900"}`}>
                 <Clock size={16} /> Pending ({pendingOrders.length})
               </button>
             </div>
 
-            {/* Tab Actions */}
-            <div
-              className={`p-3 border-b flex items-center justify-between ${isDarkMode ? "border-gray-200" : "border-gray-200"}`}
-            >
-              <button
-                onClick={fetchAllTrades}
-                className={`flex items-center gap-2 text-sm ${isDarkMode ? "text-gray-600 hover:text-gray-900" : "text-gray-600 hover:text-gray-900"}`}
-              >
-                <RefreshCw
-                  size={14}
-                  className={loading ? "animate-spin" : ""}
-                />{" "}
-                Refresh
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <button onClick={() => queryClient.invalidateQueries(['user-trades'])} className="flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700">
+                <RefreshCw size={14} className={tradesLoading ? "animate-spin" : ""} /> Manual Sync
               </button>
-              <button
-                onClick={() =>
-                  downloadCSV(
-                    activeTab === "positions" ? openTrades : closedTrades,
-                    activeTab,
+              <button 
+                onClick={() => 
+                  exportToExcel(
+                    activeTab === "positions" ? openTrades : (activeTab === "pending" ? pendingOrders : closedTrades), 
+                    activeTab
                   )
-                }
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm ${isDarkMode ? "bg-gray-100 hover:bg-gray-200 text-gray-900" : "bg-gray-100 hover:bg-gray-200 text-gray-900"}`}
+                } 
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all duration-300 shadow-sm hover:shadow-md active:scale-95"
               >
-                <Download size={14} /> Download CSV
+                <FileSpreadsheet size={16} /> Export to Excel
               </button>
             </div>
 
-            {/* Content */}
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <RefreshCw size={24} className="text-gray-500 animate-spin" />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                {/* Positions Tab */}
-                {activeTab === "positions" &&
-                  (openTrades.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Activity
-                        size={48}
-                        className="text-gray-600 mx-auto mb-3"
-                      />
-                      <p className="text-gray-500">No open positions</p>
-                    </div>
-                  ) : (
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Account
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Symbol
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Side
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Qty
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Open Price
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Current
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            P&L
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            SL/TP
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Action
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {openTrades.map((trade) => {
-                          const pnl = calculateFloatingPnl(trade);
-                          const currentPrice =
-                            livePrices[trade.symbol]?.[
-                              trade.side === "BUY" ? "bid" : "ask"
-                            ];
-                          return (
-                            <tr
-                              key={trade._id}
-                              className="border-b border-gray-200 hover:bg-gray-50"
-                            >
-                              <td className="py-3 px-4 text-gray-600 text-sm">
-                                {trade.accountName}
-                              </td>
+            <div className="relative min-h-[400px]">
+              {tradesLoading ? (
+                <LoadingSkeleton count={8} />
+              ) : (
+                <div className="overflow-x-auto">
+                  {/* Tab Contents */}
+                  {activeTab === "positions" && (
+                    openTrades.length === 0 ? (
+                      <EmptyState icon={Activity} message="No active positions" subtitle="Your currently running trades will appear here" />
+                    ) : (
+                      <table className="w-full text-sm">
+                        <thead className="bg-gray-50 border-b border-gray-200">
+                          <tr>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Account</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Symbol</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Side</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Qty</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Open Price</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Current</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">P&L</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">SL/TP</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {openTrades.map((trade) => {
+                            const pnl = calculateFloatingPnl(trade);
+                            const currentPrice = livePrices[trade.symbol]?.[trade.side === "BUY" ? "bid" : "ask"] || livePrices[trade.symbol]?.rawBid || livePrices[trade.symbol]?.rawAsk;
+                            return (
+                              <tr key={trade._id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                                <td className="py-3 px-4 text-gray-600">{trade.accountName}</td>
+                                <td className="py-3 px-4 font-bold text-gray-900">{trade.symbol}</td>
+                                <td className="py-3 px-4">
+                                  <span className={`flex items-center gap-1 font-bold ${trade.side === "BUY" ? "text-emerald-600" : "text-rose-600"}`}>
+                                    {trade.side}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-gray-900 font-medium">{trade.quantity}</td>
+                                <td className="py-3 px-4 text-gray-600">{trade.openPrice?.toFixed(5)}</td>
+                                <td className="py-3 px-4 text-gray-900 font-bold">{currentPrice?.toFixed(5) || "-"}</td>
+                                <td className={`py-3 px-4 font-bold ${pnl >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                                  {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
+                                </td>
+                                <td className="py-3 px-4 text-gray-500 text-[10px]">
+                                  <div>SL: <span className="text-gray-900 font-medium">{trade.stopLoss || "-"}</span></div>
+                                  <div>TP: <span className="text-gray-900 font-medium">{trade.takeProfit || "-"}</span></div>
+                                </td>
+                                <td className="py-3 px-4">
+                                  <button
+                                    onClick={() => { setSelectedTradeToClose(trade); setCloseModalOpen(true); }}
+                                    className="bg-blue-600 text-white hover:bg-blue-700 px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-300 shadow-sm hover:shadow-md active:scale-95"
+                                  >
+                                    Close
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )
+                  )}
 
-                              <td className="py-3 px-4 text-gray-900 font-medium">
-                                {trade.symbol}
-                              </td>
-
-                              <td className="py-3 px-4">
-                                <span
-                                  className={`flex items-center gap-1 ${
-                                    trade.side === "BUY"
-                                      ? "text-green-600"
-                                      : "text-red-600"
-                                  }`}
-                                >
-                                  {trade.side === "BUY" ? (
-                                    <TrendingUp size={14} />
-                                  ) : (
-                                    <TrendingDown size={14} />
-                                  )}
-                                  {trade.side}
-                                </span>
-                              </td>
-
-                              <td className="py-3 px-4 text-gray-900">
-                                {trade.quantity}
-                              </td>
-
-                              <td className="py-3 px-4 text-gray-600">
-                                {trade.openPrice?.toFixed(5)}
-                              </td>
-
-                              <td className="py-3 px-4 text-gray-900">
-                                {currentPrice?.toFixed(5) || "-"}
-                              </td>
-
-                              <td
-                                className={`py-3 px-4 font-medium ${
-                                  pnl >= 0 ? "text-green-600" : "text-red-600"
-                                }`}
-                              >
-                                {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
-                              </td>
-
-                              <td className="py-3 px-4 text-gray-600 text-xs">
-                                <div>SL: {trade.stopLoss || "-"}</div>
-                                <div>TP: {trade.takeProfit || "-"}</div>
-                              </td>
-
-                              <td className="py-3 px-4">
-                                <button
-                                  onClick={() => handleCloseTrade(trade)}
-                                  className="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-medium transition"
-                                >
-                                  Close
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  ))}
-
-                {/* History Tab */}
-                {activeTab === "history" && (
-                  <>
-                    {/* Type Filter + Date Filter Buttons */}
-                    <div className="flex flex-wrap items-center gap-2 p-3 border-b border-gray-200">
-                      {/* History Type Filter */}
-                      <div className="flex items-center gap-1 mr-4 pr-4 border-r border-gray-200">
-                        {[
-                          { key: "all", label: "All" },
-                          { key: "trades", label: "Trades" },
-                          { key: "transactions", label: "Transactions" },
-                        ].map((type) => (
-                          <button
-                            key={type.key}
-                            onClick={() => {
-                              setHistoryType(type.key);
-                              setCurrentPage(1);
-                            }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                              historyType === type.key
-                                ? "bg-blue-100 text-blue-600 border border-blue-300"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                            }`}
-                          >
-                            {type.label}
-                          </button>
+                  {activeTab === "history" && (
+                    <div className="flex flex-col">
+                      <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50/50">
+                        <div className="flex items-center gap-1 mr-4 pr-4 border-r border-gray-200">
+                          {[{ key: "all", label: "All" }, { key: "trades", label: "Trades" }, { key: "transactions", label: "Transactions" }].map((type) => (
+                            <button key={type.key} onClick={() => { setHistoryType(type.key); setCurrentPage(1); }} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${historyType === type.key ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"}`}>{type.label}</button>
+                          ))}
+                        </div>
+                        {[{ key: "all", label: "All" }, { key: "today", label: "Today" }, { key: "week", label: "Week" }, { key: "month", label: "Month" }].map((filter) => (
+                           <button key={filter.key} onClick={() => { setHistoryFilter(filter.key); setCurrentPage(1); }} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${historyFilter === filter.key ? "bg-emerald-600 text-white" : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"}`}>{filter.label}</button>
                         ))}
                       </div>
 
-                      {/* Date Filters */}
-                      {[
-                        { key: "all", label: "All" },
-                        { key: "today", label: "Today" },
-                        { key: "week", label: "This Week" },
-                        { key: "month", label: "This Month" },
-                        { key: "year", label: "This Year" },
-                      ].map((filter) => (
-                        <button
-                          key={filter.key}
-                          onClick={() => {
-                            setHistoryFilter(filter.key);
-                            setCurrentPage(1);
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition 
-                                focus:outline-none focus:ring-0
-                                ${
-                                  historyFilter === filter.key
-                                    ? "bg-green-100 text-green-600 border border-green-300"
-                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                                }`}
-                        >
-                          {filter.label}
-                        </button>
-                      ))}
-
-                      {/* Custom Date Picker */}
-                      <div className="flex items-center gap-2 ml-2">
-                        <input
-                          type="date"
-                          value={customStartDate}
-                          onChange={(e) => {
-                            setCustomStartDate(e.target.value);
-                            if (!customEndDate)
-                              setCustomEndDate(e.target.value);
-                            setHistoryFilter("custom");
-                            setCurrentPage(1);
-                          }}
-                          className="px-2 py-1 rounded-lg text-xs bg-white border border-gray-300 text-gray-900"
-                        />
-                        <span className="text-gray-500 text-xs">to</span>
-                        <input
-                          type="date"
-                          value={customEndDate}
-                          onChange={(e) => {
-                            setCustomEndDate(e.target.value);
-                            setHistoryFilter("custom");
-                            setCurrentPage(1);
-                          }}
-                          className="px-2 py-1 rounded-lg text-xs bg-white border border-gray-300 text-gray-900"
-                        />
-                      </div>
-
-                      <span className="ml-auto text-gray-500 text-xs">
-                        {getFilteredHistory().length} items | P&L:{" "}
-                        <span
-                          className={
-                            getHistoryTotalPnl() >= 0
-                              ? "text-green-500"
-                              : "text-red-500"
-                          }
-                        >
-                          ${getHistoryTotalPnl().toFixed(2)}
-                        </span>
-                      </span>
-                    </div>
-
-                    {getFilteredHistory().length === 0 ? (
-                      <div className="text-center py-12">
-                        <History
-                          size={48}
-                          className="text-gray-600 mx-auto mb-3"
-                        />
-                        <p className="text-gray-500">
-                          No history for this period
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <table className="w-full">
-                          <thead>
-                            <tr className="border-b border-gray-200">
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Date
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Type
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Details
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Side/Method
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Qty/Amount
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Open/Status
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                Close
-                              </th>
-                              <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                                P&L/Amount
-                              </th>
+                      {getFilteredHistory().length === 0 ? (
+                        <EmptyState icon={History} message="No history found" subtitle="Your completed activities will show up here" />
+                      ) : (
+                        <table className="w-full text-sm">
+                          <thead className="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                              <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Date</th>
+                              <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Type</th>
+                              <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Details</th>
+                              <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Qty/Amt</th>
+                              <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Result</th>
                             </tr>
                           </thead>
                           <tbody>
                             {getPaginatedHistory().map((item) => (
-                              <tr
-                                key={item._id}
-                                className="border-b border-gray-200 hover:bg-gray-50"
-                              >
-                                <td className="py-3 px-4 text-gray-600 text-xs">
-                                  {formatDate(item.closedAt || item.createdAt)}
-                                </td>
-
+                              <tr key={item._id} className="border-b border-gray-100 hover:bg-gray-50">
+                                <td className="py-3 px-4 text-gray-500 text-xs">{formatDate(item.closedAt || item.createdAt)}</td>
                                 <td className="py-3 px-4">
-                                  {item.historyType === "trade" ? (
-                                    <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs">
-                                      Trade
-                                    </span>
-                                  ) : (
-                                    <span
-                                      className={`px-2 py-1 rounded text-xs ${
-                                        item.type === "Deposit"
-                                          ? "bg-green-100 text-green-600"
-                                          : item.type === "Withdrawal"
-                                            ? "bg-red-100 text-red-600"
-                                            : "bg-blue-100 text-blue-600"
-                                      }`}
-                                    >
-                                      {item.type}
-                                    </span>
-                                  )}
+                                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.historyType === 'trade' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                                    {item.historyType === 'trade' ? 'Trade' : item.type}
+                                  </span>
                                 </td>
-
-                                <td className="py-3 px-4 text-gray-900 font-medium">
-                                  {item.historyType === "trade"
-                                    ? item.symbol
-                                    : item.paymentMethod || "Wallet"}
-                                </td>
-
-                                <td className="py-3 px-4">
-                                  {item.historyType === "trade" ? (
-                                    <span
-                                      className={`flex items-center gap-1 ${
-                                        item.side === "BUY"
-                                          ? "text-green-600"
-                                          : "text-red-600"
-                                      }`}
-                                    >
-                                      {item.side === "BUY" ? (
-                                        <TrendingUp size={14} />
-                                      ) : (
-                                        <TrendingDown size={14} />
-                                      )}
-                                      {item.side}
-                                    </span>
-                                  ) : (
-                                    <span className="text-gray-600">
-                                      {item.paymentMethod || "-"}
-                                    </span>
-                                  )}
-                                </td>
-
-                                <td className="py-3 px-4 text-gray-900">
-                                  {item.historyType === "trade"
-                                    ? item.quantity
-                                    : `$${item.amount?.toFixed(2)}`}
-                                </td>
-
-                                <td className="py-3 px-4 text-gray-600">
-                                  {item.historyType === "trade" ? (
-                                    item.openPrice?.toFixed(5)
-                                  ) : (
-                                    <span
-                                      className={`px-2 py-0.5 rounded text-xs ${
-                                        item.status === "Approved" ||
-                                        item.status === "Completed"
-                                          ? "bg-green-100 text-green-600"
-                                          : item.status === "Rejected"
-                                            ? "bg-red-100 text-red-600"
-                                            : "bg-yellow-100 text-yellow-600"
-                                      }`}
-                                    >
-                                      {item.status}
-                                    </span>
-                                  )}
-                                </td>
-
-                                <td className="py-3 px-4 text-gray-600">
-                                  {item.historyType === "trade"
-                                    ? item.closePrice?.toFixed(5)
-                                    : "-"}
-                                </td>
-
-                                <td
-                                  className={`py-3 px-4 font-medium ${
-                                    item.historyType === "trade"
-                                      ? (item.realizedPnl || 0) >= 0
-                                        ? "text-green-600"
-                                        : "text-red-600"
-                                      : item.type === "Deposit" ||
-                                          item.type === "Transfer_From_Account"
-                                        ? "text-green-600"
-                                        : "text-red-600"
-                                  }`}
-                                >
-                                  {item.historyType === "trade"
-                                    ? `${(item.realizedPnl || 0) >= 0 ? "+" : ""}$${(item.realizedPnl || 0).toFixed(2)}`
-                                    : `${item.type === "Deposit" || item.type === "Transfer_From_Account" ? "+" : "-"}$${item.amount?.toFixed(2)}`}
+                                <td className="py-3 px-4 font-bold text-gray-900">{item.historyType === 'trade' ? item.symbol : (item.paymentMethod || 'Wallet')}</td>
+                                <td className="py-3 px-4 font-medium text-gray-900">{item.historyType === 'trade' ? item.quantity : `$${item.amount?.toFixed(2)}`}</td>
+                                <td className={`py-3 px-4 font-bold ${ (item.realizedPnl || 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                                  {(item.realizedPnl || 0) >= 0 ? "+" : ""}${(item.realizedPnl || 0).toFixed(2)}
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
-
-                        {/* Pagination */}
-                        {totalPages > 1 && (
-                          <div className="flex items-center justify-between p-4 border-t border-gray-200">
-                            <span className="text-gray-500 text-sm">
-                              Page {currentPage} of {totalPages}
-                            </span>
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() =>
-                                  setCurrentPage((p) => Math.max(1, p - 1))
-                                }
-                                disabled={currentPage === 1}
-                                className="px-3 py-1.5 bg-light-700 text-black rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-dark-600"
-                              >
-                                Previous
-                              </button>
-                              <button
-                                onClick={() =>
-                                  setCurrentPage((p) =>
-                                    Math.min(totalPages, p + 1),
-                                  )
-                                }
-                                disabled={currentPage === totalPages}
-                                className="px-3 py-1.5 bg-dark-700 text-white rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-dark-600"
-                              >
-                                Next
-                              </button>
-                            </div>
+                      )}
+                      
+                      {totalPages > 1 && (
+                        <div className="flex items-center justify-between p-4 border-t border-gray-100">
+                          <span className="text-xs text-gray-400">Page {currentPage} of {totalPages}</span>
+                          <div className="flex gap-2">
+                            <button onClick={() => setCurrentPage(p => Math.max(1, p-1))} disabled={currentPage === 1} className="px-3 py-1 bg-white border border-gray-200 rounded text-xs disabled:opacity-50">Prev</button>
+                            <button onClick={() => setCurrentPage(p => Math.min(totalPages, p+1))} disabled={currentPage === totalPages} className="px-3 py-1 bg-white border border-gray-200 rounded text-xs disabled:opacity-50">Next</button>
                           </div>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-
-                {/* Pending Tab */}
-                {activeTab === "pending" &&
-                  (pendingOrders.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Clock size={48} className="text-gray-600 mx-auto mb-3" />
-                      <p className="text-gray-500">No pending orders</p>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b border-gray-200">
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Account
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Symbol
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Type
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Side
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Qty
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Price
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Status
-                          </th>
-                          <th className="text-left text-gray-500 text-xs font-medium py-3 px-4">
-                            Action
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pendingOrders.map((order) => (
-                          <tr
-                            key={order._id}
-                            className="border-b border-gray-200 hover:bg-gray-50"
-                          >
-                            <td className="py-3 px-4 text-gray-400 text-sm">
-                              {order.accountName}
-                            </td>
-                            <td className="py-3 px-4 text-white font-medium">
-                              {order.symbol}
-                            </td>
-                            <td className="py-3 px-4 text-yellow-500 text-sm">
-                              {order.orderType}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={`flex items-center gap-1 ${order.side === "BUY" ? "text-green-500" : "text-red-500"}`}
-                              >
-                                {order.side === "BUY" ? (
-                                  <TrendingUp size={14} />
-                                ) : (
-                                  <TrendingDown size={14} />
-                                )}
-                                {order.side}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-white">
-                              {order.quantity}
-                            </td>
-                            <td className="py-3 px-4 text-gray-400">
-                              {order.limitPrice?.toFixed(5) ||
-                                order.stopPrice?.toFixed(5)}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span className="px-2 py-1 bg-yellow-500/20 text-yellow-500 rounded text-xs">
-                                {order.status}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4">
-                              <button
-                                onClick={() => handleCancelOrder(order)}
-                                className="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                              >
-                                Cancel
-                              </button>
-                            </td>
+                  )}
+
+                  {activeTab === "pending" && (
+                    pendingOrders.length === 0 ? (
+                      <EmptyState icon={Clock} message="No pending orders" />
+                    ) : (
+                      <table className="w-full text-sm">
+                        <thead className="bg-gray-50 border-b border-gray-200">
+                          <tr>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Symbol</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Side</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Qty</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Target</th>
+                            <th className="text-left text-gray-500 font-medium py-3 px-4 uppercase text-[10px]">Action</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ))}
-              </div>
-            )}
+                        </thead>
+                        <tbody>
+                          {pendingOrders.map((order) => (
+                            <tr key={order._id} className="border-b border-gray-100 hover:bg-gray-50">
+                              <td className="py-3 px-4 font-bold">{order.symbol}</td>
+                              <td className="py-3 px-4">
+                                <span className={`font-bold ${order.side === "BUY" ? "text-emerald-600" : "text-rose-600"}`}>{order.side}</span>
+                              </td>
+                              <td className="py-3 px-4">{order.quantity}</td>
+                              <td className="py-3 px-4 font-medium text-blue-600">{(order.limitPrice || order.stopPrice)?.toFixed(5)}</td>
+                              <td className="py-3 px-4">
+                                <button 
+                                  onClick={() => handleCancelOrder(order)} 
+                                  className="text-rose-600 hover:text-rose-700 font-bold text-xs uppercase px-3 py-1.5 border border-rose-200 rounded-xl hover:bg-rose-50 transition-all duration-300 active:scale-95"
+                                >
+                                  Cancel
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )
+                  )}
+                </div>
+              )}
+            </div>
           </div>
+          <Footer />
         </div>
-        <Footer />
+        
+        <ClosePositionModal
+          isOpen={closeModalOpen}
+          onClose={() => setCloseModalOpen(false)}
+          trade={selectedTradeToClose}
+          currentPrice={selectedTradeToClose ? (
+            livePrices[selectedTradeToClose.symbol]?.[selectedTradeToClose.side === "BUY" ? "bid" : "ask"] || 
+            livePrices[selectedTradeToClose.symbol]?.rawBid || 
+            livePrices[selectedTradeToClose.symbol]?.rawAsk || 
+            selectedTradeToClose.openPrice
+          ) : 0}
+          onConfirm={handleCloseTrade}
+          isDarkMode={isDarkMode}
+        />
       </div>
     </div>
   );

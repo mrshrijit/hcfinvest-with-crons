@@ -162,6 +162,13 @@ export const ibApi = {
         const response = await axios.get(`${API_URL}/referral`, { headers: getAuthHeaders() });
         return response.data;
     },
+    getMyDownline: async (params = {}) => {
+        const response = await axios.get(`${API_URL}/downline`, { 
+            headers: getAuthHeaders(),
+            params
+        });
+        return response.data;
+    },
 
     async getEarningsAnalytics(params) {
         const response = await axios.get(`${API_URL}/analytics/earnings`, { headers: getAuthHeaders(), params });

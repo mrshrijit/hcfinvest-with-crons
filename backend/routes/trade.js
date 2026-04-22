@@ -13,6 +13,8 @@ import redisClient from '../services/redisClient.js'
 import alltickApiService from '../services/alltickApiService.js'
 import { isMarketOpen, isPriceFresh } from '../utils/marketHours.js'
 
+import { authMiddleware } from '../middleware/auth.js'
+
 const router = express.Router()
 
 // POST /api/trade/open - Open a new trade
@@ -606,6 +608,61 @@ router.get('/history/:tradingAccountId', async (req, res) => {
       success: false, 
       message: error.message 
     })
+  }
+})
+
+// GET /api/trade/user-trades/:userId - Bulk fetch all trades across all accounts for a user
+router.get('/user-trades/:userId', authMiddleware, async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    if (!userId) {
+      return res.status(400).json({ success: false, message: 'User ID is required' });
+    }
+
+    // Security check: Ensure user is fetching their own trades
+    if (req.user._id.toString() !== userId && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Access denied: Unauthorized user data request' });
+    }
+
+    // 1. Fetch all accounts for the user (Standard + Challenge)
+    const [tradingAccounts, challengeAccounts] = await Promise.all([
+      TradingAccount.find({ userId }),
+      ChallengeAccount.find({ userId })
+    ]);
+
+    const allAccountIds = [
+      ...tradingAccounts.map(a => a._id),
+      ...challengeAccounts.map(a => a._id)
+    ];
+
+    const accountIdToName = {};
+    tradingAccounts.forEach(a => accountIdToName[a._id.toString()] = a.accountId);
+    challengeAccounts.forEach(a => accountIdToName[a._id.toString()] = a.accountId || 'Challenge');
+
+    // 2. Fetch all types of trades in bulk
+    const [openTrades, closedTrades, pendingOrders] = await Promise.all([
+      Trade.find({ tradingAccountId: { $in: allAccountIds }, status: 'OPEN' }).sort({ openedAt: -1 }),
+      Trade.find({ tradingAccountId: { $in: allAccountIds }, status: 'CLOSED' }).sort({ closedAt: -1 }),
+      Trade.find({ tradingAccountId: { $in: allAccountIds }, status: 'PENDING' }).sort({ createdAt: -1 })
+    ]);
+
+    // 3. Map account names
+    const mapAccountName = (t) => ({
+      ...t.toObject(),
+      accountName: accountIdToName[t.tradingAccountId.toString()] || 'Unknown'
+    });
+
+    res.json({
+      success: true,
+      openTrades: openTrades.map(mapAccountName),
+      closedTrades: closedTrades.map(mapAccountName),
+      pendingOrders: pendingOrders.map(mapAccountName),
+      accounts: [...tradingAccounts, ...challengeAccounts]
+    });
+  } catch (error) {
+    console.error('Error fetching bulk user trades:', error);
+    res.status(500).json({ success: false, message: error.message });
   }
 })
 

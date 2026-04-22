@@ -9,12 +9,24 @@ import App from "./App.jsx";
 import "./index.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { SidebarProvider } from "./context/SidebarContext.jsx";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <ThemeProvider>
-    <SidebarProvider>
-      <App />
-      <ToastContainer position="top-right" autoClose={3000} />
-    </SidebarProvider>
-  </ThemeProvider>,
+  <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
+      <SidebarProvider>
+        <App />
+        <ToastContainer position="top-right" autoClose={3000} />
+      </SidebarProvider>
+    </ThemeProvider>
+  </QueryClientProvider>
 );

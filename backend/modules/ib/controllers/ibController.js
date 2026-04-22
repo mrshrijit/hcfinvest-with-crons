@@ -168,6 +168,20 @@ class IBController {
         }
     }
 
+    async getMyDownline(req, res) {
+        try {
+            const { page = 1, limit = 10, level } = req.query;
+            const result = await ibService.getDownline(req.user._id, { 
+                level, 
+                page: Number(page), 
+                limit: Number(limit) 
+            });
+            res.status(200).json({ success: true, ...result });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
     async getIBStats(req, res) {
         try {
             const result = await ibService.getIBStats(req.params.userId);
