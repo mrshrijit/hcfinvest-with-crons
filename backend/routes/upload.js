@@ -75,11 +75,14 @@ const carouselUpload = multer({
 
 // POST /api/upload/carousel - Upload carousel image
 router.post('/carousel', carouselUpload.single('image'), async (req, res) => {
+  console.log("[GeneralUpload] POST /carousel hit");
   try {
     if (!req.file) {
+      console.error("[GeneralUpload] Error: No carousel file provided");
       return res.status(400).json({ success: false, message: 'No file uploaded' })
     }
 
+    console.log("[GeneralUpload] Carousel file received:", req.file.filename);
     const fileUrl = `/uploads/carousel/${req.file.filename}`
     
     res.json({
@@ -89,18 +92,21 @@ router.post('/carousel', carouselUpload.single('image'), async (req, res) => {
       filename: req.file.filename
     })
   } catch (error) {
-    console.error('Error uploading carousel image:', error)
+    console.error('[GeneralUpload] Error uploading carousel image:', error)
     res.status(500).json({ success: false, message: error.message })
   }
 })
 
 // POST /api/upload/screenshot - Upload payment screenshot
 router.post('/screenshot', upload.single('screenshot'), async (req, res) => {
+  console.log("[GeneralUpload] POST /screenshot hit");
   try {
     if (!req.file) {
+      console.error("[GeneralUpload] Error: No screenshot file provided");
       return res.status(400).json({ success: false, message: 'No file uploaded' })
     }
 
+    console.log("[GeneralUpload] Screenshot file received:", req.file.filename);
     const fileUrl = `/uploads/screenshots/${req.file.filename}`
     
     res.json({
@@ -110,7 +116,7 @@ router.post('/screenshot', upload.single('screenshot'), async (req, res) => {
       filename: req.file.filename
     })
   } catch (error) {
-    console.error('Error uploading screenshot:', error)
+    console.error('[GeneralUpload] Error uploading screenshot:', error)
     res.status(500).json({ success: false, message: error.message })
   }
 })
