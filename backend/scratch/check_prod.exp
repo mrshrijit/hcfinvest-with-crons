@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+
+set timeout 30
+set password "hcFinvest.com2026march"
+set host "143.198.106.204"
+set user "root"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host "cd /var/www/hc-finvest && git branch && pm2 list"
+
+expect {
+    "*?password:*" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}

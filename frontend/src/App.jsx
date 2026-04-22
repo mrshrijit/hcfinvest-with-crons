@@ -45,7 +45,6 @@ import AdminPropTrading from "./pages/AdminPropTrading";
 import AdminEarnings from "./pages/AdminEarnings";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
-import AdminThemeSettings from "./pages/AdminThemeSettings";
 import BrandedLogin from "./pages/BrandedLogin";
 import BrandedSignup from "./pages/BrandedSignup";
 import AdminEmailManagement from "./pages/AdminEmailManagement";
@@ -500,16 +499,6 @@ function App() {
             <AdminHostGuard>
               <AdminProtectedRoute>
                 <AdminEarnings />
-              </AdminProtectedRoute>
-            </AdminHostGuard>
-          }
-        />
-        <Route
-          path="/admin/theme"
-          element={
-            <AdminHostGuard>
-              <AdminProtectedRoute>
-                <AdminThemeSettings />
               </AdminProtectedRoute>
             </AdminHostGuard>
           }

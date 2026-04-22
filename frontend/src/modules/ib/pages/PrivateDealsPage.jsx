@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Plus, Search, Star, Edit, Trash2, ShieldCheck, MoreVertical, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
 import { usePrivateDeals, useDeletePrivateDeal } from '../hooks/useIB';
 import PrivateDealForm from '../components/PrivateDealForm';
 import AdminLayout from '../../../components/AdminLayout';
+import { IBTable, IBButton } from '../components/IBComponents';
 
 const PrivateDealsPage = () => {
     const { data: deals, isLoading } = usePrivateDeals();
@@ -31,155 +32,124 @@ const PrivateDealsPage = () => {
         setEditingDeal(null);
     };
 
+    const renderRow = (deal) => (
+        <tr key={deal._id} className="hover:bg-slate-50/50 transition-colors group border-b border-slate-50 last:border-0">
+            <td className="px-6 py-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center">
+                        <Layers size={14} />
+                    </div>
+                    <span className="text-sm font-bold text-slate-900 tracking-tight">{deal.name}</span>
+                </div>
+            </td>
+            <td className="px-6 py-4 hidden sm:table-cell">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-lg border border-blue-100">
+                    {deal.rules?.length || 0} Assignment Patterns
+                </div>
+            </td>
+            <td className="px-6 py-4">
+                <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                    deal.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'
+                }`}>
+                    {deal.status}
+                </div>
+            </td>
+            <td className="px-6 py-4 hidden md:table-cell text-xs font-medium text-slate-400 capitalize">
+                {new Date(deal.createdAt).toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                })}
+            </td>
+            <td className="px-6 py-4 text-right">
+                <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
+                    <button 
+                        onClick={() => handleEdit(deal)}
+                        className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                        title="Edit VIP Template"
+                    >
+                        <Edit size={16} />
+                    </button>
+                    <button 
+                        onClick={() => handleDelete(deal._id)}
+                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                        title="Delete Template"
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </div>
+            </td>
+        </tr>
+    );
+
+    const tableHeaders = [
+        { label: 'VIP Template', className: '' },
+        { label: 'Rule Matrix Depth', className: 'hidden sm:table-cell' },
+        { label: 'Active Status', className: '' },
+        { label: 'Created On', className: 'hidden md:table-cell' },
+        { label: 'Actions', className: 'text-right' }
+    ];
+
     return (
         <AdminLayout 
-            title="Private VIP Deals" 
-            subtitle="Manage high-priority custom commission matrices for top-tier IBs"
+            title="VIP Private Deals" 
+            subtitle="Manage custom high-priority commission templates for elite partners"
         >
-            <div className="space-y-8">
-            {/* Header Area */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 bg-gradient-to-br from-amber-400 to-amber-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-amber-200 animate-in fade-in slide-in-from-left-4 duration-500">
-                        <Star className="text-white" size={32} fill="currentColor" />
+            <div className="p-6 lg:p-8 space-y-8">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">VIP Matrix Templates</h1>
+                        <p className="text-slate-500 text-sm font-medium mt-1">Available Templates: <span className="text-blue-600 font-bold">{deals?.length || 0}</span></p>
+                    </div>
+                    <IBButton 
+                        onClick={() => setIsFormOpen(true)}
+                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-widest px-6 h-11 transition-all shadow-sm"
+                    >
+                        <Plus size={16} className="mr-2" />
+                        Create VIP Template
+                    </IBButton>
+                </div>
+                
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 flex items-start gap-4">
+                    <div className="p-2 bg-white rounded-lg shadow-sm border border-blue-100 text-blue-600">
+                        <CheckCircle2 size={20} />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Private VIP Deals</h1>
-                        <p className="text-slate-500 font-medium flex items-center gap-2">
-                             Manage high-priority custom commission matrices for top-tier IBs
+                        <h3 className="text-blue-900 font-bold text-sm mb-0.5">Priority Protocol Active</h3>
+                        <p className="text-blue-800/70 text-xs leading-relaxed font-medium">
+                            Private Deals override all global dynamic rules. If a partner is assigned a VIP deal, this configuration becomes the first-level priority for commission calculations.
                         </p>
                     </div>
                 </div>
-                
-                <button 
-                    onClick={() => setIsFormOpen(true)}
-                    className="flex items-center gap-2 px-6 py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-amber-600 hover:scale-105 transition-all shadow-xl shadow-slate-200 active:scale-95 group"
-                >
-                    <Plus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                    Create VIP Template
-                </button>
-            </div>
 
-            {/* Rule Engine Priority Notice */}
-            <div className="bg-white border-l-4 border-amber-500 rounded-2xl p-6 shadow-sm flex items-start gap-4">
-                <div className="bg-amber-100 p-2 rounded-lg">
-                    <ShieldCheck className="text-amber-600" size={24} />
-                </div>
-                <div>
-                    <h3 className="text-amber-900 font-bold mb-1">VIP Priority Protocol Active</h3>
-                    <p className="text-amber-800/70 text-sm leading-relaxed">
-                        Private Deals occupy the <strong>First-Level Priority</strong> in the commission engine. If an IB is assigned a VIP deal, the engine will ignore all global dynamic rules and plan defaults for matched symbols and groups.
-                    </p>
-                </div>
-            </div>
-
-            {/* Content Area */}
-            <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="relative flex-1 max-w-md">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                        <input 
-                            type="text"
-                            placeholder="Search VIP deals..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-slate-50 border-none rounded-2xl pl-12 pr-4 py-3.5 text-sm font-semibold focus:ring-4 focus:ring-indigo-50 transition-all outline-none"
-                        />
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div className="p-4 border-b border-slate-100">
+                        <div className="relative group max-w-md">
+                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                            <input 
+                                type="text"
+                                placeholder="Filter templates..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all bg-white"
+                            />
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-400 bg-slate-50 px-4 py-2 rounded-full uppercase tracking-widest">
-                        Total Deals: {deals?.length || 0}
-                    </div>
+                    <IBTable 
+                        headers={tableHeaders}
+                        data={filteredDeals}
+                        renderRow={renderRow}
+                        isLoading={isLoading}
+                    />
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead>
-                            <tr className="bg-slate-50/50">
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">VIP Template Name</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Rule Matrix</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Status</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Created At</th>
-                                <th className="px-8 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {isLoading ? (
-                                Array(3).fill(0).map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td colSpan={5} className="px-8 py-6 h-20 bg-slate-50/20" />
-                                    </tr>
-                                ))
-                            ) : filteredDeals?.length > 0 ? (
-                                filteredDeals.map((deal) => (
-                                    <tr key={deal._id} className="hover:bg-indigo-50/30 transition-colors group">
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center font-bold">
-                                                    <Layers size={18} />
-                                                </div>
-                                                <span className="text-sm font-bold text-slate-900">{deal.name}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-2">
-                                                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">
-                                                    {deal.rules?.length || 0} Patterns
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter ${
-                                                deal.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'
-                                            }`}>
-                                                {deal.status === 'ACTIVE' ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
-                                                {deal.status}
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-sm text-slate-500 font-medium">
-                                            {new Date(deal.createdAt).toLocaleDateString(undefined, {
-                                                year: 'numeric',
-                                                month: 'short',
-                                                day: 'numeric'
-                                            })}
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <button 
-                                                    onClick={() => handleEdit(deal)}
-                                                    className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-                                                >
-                                                    <Edit size={18} />
-                                                </button>
-                                                <button 
-                                                    onClick={() => handleDelete(deal._id)}
-                                                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={5} className="px-8 py-20 text-center text-slate-400 font-medium">
-                                        <Search size={48} className="mx-auto mb-4 text-slate-200" />
-                                        No private deals found
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                {isFormOpen && (
+                    <PrivateDealForm 
+                        deal={editingDeal}
+                        onClose={handleCloseForm}
+                    />
+                )}
             </div>
-
-            {isFormOpen && (
-                <PrivateDealForm 
-                    deal={editingDeal}
-                    onClose={handleCloseForm}
-                />
-            )}
-        </div>
         </AdminLayout>
     );
 };

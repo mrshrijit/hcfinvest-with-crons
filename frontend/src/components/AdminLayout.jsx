@@ -283,7 +283,6 @@ const AdminLayout = ({ children, title, subtitle }) => {
     { name: 'Copy Trade Management', icon: Copy, path: '/admin/copy-trade' },
     { name: 'Prop Firm Challenges', icon: Trophy, path: '/admin/prop-firm' },
     { name: 'Account Types', icon: CreditCard, path: '/admin/account-types' },
-    { name: 'Theme Settings', icon: Palette, path: '/admin/theme' },
     { name: 'Banner Management', icon: Image, path: '/admin/banners' },
     { name: 'Competitions', icon: MdLeaderboard, path: '/admin/competition' },
     { name: 'Email Management', icon: Mail, path: '/admin/email' },
@@ -406,19 +405,26 @@ const AdminLayout = ({ children, title, subtitle }) => {
               {item.subItems ? (
                 <div>
                   <button
-                    onClick={() => toggleSection(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                    onClick={() => {
+                      toggleSection(item.id);
+                      if (item.subItems && item.subItems.length > 0) {
+                        navigate(item.subItems[0].path);
+                      }
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-200 ${
                       item.subItems.some(sub => isActive(sub.path))
-                        ? 'bg-blue-50 text-blue-700 font-bold border border-blue-100'
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 border border-blue-500'
                         : 'text-slate-500 hover:bg-slate-50 border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <item.icon size={20} className={item.subItems.some(sub => isActive(sub.path)) ? 'text-blue-600' : 'text-slate-400'} />
-                      {sidebarExpanded && <span className="text-sm tracking-wide">{item.name}</span>}
+                      <item.icon size={19} className={item.subItems.some(sub => isActive(sub.path)) ? 'text-white' : 'text-slate-400'} />
+                      {sidebarExpanded && <span className="text-sm font-medium tracking-wide">{item.name}</span>}
                     </div>
                     {sidebarExpanded && (
-                      expandedSections[item.id] ? <ChevronDown size={14} /> : <ChevronRight size={14} />
+                      <div className={`transition-transform duration-200 ${expandedSections[item.id] ? 'rotate-180' : ''}`}>
+                        <ChevronDown size={14} className={item.subItems.some(sub => isActive(sub.path)) ? 'text-blue-100' : 'text-slate-300'} />
+                      </div>
                     )}
                   </button>
                   
@@ -431,10 +437,10 @@ const AdminLayout = ({ children, title, subtitle }) => {
                             navigate(sub.path)
                             setMobileMenuOpen(false)
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                          className={`w-full text-left px-3 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-widest transition-all ${
                             isActive(sub.path)
-                              ? 'text-blue-600 bg-blue-50'
-                              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                              ? 'text-white bg-blue-500/20'
+                              : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'
                           }`}
                         >
                           {sub.name}
@@ -449,16 +455,16 @@ const AdminLayout = ({ children, title, subtitle }) => {
                     navigate(item.path)
                     setMobileMenuOpen(false)
                   }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                  className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-200 ${
                     isActive(item.path)
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-200 border border-blue-500' 
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 border border-blue-500' 
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
                   }`}
                   title={!sidebarExpanded ? item.name : ''}
                 >
-                  <item.icon size={20} className={`${isActive(item.path) ? 'text-white' : 'text-slate-400'} flex-shrink-0`} />
+                  <item.icon size={19} className={`${isActive(item.path) ? 'text-white' : 'text-slate-400'} flex-shrink-0`} />
                   {sidebarExpanded && (
-                    <span className="text-sm font-semibold tracking-wide whitespace-nowrap truncate">{item.name}</span>
+                    <span className="text-sm font-medium tracking-wide whitespace-nowrap truncate">{item.name}</span>
                   )}
                 </button>
               )}

@@ -3,6 +3,7 @@ import { useIBPlans, useCreateIBPlan, useUpdateIBPlan, useDeleteIBPlan } from '.
 import { IBTable, IBButton, IBBadge, IBModal } from '../components/IBComponents';
 import AdminLayout from '../../../components/AdminLayout';
 import { toast } from 'react-toastify';
+import { Plus, Edit, Trash2, Settings, Target } from 'lucide-react';
 
 const IBPlansPage = () => {
     const { data: plans, isLoading } = useIBPlans();
@@ -85,47 +86,89 @@ const IBPlansPage = () => {
     };
 
     const renderRow = (plan) => (
-        <tr key={plan._id} className="hover:bg-gray-50 transition-colors">
-            <td className="px-6 py-4 whitespace-nowrap">
-                <div className="text-sm font-medium text-gray-900">{plan.name}</div>
-                <div className="text-xs text-gray-400">{plan.type}</div>
+        <tr key={plan._id} className="hover:bg-slate-50/50 transition-colors group border-b border-slate-50 last:border-0">
+            <td className="px-6 py-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
+                        <Settings size={14} />
+                    </div>
+                    <div className="flex flex-col">
+                        <span className="text-sm font-bold text-slate-900 tracking-tight">{plan.name}</span>
+                        <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{plan.type} Structure</span>
+                    </div>
+                </div>
             </td>
             <td className="px-6 py-4">
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                     {plan.levels.map((l) => (
-                        <IBBadge key={l.level} variant="blue">
-                            L{l.level}: {l.value}{l.type === 'PERCENT' ? '%' : '$'}
-                        </IBBadge>
+                        <div key={l.level} className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-50 border border-slate-100 rounded text-[9px] font-bold text-slate-600">
+                            <span className="text-slate-300">L{l.level}</span>
+                            <span>{l.value}{l.type === 'PERCENT' ? '%' : '$'}</span>
+                        </div>
                     ))}
                 </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                U: {plan.minUsers} | L: {plan.minLot} | B: {plan.minBalance}
+            <td className="px-6 py-4 hidden md:table-cell">
+                <div className="flex gap-3">
+                    <div className="flex items-center gap-1" title="Min Users">
+                        <span className="text-[9px] font-black text-slate-300">U</span>
+                        <span className="text-xs font-bold text-slate-600">{plan.minUsers}</span>
+                    </div>
+                    <div className="flex items-center gap-1" title="Min Lots">
+                        <span className="text-[9px] font-black text-slate-300">L</span>
+                        <span className="text-xs font-bold text-slate-600">{plan.minLot}</span>
+                    </div>
+                    <div className="flex items-center gap-1" title="Min Balance">
+                        <span className="text-[9px] font-black text-slate-300">B</span>
+                        <span className="text-xs font-bold text-slate-600">${plan.minBalance}</span>
+                    </div>
+                </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap">
-                <IBBadge variant={plan.status === 'ACTIVE' ? 'green' : 'gray'}>{plan.status}</IBBadge>
+            <td className="px-6 py-4">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                    plan.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'
+                }`}>
+                    {plan.status}
+                </span>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                <IBButton variant="secondary" size="sm" onClick={() => openEditModal(plan)}>Edit</IBButton>
-                <IBButton variant="danger" size="sm" onClick={() => handleDelete(plan._id)}>Delete</IBButton>
+            <td className="px-6 py-4 text-right">
+                <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                    <button onClick={() => openEditModal(plan)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Edit Plan"><Edit size={16} /></button>
+                    <button onClick={() => handleDelete(plan._id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all" title="Delete Plan"><Trash2 size={16} /></button>
+                </div>
             </td>
         </tr>
     );
 
+    const tableHeaders = [
+        { label: 'Plan Matrix', className: '' },
+        { label: 'Levels Configuration', className: '' },
+        { label: 'Entry Requirements', className: 'hidden md:table-cell' },
+        { label: 'Status', className: '' },
+        { label: 'Actions', className: 'text-right' }
+    ];
+
     return (
-        <AdminLayout>
-            <div className="p-6 space-y-6">
-                <div className="flex justify-between items-center">
+        <AdminLayout title="IB Plans" subtitle="Define and scale multi-level commission structures">
+            <div className="p-6 lg:p-8 space-y-8">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-800 font-display">IB Commission Plans</h1>
-                        <p className="text-sm text-gray-500">Manage traditional multi-level commission structures.</p>
+                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Commission Tiers</h1>
+                        <p className="text-slate-500 text-sm font-medium mt-1">Active Structures: <span className="text-blue-600 font-bold">{plans?.filter(p => p.status === 'ACTIVE').length || 0}</span></p>
                     </div>
-                    <IBButton variant="primary" onClick={openCreateModal} className="rounded-xl px-6">+ Create New Plan</IBButton>
+                    <IBButton 
+                        variant="primary" 
+                        onClick={openCreateModal} 
+                        className="bg-blue-600 hover:bg-blue-700 font-bold text-xs uppercase tracking-widest px-6 h-11"
+                    >
+                        <Plus size={16} className="mr-2" />
+                        New Structure
+                    </IBButton>
                 </div>
 
-                <div className="bg-white/40 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <IBTable 
-                        headers={['Plan Name', 'Levels Configuration', 'Requirements', 'Status', 'Actions']}
+                        headers={tableHeaders}
                         data={plans}
                         renderRow={renderRow}
                         isLoading={isLoading}
@@ -135,107 +178,94 @@ const IBPlansPage = () => {
             <IBModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                title={editingPlan ? 'Edit IB Plan' : 'Create New IB Plan'}
+                title={editingPlan ? 'Edit Commission Structure' : 'Define New Structure'}
                 footer={(
-                    <>
-                        <IBButton variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</IBButton>
-                        <IBButton variant="primary" onClick={handleSubmit} isLoading={createMutation.isPending || updateMutation.isPending}>
-                            {editingPlan ? 'Update Plan' : 'Create Plan'}
+                    <div className="flex gap-3 w-full">
+                        <IBButton variant="secondary" onClick={() => setIsModalOpen(false)} className="flex-1 font-bold">Cancel</IBButton>
+                        <IBButton 
+                            variant="primary" 
+                            onClick={handleSubmit} 
+                            isLoading={createMutation.isPending || updateMutation.isPending}
+                            className="flex-1 font-bold bg-blue-600 hover:bg-blue-700"
+                        >
+                            {editingPlan ? 'Save Structure' : 'Deploy Structure'}
                         </IBButton>
-                    </>
+                    </div>
                 )}
             >
-                <form className="space-y-4 max-h-[60vh] overflow-y-auto px-1">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">Plan Name</label>
+                <form className="space-y-6 max-h-[70vh] overflow-y-auto px-1 scrollbar-thin">
+                    <div className="bg-slate-50 border border-slate-100 p-4 rounded-lg">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Structure Name</label>
                         <input
                             type="text"
-                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border"
+                            className="w-full border border-slate-200 rounded-lg p-3 text-sm font-bold focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all text-slate-900"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            placeholder="e.g. Diamond Partner"
+                            placeholder="e.g. Traditional VIP"
                         />
                     </div>
 
-                    <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                            <label className="block text-sm font-medium text-gray-700">Commission Levels</label>
-                            <IBButton variant="outline" size="sm" onClick={handleAddLevel}>+ Add Level</IBButton>
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Multi-Level Rules</label>
+                            <button type="button" onClick={handleAddLevel} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase tracking-wider bg-white px-3 py-1 rounded-md border border-slate-200 shadow-sm">
+                                + Add Generation
+                            </button>
                         </div>
-                        {formData.levels.map((level, idx) => (
-                            <div key={idx} className="flex items-center space-x-2 bg-gray-50 p-2 rounded-md">
-                                <span className="text-xs font-bold w-6">L{level.level}</span>
-                                <select
-                                    className="block w-24 text-xs border-gray-300 rounded-md p-1 border"
-                                    value={level.type}
-                                    onChange={(e) => {
-                                        const newLevels = [...formData.levels];
-                                        newLevels[idx].type = e.target.value;
-                                        setFormData({ ...formData, levels: newLevels });
-                                    }}
-                                >
-                                    <option value="PER_LOT">Per Lot</option>
-                                    <option value="PERCENT">Percent</option>
-                                </select>
-                                <input
-                                    type="number"
-                                    className="block w-20 text-xs border-gray-300 rounded-md p-1 border"
-                                    value={level.value}
-                                    onChange={(e) => {
-                                        const newLevels = [...formData.levels];
-                                        newLevels[idx].value = Number(e.target.value);
-                                        setFormData({ ...formData, levels: newLevels });
-                                    }}
-                                />
-                                {idx > 0 && (
-                                    <button type="button" onClick={() => handleRemoveLevel(idx)} className="text-red-500 hover:text-red-700">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                    </button>
-                                )}
+                        <div className="space-y-2">
+                            {formData.levels.map((level, idx) => (
+                                <div key={idx} className="flex items-center gap-2 group">
+                                    <div className="w-8 h-8 bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center text-[10px] font-black text-slate-500">G{level.level}</div>
+                                    <select
+                                        className="flex-1 border border-slate-200 rounded-lg p-2 text-xs font-bold focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none"
+                                        value={level.type}
+                                        onChange={(e) => {
+                                            const newLevels = [...formData.levels];
+                                            newLevels[idx].type = e.target.value;
+                                            setFormData({ ...formData, levels: newLevels });
+                                        }}
+                                    >
+                                        <option value="PER_LOT">$/Lot</option>
+                                        <option value="PERCENT">% Growth</option>
+                                    </select>
+                                    <div className="relative flex-1">
+                                        <input
+                                            type="number"
+                                            className="w-full border border-slate-200 rounded-lg p-2 text-xs font-bold focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 outline-none"
+                                            value={level.value}
+                                            onChange={(e) => {
+                                                const newLevels = [...formData.levels];
+                                                newLevels[idx].value = Number(e.target.value);
+                                                setFormData({ ...formData, levels: newLevels });
+                                            }}
+                                        />
+                                    </div>
+                                    {idx > 0 && (
+                                        <button type="button" onClick={() => handleRemoveLevel(idx)} className="p-2 text-slate-300 hover:text-red-500 transition-colors">
+                                            <Trash2 size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-100 p-4 rounded-lg space-y-4">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Entry Thresholds</label>
+                        <div className="grid grid-cols-3 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-slate-400 capitalize">Min Refs</label>
+                                <input type="number" className="w-full border border-slate-200 rounded-lg p-2 text-xs font-bold" value={formData.minUsers} onChange={(e) => setFormData({ ...formData, minUsers: Number(e.target.value) })} />
                             </div>
-                        ))}
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-3">
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700">Min Users</label>
-                            <input
-                                type="number"
-                                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm sm:text-xs p-2 border"
-                                value={formData.minUsers}
-                                onChange={(e) => setFormData({ ...formData, minUsers: Number(e.target.value) })}
-                            />
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-slate-400 capitalize">Min Volume</label>
+                                <input type="number" className="w-full border border-slate-200 rounded-lg p-2 text-xs font-bold" value={formData.minLot} onChange={(e) => setFormData({ ...formData, minLot: Number(e.target.value) })} />
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-slate-400 capitalize">Min Assets</label>
+                                <input type="number" className="w-full border border-slate-200 rounded-lg p-2 text-xs font-bold" value={formData.minBalance} onChange={(e) => setFormData({ ...formData, minBalance: Number(e.target.value) })} />
+                            </div>
                         </div>
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700">Min Lot</label>
-                            <input
-                                type="number"
-                                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm sm:text-xs p-2 border"
-                                value={formData.minLot}
-                                onChange={(e) => setFormData({ ...formData, minLot: Number(e.target.value) })}
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700">Min Balance</label>
-                            <input
-                                type="number"
-                                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm sm:text-xs p-2 border"
-                                value={formData.minBalance}
-                                onChange={(e) => setFormData({ ...formData, minBalance: Number(e.target.value) })}
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">Status</label>
-                        <select
-                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm sm:text-sm p-2 border"
-                            value={formData.status}
-                            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        >
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
-                        </select>
                     </div>
                 </form>
             </IBModal>

@@ -77,19 +77,25 @@ export const IBModal = ({ isOpen, onClose, title, children, footer }) => {
 };
 
 export const IBTable = ({ headers, data, renderRow, isLoading, emptyMessage = 'No data found' }) => {
+    // Standard headers or Config-based headers
+    const normalizedHeaders = headers.map(h => typeof h === 'string' ? { label: h, className: '' } : h);
+
     return (
-        <div className="overflow-x-auto bg-white rounded-lg border border-gray-200 shadow-sm">
-            <table className="min-w-full divide-y divide-gray-200 text-left">
-                <thead className="bg-gray-50">
+        <div className="w-full bg-white">
+            <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-100">
                     <tr>
-                        {headers.map((header, idx) => (
-                            <th key={idx} className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                {header}
+                        {normalizedHeaders.map((header, idx) => (
+                            <th 
+                                key={idx} 
+                                className={`px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest ${header.className || ''}`}
+                            >
+                                {header.label}
                             </th>
                         ))}
                     </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-slate-100">
                     {isLoading ? (
                         <tr>
                             <td colSpan={headers.length} className="px-6 py-10 text-center">
@@ -100,7 +106,7 @@ export const IBTable = ({ headers, data, renderRow, isLoading, emptyMessage = 'N
                         </tr>
                     ) : data?.length === 0 ? (
                         <tr>
-                            <td colSpan={headers.length} className="px-6 py-10 text-center text-gray-500">
+                            <td colSpan={headers.length} className="px-6 py-10 text-center text-slate-500 font-medium">
                                 {emptyMessage}
                             </td>
                         </tr>

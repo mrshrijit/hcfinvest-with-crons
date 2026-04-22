@@ -1,0 +1,30 @@
+#!/usr/bin/expect -f
+
+set timeout 600
+set password "hcFinvest.com2026march"
+set host "143.198.106.204"
+set user "root"
+
+# Combine all deployment steps into a single SSH call for efficiency
+set deploy_cmd "cd /var/www/hc-finvest && \
+                git checkout . && \
+                git pull origin Prod_Final && \
+                echo '--- Backend Update ---' && \
+                cd backend && \
+                npm install --omit=dev && \
+                pm2 restart hc-backend && \
+                echo '--- Frontend Update ---' && \
+                cd ../frontend && \
+                npm install && \
+                npm run build && \
+                echo '--- Deployment Complete ---'"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host $deploy_cmd
+
+expect {
+    "*?password:*" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}

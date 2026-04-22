@@ -4,9 +4,9 @@ import { IBTable, IBButton, IBBadge, IBModal } from '../components/IBComponents'
 import { IBStatsCards, DownlineTable } from '../components/IBAnalytics';
 import AdminLayout from '../../../components/AdminLayout';
 import { toast } from 'react-toastify';
+import { Edit, Layout, Search, Filter } from 'lucide-react';
 
 const IBClientsPage = () => {
-    // State
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [planFilter, setPlanFilter] = useState('');
@@ -18,19 +18,14 @@ const IBClientsPage = () => {
     const [newPlanId, setNewPlanId] = useState('');
     const [newParentId, setNewParentId] = useState('');
 
-    // Queries
     const { data: clientData, isLoading } = useIBClients({ page, limit: 10, search, planId: planFilter, status: statusFilter });
     const { data: plans } = useIBPlans();
-    
-    // Parent search for reassignment
     const { data: potentialParents } = useIBClients({ limit: 100 }); 
 
-    // Mutations
     const updatePlanMutation = useUpdateIBUserPlan();
     const toggleStatusMutation = useToggleIBStatus();
     const reassignMutation = useReassignIB();
 
-    // Handlers
     const handleUpdatePlan = async () => {
         if (!newPlanId) return;
         try {
@@ -64,86 +59,101 @@ const IBClientsPage = () => {
         }
     };
 
-    const renderRow = (user) => (
-        <tr key={user._id} className="hover:bg-gray-50 transition-colors">
-            <td className="px-6 py-4 whitespace-nowrap">
-                <div className="text-sm font-medium text-gray-900">{user.firstName}</div>
-                <div className="text-xs text-gray-400">{user.email}</div>
+    const renderRow = (client) => (
+        <tr key={client._id} className="hover:bg-slate-50/50 transition-colors group border-b border-slate-50 last:border-0">
+            <td className="px-6 py-4">
+                <div className="flex flex-col">
+                    <span className="text-sm font-bold text-slate-900 tracking-tight">{client.firstName} {client.lastName}</span>
+                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{client.email}</span>
+                </div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap">
-                <IBBadge variant="blue">{user.referralCode || 'N/A'}</IBBadge>
+            <td className="px-6 py-4 hidden lg:table-cell">
+                <div className="text-xs font-mono text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-100 inline-block">{client.referralCode || '-'}</div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                Level {user.ibLevel}
+            <td className="px-6 py-4 hidden sm:table-cell">
+                <IBBadge variant="blue">L{client.ibLevel || 1}</IBBadge>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-blue-600">
-                {user.totalReferrals}
+            <td className="px-6 py-4 hidden sm:table-cell text-center font-bold text-slate-700 text-xs">
+                {client.referralCount || 0}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap">
-                <IBBadge variant="gray">{user.ibPlanId?.name || 'N/A'}</IBBadge>
+            <td className="px-6 py-4 hidden md:table-cell">
+                <div className="text-xs font-bold text-slate-700">{client.ibPlanId?.name || 'Default Plan'}</div>
+                <div className="text-[9px] text-slate-400 uppercase tracking-widest">{client.ibPlanId?.type || 'Traditional'}</div>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {user.stats?.totalVolume?.toFixed(2) || '0.00'} Lots
+            <td className="px-6 py-4 hidden lg:table-cell font-mono text-xs font-bold text-slate-600">
+                {client.totalLotsTraded?.toFixed(2) || '0.00'}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
-                ${user.stats?.totalCommission?.toFixed(2) || '0.00'}
+            <td className="px-6 py-4 hidden xl:table-cell font-mono text-xs font-bold text-blue-600">
+                ${client.totalCommissionEarned?.toFixed(2) || '0.00'}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap">
-                <IBBadge variant={user.ibStatus === 'ACTIVE' ? 'green' : 'red'}>
-                    {user.ibStatus}
-                </IBBadge>
+            <td className="px-6 py-4">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                    client.ibStatus === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                }`}>
+                    {client.ibStatus}
+                </span>
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                <button 
-                    onClick={() => { setSelectedUser(user); setIsDownlineModalOpen(true); }}
-                    className="text-blue-600 hover:text-blue-900"
-                >
-                    View Analytics
-                </button>
-                <div className="inline-block relative group">
-                    <button className="text-gray-400 hover:text-gray-600">
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" /></svg>
+            <td className="px-6 py-4 text-right">
+                <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-200">
+                    <button 
+                        onClick={() => { setSelectedUser(client); setNewPlanId(client.ibPlanId?._id || ''); setIsPlanModalOpen(true); }} 
+                        className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" 
+                        title="Change Plan"
+                    >
+                        <Edit size={16} />
                     </button>
-                    <div className="hidden group-hover:block absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-                        <button 
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                            onClick={() => { setSelectedUser(user); setNewPlanId(user.ibPlanId?._id || ''); setIsPlanModalOpen(true); }}
-                        >
-                            Change Plan
-                        </button>
-                        <button 
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                            onClick={() => { setSelectedUser(user); setIsReassignModalOpen(true); }}
-                        >
-                            Reassign Parent
-                        </button>
-                        <button 
-                            className={`block px-4 py-2 text-sm w-full text-left hover:bg-gray-100 ${user.ibStatus === 'ACTIVE' ? 'text-red-600' : 'text-green-600'}`}
-                            onClick={() => handleToggleStatus(user)}
-                        >
-                            {user.ibStatus === 'ACTIVE' ? 'Disable IB' : 'Enable IB'}
-                        </button>
-                    </div>
+                    <button 
+                        onClick={() => { setSelectedUser(client); setIsDownlineModalOpen(true); }} 
+                        className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all" 
+                        title="View Analytics"
+                    >
+                        <Layout size={16} />
+                    </button>
+                    <button 
+                        onClick={() => handleToggleStatus(client)} 
+                        className={`p-2 rounded-lg transition-all ${client.ibStatus === 'ACTIVE' ? 'text-slate-400 hover:text-red-600 hover:bg-red-50' : 'text-slate-400 hover:text-green-600 hover:bg-green-50'}`}
+                        title={client.ibStatus === 'ACTIVE' ? 'Disable IB' : 'Enable IB'}
+                    >
+                        {client.ibStatus === 'ACTIVE' ? <div className="w-4 h-4 bg-red-600 rounded-full" /> : <div className="w-4 h-4 bg-green-600 rounded-full" />}
+                    </button>
                 </div>
             </td>
         </tr>
     );
 
+    const tableHeaders = [
+        { label: 'Client Info', className: '' },
+        { label: 'Ref Code', className: 'hidden lg:table-cell' },
+        { label: 'Tier', className: 'hidden sm:table-cell' },
+        { label: 'Downline', className: 'hidden sm:table-cell text-center' },
+        { label: 'Assigned Plan', className: 'hidden md:table-cell' },
+        { label: 'Volume', className: 'hidden lg:table-cell' },
+        { label: 'Earnings', className: 'hidden xl:table-cell' },
+        { label: 'Status', className: '' },
+        { label: 'Actions', className: 'text-right' }
+    ];
+
     return (
-        <AdminLayout>
-            <div className="p-6 space-y-6">
-                <div className="flex justify-between items-center">
-                    <h1 className="text-2xl font-bold text-gray-800 font-display">IB Client Management</h1>
-                    <div className="flex space-x-4">
-                        <input 
-                            type="text" 
-                            placeholder="Search Name/Email..." 
-                            className="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white/50 backdrop-blur-sm"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
+        <AdminLayout title="IB Partners" subtitle="Manage Introducing Broker network and commissioning">
+            <div className="p-6 lg:p-8 space-y-8">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Partner Directory</h1>
+                        <p className="text-slate-500 text-sm font-medium mt-1">Total Network Strength: <span className="text-blue-600">{clientData?.pagination?.total || 0}</span></p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="relative group">
+                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                            <input 
+                                type="text" 
+                                placeholder="Search by name or email..." 
+                                className="w-full sm:w-72 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all bg-white font-medium"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </div>
                         <select 
-                            className="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white/50 backdrop-blur-sm"
+                            className="border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all bg-white font-bold text-slate-600"
                             value={planFilter}
                             onChange={(e) => setPlanFilter(e.target.value)}
                         >
@@ -153,28 +163,27 @@ const IBClientsPage = () => {
                     </div>
                 </div>
 
-                <div className="bg-white/40 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <IBTable 
-                        headers={['Client', 'Referral Code', 'Level', 'Referrals', 'Plan', 'Lots', 'Commission', 'Status', 'Actions']}
+                        headers={tableHeaders}
                         data={clientData?.clients}
                         renderRow={renderRow}
                         isLoading={isLoading}
                     />
                 </div>
 
-                {/* Pagination UI */}
                 {clientData?.pagination && (
-                    <div className="flex justify-between items-center bg-white/50 backdrop-blur-sm px-6 py-4 border border-gray-100 rounded-2xl shadow-sm">
-                        <div className="text-sm text-gray-500">
-                            Showing page <span className="font-bold text-gray-900">{page}</span> of <span className="font-bold text-gray-900">{clientData.pagination.pages}</span>
+                    <div className="flex justify-between items-center bg-white px-6 py-4 border border-slate-200 rounded-xl shadow-sm">
+                        <div className="text-sm text-slate-500 font-medium tracking-wide">
+                            Page <span className="text-slate-900 font-bold">{page}</span> of <span className="text-slate-900 font-bold">{clientData.pagination.pages}</span>
                         </div>
-                        <div className="flex space-x-3">
+                        <div className="flex gap-2">
                             <IBButton 
                                 variant="outline" 
                                 size="sm" 
                                 disabled={page === 1}
                                 onClick={() => setPage(p => p - 1)}
-                                className="rounded-xl px-5"
+                                className="px-5 border-slate-200 text-slate-600 hover:bg-slate-50 font-bold"
                             >
                                 Previous
                             </IBButton>
@@ -183,7 +192,7 @@ const IBClientsPage = () => {
                                 size="sm" 
                                 disabled={page === clientData.pagination.pages}
                                 onClick={() => setPage(p => p + 1)}
-                                className="rounded-xl px-5"
+                                className="px-5 bg-blue-600 hover:bg-blue-700 font-bold"
                             >
                                 Next
                             </IBButton>
@@ -191,74 +200,94 @@ const IBClientsPage = () => {
                     </div>
                 )}
 
-                {/* Modals */}
+                {/* Modals - Simplified SaaS Style */}
                 <IBModal 
                     isOpen={isPlanModalOpen} 
                     onClose={() => setIsPlanModalOpen(false)} 
-                    title={`Change Plan: ${selectedUser?.firstName}`}
+                    title="Update Assignment"
                     footer={(
-                        <>
-                            <IBButton variant="secondary" onClick={() => setIsPlanModalOpen(false)} className="rounded-xl">Cancel</IBButton>
-                            <IBButton variant="primary" onClick={handleUpdatePlan} isLoading={updatePlanMutation.isPending} className="rounded-xl">Save Changes</IBButton>
-                        </>
+                        <div className="flex gap-3 w-full">
+                            <IBButton variant="secondary" onClick={() => setIsPlanModalOpen(false)} className="flex-1 font-bold">Cancel</IBButton>
+                            <IBButton variant="primary" onClick={handleUpdatePlan} isLoading={updatePlanMutation.isPending} className="flex-1 font-bold">Save Plan</IBButton>
+                        </div>
                     )}
                 >
-                    <div className="space-y-4 pt-2">
-                        <label className="block text-sm font-semibold text-gray-700">Select New Plan</label>
-                        <select 
-                            className="w-full border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                            value={newPlanId}
-                            onChange={(e) => setNewPlanId(e.target.value)}
-                        >
-                            <option value="">Select a plan...</option>
-                            {plans?.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
-                        </select>
+                    <div className="space-y-4">
+                        <div>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Partner</span>
+                            <div className="text-slate-900 font-bold">{selectedUser?.firstName} {selectedUser?.lastName}</div>
+                        </div>
+                        <div>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Commission Plan</label>
+                            <select 
+                                className="w-full border border-slate-200 rounded-lg p-3 text-sm font-bold focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                                value={newPlanId}
+                                onChange={(e) => setNewPlanId(e.target.value)}
+                            >
+                                <option value="">Select a plan...</option>
+                                {plans?.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
+                            </select>
+                        </div>
                     </div>
                 </IBModal>
 
                 <IBModal 
                     isOpen={isReassignModalOpen} 
                     onClose={() => setIsReassignModalOpen(false)} 
-                    title={`Reassign Parent: ${selectedUser?.firstName}`}
+                    title="Hierarchy Reassignment"
                     footer={(
-                        <>
-                            <IBButton variant="secondary" onClick={() => setIsReassignModalOpen(false)} className="rounded-xl">Cancel</IBButton>
-                            <IBButton variant="primary" onClick={handleReassign} isLoading={reassignMutation.isPending} className="rounded-xl">Confirm Reassign</IBButton>
-                        </>
+                        <div className="flex gap-3 w-full">
+                            <IBButton variant="secondary" onClick={() => setIsReassignModalOpen(false)} className="flex-1 font-bold">Cancel</IBButton>
+                            <IBButton variant="danger" onClick={handleReassign} isLoading={reassignMutation.isPending} className="flex-1 font-bold">Confirm Move</IBButton>
+                        </div>
                     )}
                 >
-                    <div className="space-y-4 pt-2">
-                        <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-start gap-3">
-                            <span className="text-amber-600 text-xl">âš ï¸ </span>
-                            <p className="text-xs text-amber-800 leading-relaxed">
-                                <span className="font-bold">CRITICAL ACTION:</span> This will move this IB and <span className="font-bold">EVERYONE</span> in their downline to the new parent. This cannot be undone easily.
+                    <div className="space-y-4">
+                        <div className="bg-red-50 border border-red-100 p-4 rounded-lg">
+                            <p className="text-xs text-red-800 leading-relaxed font-medium">
+                                <span className="font-bold">CAUTION:</span> Moving this partner will also relocate their entire network under the new parent. 
                             </p>
                         </div>
-                        <label className="block text-sm font-semibold text-gray-700">Select New Parent IB</label>
-                        <select 
-                            className="w-full border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                            value={newParentId}
-                            onChange={(e) => setNewParentId(e.target.value)}
-                        >
-                            <option value="">Select parent...</option>
-                            {potentialParents?.clients?.filter(p => p._id !== selectedUser?._id).map(p => (
-                                <option key={p._id} value={p._id}>{p.firstName} ({p.email})</option>
-                            ))}
-                        </select>
+                        <div>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">New Parent Partner</label>
+                            <select 
+                                className="w-full border border-slate-200 rounded-lg p-3 text-sm font-bold focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all text-slate-900"
+                                value={newParentId}
+                                onChange={(e) => setNewParentId(e.target.value)}
+                            >
+                                <option value="">Select parent...</option>
+                                {potentialParents?.clients?.filter(p => p._id !== selectedUser?._id).map(p => (
+                                    <option key={p._id} value={p._id}>{p.firstName} {p.lastName} ({p.email})</option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
                 </IBModal>
 
                 <IBModal 
                     isOpen={isDownlineModalOpen} 
                     onClose={() => setIsDownlineModalOpen(false)} 
-                    title={`Partner Analytics: ${selectedUser?.firstName}`}
-                    width="max-w-4xl"
+                    title="Performance Analytics"
+                    width="max-w-5xl"
                 >
                     {selectedUser && (
-                        <div className="space-y-8 py-2">
-                            <IBStatsCards userId={selectedUser._id} />
-                            <div className="h-px bg-gray-100" />
-                            <DownlineTable userId={selectedUser._id} />
+                        <div className="space-y-8 py-4">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h3 className="text-xl font-bold text-slate-900">{selectedUser.firstName} {selectedUser.lastName}</h3>
+                                    <p className="text-xs text-slate-500 font-medium">Partner ID: {selectedUser._id}</p>
+                                </div>
+                                <div className="text-right">
+                                    <IBBadge variant="blue">Level {selectedUser.ibLevel}</IBBadge>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <IBStatsCards userId={selectedUser._id} />
+                            </div>
+                            <div className="pt-6 border-t border-slate-100">
+                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">Downline Network</h4>
+                                <DownlineTable userId={selectedUser._id} />
+                            </div>
                         </div>
                     )}
                 </IBModal>
