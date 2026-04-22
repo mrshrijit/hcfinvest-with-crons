@@ -1,11 +1,11 @@
 #!/usr/bin/expect -f
 
-set timeout 30
+set timeout 300
 set password "hcFinvest.com2026march"
 set host "143.198.106.204"
 set user "root"
 
-spawn ssh -o StrictHostKeyChecking=no $user@$host "cat /etc/nginx/sites-enabled/default || cat /etc/nginx/nginx.conf"
+spawn ssh -o StrictHostKeyChecking=no $user@$host "cat /etc/nginx/sites-enabled/*"
 
 expect {
     "*?password:*" {

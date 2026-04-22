@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+
+set timeout 300
+set password "hcFinvest.com2026march"
+set host "143.198.106.204"
+set user "root"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host "grep -r 'server_name' /etc/nginx/sites-enabled/"
+
+expect {
+    "*?password:*" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}

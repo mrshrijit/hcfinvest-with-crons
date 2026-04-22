@@ -15,13 +15,13 @@ const screenshotsDir = path.join(uploadsDir, 'screenshots')
 const carouselDir = path.join(uploadsDir, 'carousel')
 
 if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true })
+  fs.mkdirSync(uploadsDir, { recursive: true, mode: 0o755 })
 }
 if (!fs.existsSync(screenshotsDir)) {
-  fs.mkdirSync(screenshotsDir, { recursive: true })
+  fs.mkdirSync(screenshotsDir, { recursive: true, mode: 0o755 })
 }
 if (!fs.existsSync(carouselDir)) {
-  fs.mkdirSync(carouselDir, { recursive: true })
+  fs.mkdirSync(carouselDir, { recursive: true, mode: 0o755 })
 }
 
 // Configure multer for file uploads

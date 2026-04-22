@@ -14,7 +14,7 @@ const router = express.Router();
 const uploadPath = "uploads/banners";
 
 if (!fs.existsSync(uploadPath)) {
-  fs.mkdirSync(uploadPath, { recursive: true });
+  fs.mkdirSync(uploadPath, { recursive: true, mode: 0o755 });
 }
 
 

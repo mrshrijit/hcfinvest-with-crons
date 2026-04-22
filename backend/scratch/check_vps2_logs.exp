@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+
+set timeout 300
+set password {pune@N!lesh$2025}
+set host "206.189.142.175"
+set user "hcfinvest"
+
+spawn ssh -o StrictHostKeyChecking=no $user@$host "pm2 logs hcfinvest-backend --lines 100 --nostream"
+
+expect {
+    "*?password:*" {
+        send "$password\r"
+        exp_continue
+    }
+    eof
+}
