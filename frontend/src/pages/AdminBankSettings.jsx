@@ -1,3 +1,6 @@
+
+// AdminBankSettings.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
@@ -17,6 +20,7 @@ import {
   DollarSign,
   Percent
 } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const AdminBankSettings = () => {
   const [paymentMethods, setPaymentMethods] = useState([])
@@ -90,12 +94,12 @@ const AdminBankSettings = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Bank account approved!')
+        toast.success('Bank account approved ✅')
         fetchBankRequests()
         fetchRequestStats()
       }
     } catch (error) {
-      alert('Error approving request')
+      toast.error('Error approving request ❌')
     }
   }
 
@@ -111,12 +115,12 @@ const AdminBankSettings = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Bank account rejected!')
+        toast.success('Bank account rejected ❌')
         fetchBankRequests()
         fetchRequestStats()
       }
     } catch (error) {
-      alert('Error rejecting request')
+      toast.error('Error rejecting request ❌')
     }
   }
 
@@ -160,14 +164,14 @@ const AdminBankSettings = () => {
       const res = await fetch(`${API_URL}/payment-methods/currencies/live-rates`)
       const data = await res.json()
       if (data.success && data.rates) {
-        alert(`Live rates fetched! ${Object.keys(data.rates).length} currencies updated.`)
+        toast.success(`Live rates fetched! ${Object.keys(data.rates).length} currencies updated ✅`)
         fetchCurrencyMarkups()
       } else {
-        alert(data.message || 'Failed to fetch live rates')
+        toast.error(data.message || 'Failed to fetch live rates ❌')
       }
     } catch (error) {
       console.error('Error fetching live rates:', error)
-      alert('Error fetching live rates')
+      toast.error('Error fetching live rates ❌')
     }
   }
 
@@ -183,14 +187,14 @@ const AdminBankSettings = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(`Added ${data.addedCount} currencies with live rates!`)
+        toast.success(`Added ${data.addedCount} currencies with live rates! ✅`)
         fetchCurrencyMarkups()
       } else {
-        alert(data.message || 'Failed to add currencies')
+        toast.error(data.message || 'Failed to add currencies ❌')
       }
     } catch (error) {
       console.error('Error adding currencies:', error)
-      alert('Error adding currencies')
+      toast.error('Error adding currencies ❌')
     }
   }
 
@@ -202,13 +206,13 @@ const AdminBankSettings = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(`${currencyCode} rate updated to ${data.rate}`)
+        toast.success(`${currencyCode} rate updated to ${data.rate} ✅`)
         fetchCurrencyMarkups()
       } else {
-        alert(data.message || 'Failed to update rate')
+        toast.error(data.message || 'Failed to update rate ❌')
       }
     } catch (error) {
-      alert('Error updating rate')
+      toast.error('Error updating rate ❌')
     }
   }
 
@@ -227,16 +231,16 @@ const AdminBankSettings = () => {
       const data = await res.json()
       
       if (res.ok) {
-        alert(editingCurrency ? 'Currency updated!' : 'Currency added!')
+        toast.success(editingCurrency ? 'Currency updated! ✅' : 'Currency added! ✅')
         setShowCurrencyModal(false)
         setEditingCurrency(null)
         resetCurrencyForm()
         fetchCurrencyMarkups()
       } else {
-        alert(data.message || 'Error saving currency')
+        toast.error(data.message || 'Error saving currency ❌')
       }
     } catch (error) {
-      alert('Error saving currency')
+      toast.error('Error saving currency ❌')
     }
   }
 
@@ -245,11 +249,11 @@ const AdminBankSettings = () => {
     try {
       const res = await fetch(`${API_URL}/payment-methods/currencies/${id}`, { method: 'DELETE' })
       if (res.ok) {
-        alert('Currency deleted!')
+        toast.success('Currency deleted! ✅')
         fetchCurrencyMarkups()
       }
     } catch (error) {
-      alert('Error deleting currency')
+      toast.error('Error deleting currency ❌')
     }
   }
 
@@ -302,16 +306,16 @@ const AdminBankSettings = () => {
       const data = await res.json()
       
       if (res.ok) {
-        alert(editingMethod ? 'Payment method updated!' : 'Payment method created!')
+        toast.success(editingMethod ? 'Payment method updated! ✅' : 'Payment method created! ✅')
         setShowAddModal(false)
         setEditingMethod(null)
         resetForm()
         fetchPaymentMethods()
       } else {
-        alert(data.message || 'Error saving payment method')
+        toast.error(data.message || 'Error saving payment method ❌')
       }
     } catch (error) {
-      alert('Error saving payment method')
+      toast.error('Error saving payment method ❌')
     }
   }
 
@@ -320,11 +324,11 @@ const AdminBankSettings = () => {
     try {
       const res = await fetch(`${API_URL}/payment-methods/${id}`, { method: 'DELETE' })
       if (res.ok) {
-        alert('Payment method deleted!')
+        toast.success('Payment method deleted! ✅')
         fetchPaymentMethods()
       }
     } catch (error) {
-      alert('Error deleting payment method')
+      toast.error('Error deleting payment method ❌')
     }
   }
 
@@ -337,7 +341,7 @@ const AdminBankSettings = () => {
       })
       fetchPaymentMethods()
     } catch (error) {
-      alert('Error updating status')
+      toast.error('Error updating status ❌')
     }
   }
 

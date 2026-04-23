@@ -1,6 +1,9 @@
+// AdminTradeManagement.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
+import { toast } from "react-toastify";
 import { 
   TrendingUp,
   TrendingDown,
@@ -239,7 +242,7 @@ const AdminTradeManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Trade created successfully!')
+        toast.success('Trade created successfully ✅')
         setShowCreateModal(false)
         fetchTrades()
         setCreateForm({
@@ -247,10 +250,10 @@ const AdminTradeManagement = () => {
           orderType: 'MARKET', quantity: 0.01, openPrice: 0, stopLoss: '', takeProfit: ''
         })
       } else {
-        alert(data.message || 'Failed to create trade')
+        toast.error(data.message || 'Failed to create trade ❌')
       }
     } catch (error) {
-      alert('Error creating trade')
+      toast.error('Error creating trade ❌')
     }
   }
 
@@ -272,14 +275,14 @@ const AdminTradeManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Trade updated successfully!')
+        toast.success('Trade updated successfully ✅')
         setShowEditModal(false)
         fetchTrades()
       } else {
-        alert(data.message || 'Failed to update trade')
+        toast.error(data.message || 'Failed to update trade ❌')
       }
     } catch (error) {
-      alert('Error updating trade')
+      toast.error('Error updating trade ❌')
     }
   }
 
@@ -308,15 +311,15 @@ const AdminTradeManagement = () => {
         if (data.followersClosed > 0) {
           message += ` | ${data.followersClosed} follower trades also closed`
         }
-        alert(message)
+        toast.success(message)
         setShowCloseModal(false)
         setCloseFormPrice(0)
         fetchTrades()
       } else {
-        alert(data.message || 'Failed to close trade')
+        toast.error(data.message || 'Failed to close trade ❌')
       }
     } catch (error) {
-      alert('Error closing trade')
+      toast.error('Error closing trade ❌')
     }
   }
 
@@ -361,13 +364,13 @@ const AdminTradeManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(`Trade side changed from ${data.oldSide} to ${data.newSide}`)
+        toast.success(`Trade side changed from ${data.oldSide} to ${data.newSide} 🔄`)
         fetchTrades()
       } else {
-        alert(data.message || 'Failed to change trade side')
+        toast.error(data.message || 'Failed to change trade side ❌')
       }
     } catch (error) {
-      alert('Error changing trade side')
+      toast.error('Error changing trade side ❌')
     }
   }
 
@@ -383,13 +386,13 @@ const AdminTradeManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(`Trade ${data.deletedTrade.tradeId} deleted successfully`)
+        toast.success(`Trade ${data.deletedTrade.tradeId} deleted successfully ✅`)
         fetchTrades()
       } else {
-        alert(data.message || 'Failed to delete trade')
+        toast.error(data.message || 'Failed to delete trade ❌')
       }
     } catch (error) {
-      alert('Error deleting trade')
+      toast.error('Error deleting trade ❌')
     }
   }
 
@@ -406,13 +409,13 @@ const AdminTradeManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(`Trade reopened successfully! Reversed P&L: $${data.reversedPnl?.toFixed(2)}`)
+        toast.success(`Trade reopened successfully! Reversed P&L: $${data.reversedPnl?.toFixed(2)} 🔁`)
         fetchTrades()
       } else {
-        alert(data.message || 'Failed to reopen trade')
+        toast.error(data.message || 'Failed to reopen trade ❌')
       }
     } catch (error) {
-      alert('Error reopening trade')
+      toast.error('Error reopening trade ❌')
     }
   }
 
@@ -1064,7 +1067,7 @@ const AdminTradeManagement = () => {
                   type="button"
                   onClick={() => {
                     if (!selectedTrade || !editForm.closePrice) {
-                      alert('Please enter a close price first')
+                      toast.error('Please enter a close price first ❌')
                       return
                     }
                     // Use actual contract size from trade (matches user's view)

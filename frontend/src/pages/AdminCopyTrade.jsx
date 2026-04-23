@@ -1,6 +1,9 @@
+// AdminCopyTrade.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
+import { toast } from "react-toastify";
 import { 
   Copy,
   Plus,
@@ -97,7 +100,7 @@ const AdminCopyTrade = () => {
       })
       const data = await res.json()
       if (data.master) {
-        alert('Master approved successfully!')
+        toast.success('Master approved successfully ✅')
         setShowApproveModal(false)
         setSelectedMaster(null)
         fetchMasters()
@@ -106,7 +109,7 @@ const AdminCopyTrade = () => {
       }
     } catch (error) {
       console.error('Error approving master:', error)
-      alert('Failed to approve master')
+      toast.error('Failed to approve master ❌')
     }
   }
 
@@ -125,13 +128,14 @@ const AdminCopyTrade = () => {
       })
       const data = await res.json()
       if (data.master) {
-        alert('Master rejected')
+        toast.success('Master rejected ✅')
         fetchMasters()
         fetchApplications()
         fetchDashboard()
       }
     } catch (error) {
       console.error('Error rejecting master:', error)
+      toast.error('Failed to reject master ❌')
     }
   }
 
@@ -146,12 +150,13 @@ const AdminCopyTrade = () => {
       })
       const data = await res.json()
       if (data.master) {
-        alert('Master suspended')
+        toast.success('Master suspended ✅')
         fetchMasters()
         fetchDashboard()
       }
     } catch (error) {
       console.error('Error suspending master:', error)
+      toast.error('Failed to suspend master ❌')
     }
   }
 

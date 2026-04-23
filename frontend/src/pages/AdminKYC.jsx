@@ -1,6 +1,9 @@
+// AdminKYC.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
+import { toast } from "react-toastify";
 import { 
   FileCheck,
   Search,
@@ -58,15 +61,15 @@ const AdminKYC = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('KYC approved successfully')
+        toast.success('KYC approved successfully ✅')
         fetchKycRequests()
         setShowViewModal(false)
       } else {
-        alert(data.message || 'Failed to approve KYC')
+        toast.error(data.message || 'Failed to approve KYC ❌')
       }
     } catch (error) {
       console.error('Error approving KYC:', error)
-      alert('Failed to approve KYC')
+      toast.error('Error approving KYC ❌')
     }
     setActionLoading(false)
   }
@@ -82,17 +85,17 @@ const AdminKYC = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('KYC rejected')
+        toast.success('KYC rejected successfully ✅')
         fetchKycRequests()
         setShowRejectModal(false)
         setShowViewModal(false)
         setRejectReason('')
       } else {
-        alert(data.message || 'Failed to reject KYC')
+        toast.error(data.message || 'Failed to reject KYC ❌')
       }
     } catch (error) {
       console.error('Error rejecting KYC:', error)
-      alert('Failed to reject KYC')
+      toast.error('Error rejecting KYC ❌')
     }
     setActionLoading(false)
   }

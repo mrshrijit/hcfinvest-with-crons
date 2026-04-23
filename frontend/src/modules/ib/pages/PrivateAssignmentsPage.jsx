@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserPlus, Star, Trash2, Search, ArrowRight, UserCheck, LayoutPanelLeft, ShieldAlert } from 'lucide-react';
 import { usePrivateDeals, usePrivateAssignments, useAssignPrivateDeal, useDeletePrivateAssignment, useIBClients } from '../hooks/useIB';
 import AdminLayout from '../../../components/AdminLayout';
+import { toast } from 'react-toastify';
 
 const PrivateAssignmentsPage = () => {
     // Queries
@@ -24,9 +25,9 @@ const PrivateAssignmentsPage = () => {
             await assignMutation.mutateAsync({ ibUserId: selectedUserId, dealId: selectedDealId });
             setSelectedUserId('');
             setSelectedDealId('');
-            alert('VIP Deal assigned successfully');
+            toast.success('VIP Deal assigned successfully! ✅');
         } catch (error) {
-            alert(error.response?.data?.message || 'Assignment failed');
+            toast.error(error.response?.data?.message || 'Assignment failed ❌');
         }
     };
 

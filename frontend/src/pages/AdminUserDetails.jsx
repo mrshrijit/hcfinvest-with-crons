@@ -1,8 +1,12 @@
+
+// AdminUserDetails.jsx
+
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { API_URL } from '../config/api'
 import AdminLayout from '../components/AdminLayout'
 import { useTheme } from '../context/ThemeContext'
+import { toast } from "react-toastify";
 import {
   ArrowLeft,
   CreditCard,
@@ -405,7 +409,7 @@ if(data.user){
 
   const handleManualDeposit = async () => {
     if (!addFundsForm.amount || parseFloat(addFundsForm.amount) <= 0) {
-      alert('Please enter a valid amount')
+      toast.warning('Please enter a valid amount ⚠️')
       return
     }
 
@@ -434,11 +438,11 @@ if(data.user){
         fetchWallets()
         fetchTransactions()
       } else {
-        alert(data.message || 'Failed to add funds')
+        toast.warning(data.message || 'Failed to add funds ❌')
       }
     } catch (error) {
       console.error('Manual deposit error:', error)
-      alert('Error adding funds')
+      toast.error('Error adding funds ❌')
     }
     setAddFundsLoading(false)
   }

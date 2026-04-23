@@ -4,6 +4,7 @@
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
+import { toast } from "react-toastify";
 import { 
   Wallet,
   ArrowUpRight,
@@ -78,14 +79,14 @@ const AdminFundManagement = () => {
       })
       const data = await res.json()
       if (res.ok) {
-        alert('Transaction approved successfully!')
+        toast.success('Transaction approved successfully ✅')
         fetchTransactions()
       } else {
-        alert(data.message || 'Error approving transaction')
+        toast.error(data.message || 'Error approving transaction ❌')
       }
     } catch (error) {
       console.error('Error approving transaction:', error)
-      alert('Error approving transaction')
+      toast.error('Error approving transaction ❌')
     }
   }
 
@@ -99,14 +100,14 @@ const AdminFundManagement = () => {
       })
       const data = await res.json()
       if (res.ok) {
-        alert('Transaction rejected!')
+        toast.success('Transaction rejected ❌')
         fetchTransactions()
       } else {
-        alert(data.message || 'Error rejecting transaction')
+        toast.error(data.message || 'Error rejecting transaction ❌')
       }
     } catch (error) {
       console.error('Error rejecting transaction:', error)
-      alert('Error rejecting transaction')
+      toast.error('Error rejecting transaction ❌')
     }
   }
 

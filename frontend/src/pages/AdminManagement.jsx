@@ -1,6 +1,9 @@
+// AdminManagement.jsx
+
 import { API_URL } from '../config/api'
 import { useState, useEffect } from 'react'
 import AdminLayout from '../components/AdminLayout'
+import { toast } from "react-toastify";
 import { 
   Shield,
   Plus,
@@ -109,15 +112,15 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Admin created successfully!')
+        toast.success('Admin created successfully ✅')
         setShowAddModal(false)
         setNewAdmin({ email: '', password: '', firstName: '', lastName: '', phone: '', urlSlug: '', brandName: '', permissions: {} })
         fetchAdmins()
       } else {
-        alert(data.message || 'Failed to create admin')
+        toast.error(data.message || 'Failed to create admin ❌')
       }
     } catch (error) {
-      alert('Error creating admin')
+      toast.error('Error creating admin ❌')
     }
   }
 
@@ -136,14 +139,14 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Admin updated successfully!')
+        toast.success('Admin updated successfully ✅')
         setShowEditModal(false)
         fetchAdmins()
       } else {
-        alert(data.message || 'Failed to update admin')
+        toast.error(data.message || 'Failed to update admin ❌')
       }
     } catch (error) {
-      alert('Error updating admin')
+      toast.error('Error updating admin ❌')
     }
   }
 
@@ -156,14 +159,14 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Permissions updated successfully!')
+        toast.success('Permissions updated successfully ✅')
         setShowPermissionsModal(false)
         fetchAdmins()
       } else {
-        alert(data.message || 'Failed to update permissions')
+        toast.error(data.message || 'Failed to update permissions ❌')
       }
     } catch (error) {
-      alert('Error updating permissions')
+      toast.error('Error updating permissions ❌')
     }
   }
 
@@ -180,16 +183,16 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert(data.message)
+        toast.success(data.message)
         setShowFundModal(false)
         setFundAmount('')
         setFundDescription('')
         fetchAdmins()
       } else {
-        alert(data.message || 'Failed to fund admin')
+        toast.error(data.message || 'Failed to fund admin ❌')
       }
     } catch (error) {
-      alert('Error funding admin')
+      toast.error('Error funding admin ❌')
     }
   }
 
@@ -206,7 +209,7 @@ const AdminManagement = () => {
         fetchAdmins()
       }
     } catch (error) {
-      alert('Error updating status')
+      toast.error('Error updating status ❌')
     }
   }
 
@@ -218,19 +221,19 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Admin deleted successfully!')
+        toast.success('Admin deleted successfully ✅')
         fetchAdmins()
       } else {
-        alert(data.message || 'Failed to delete admin')
+        toast.error(data.message || 'Failed to delete admin ❌')
       }
     } catch (error) {
-      alert('Error deleting admin')
+      toast.error('Error deleting admin ❌')
     }
   }
 
   const handleResetPassword = async () => {
     if (!newPassword || newPassword.length < 6) {
-      alert('Password must be at least 6 characters')
+      toast.error('Password must be at least 6 characters')
       return
     }
     try {
@@ -241,14 +244,14 @@ const AdminManagement = () => {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Password reset successfully!')
+        toast.success('Password reset successfully ✅')
         setShowPasswordModal(false)
         setNewPassword('')
       } else {
-        alert(data.message || 'Failed to reset password')
+        toast.error(data.message || 'Failed to reset password ❌')
       }
     } catch (error) {
-      alert('Error resetting password')
+      toast.error('Error resetting password ❌')
     }
   }
 

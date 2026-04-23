@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useDynamicGroups, useDeleteDynamicGroup } from '../hooks/useIB';
 import DynamicGroupForm from '../components/DynamicGroupForm';
+import { toast } from 'react-toastify';
 
 const DynamicGroupsPage = () => {
     const { data: groups, isLoading, refetch } = useDynamicGroups();
@@ -27,7 +28,7 @@ const DynamicGroupsPage = () => {
             try {
                 await deleteMutation.mutateAsync(id);
             } catch (err) {
-                alert(err.message || 'Delete failed');
+                toast.error(err.message || 'Delete failed ❌');
             }
         }
     };

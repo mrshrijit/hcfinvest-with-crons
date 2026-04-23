@@ -6,6 +6,7 @@ import AdminCreateCompitition from './AdminCreateCompitition';
 import AdminLayout from '../components/AdminLayout';
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { API_URL } from "../config/api.js";
 
 const AdminCompetition = () => {
@@ -115,10 +116,11 @@ const AdminCompetition = () => {
       );
 
       fetchCompetitions();
-      alert("Competition deleted");
+      toast.success("Competition deleted ✅");
 
     } catch (error) {
       console.error("Delete failed", error);
+      toast.error("Failed to delete competition ❌");
     }
 
   };
