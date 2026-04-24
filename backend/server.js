@@ -604,7 +604,7 @@ import internalTransferRoutes from "./routes/internalTransfer.js";
 import redisClient from "./services/redisClient.js";
 import competitionLeaderboard from "./routes/competitionLeaderboard.js";
 import competitionEmailRoutes from "./routes/emailRoutes.js";
-import "./utils/competitionStatusCron.js";
+import { initCompetitionCron } from "./utils/competitionStatusCron.js";
 import announcementRoute from "./routes/announcements_Router.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import chartRoutes from "./routes/chart.js";
@@ -1265,6 +1265,11 @@ httpServer.listen(PORT, "0.0.0.0", () => {
       // 3. Initialize Market Insight Jobs
       if (typeof initMarketInsightCron === "function") {
         initMarketInsightCron(io);
+      }
+
+      // 4. Initialize Competition Status Cron
+      if (typeof initCompetitionCron === "function") {
+        initCompetitionCron(io);
       }
 
       console.log("[System] Background services initialized.");

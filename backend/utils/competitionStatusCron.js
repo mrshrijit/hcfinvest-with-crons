@@ -119,8 +119,12 @@ const syncCompetitionLeaderboard = async (competitionId) => {
   }
 };
 
-// ✅ EVERY MINUTE CRON
-cron.schedule("* * * * *", async () => {
+// ✅ INIT FUNCTION
+export const initCompetitionCron = (io) => {
+  console.log("[CompCron] Initializing competition status cron...");
+
+  // ✅ EVERY MINUTE CRON
+  cron.schedule("* * * * *", async () => {
   const _cronStart = Date.now();
   cronHealth.runCount += 1;
   // console.log("🔥 MINUTE CRON STARTED:", new Date());
@@ -164,4 +168,5 @@ cron.schedule("* * * * *", async () => {
     cronHealth.lastRunAt = new Date().toISOString();
     cronHealth.lastRunDurationMs = Date.now() - _cronStart;
   }
-});
+  });
+};
