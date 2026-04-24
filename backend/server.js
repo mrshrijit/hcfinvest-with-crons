@@ -486,7 +486,6 @@
 // // app.use("/api/history", historyRoute);
 
 // app.use("/api/market", marketRoutes);
-app.use('/api/tv', tvDatafeedRoutes);
 
 // // Serve uploaded files statically
 // app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
