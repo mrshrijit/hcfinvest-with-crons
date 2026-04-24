@@ -220,8 +220,13 @@ const userSchema = new mongoose.Schema({
   },
   firstName: {
     type: String,
-    required: [true, "Name is required"],
+    required: [true, "First name is required"],
     trim: true,
+  },
+  lastName: {
+    type: String,
+    trim: true,
+    default: "",
   },
   email: {
     type: String,
@@ -233,6 +238,20 @@ const userSchema = new mongoose.Schema({
   phone: {
     type: String,
     trim: true,
+  },
+  address: {
+    type: String,
+    trim: true,
+    default: "",
+  },
+  city: {
+    type: String,
+    trim: true,
+    default: "",
+  },
+  dateOfBirth: {
+    type: Date,
+    default: null,
   },
   countryCode: {
     type: String,
