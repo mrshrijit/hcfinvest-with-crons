@@ -19,7 +19,7 @@ import { getPriceEvents } from './eventSystem';
 import { authHeaders } from '../utils/auth';
 
 // ─── Configuration ─────────────────────────────────────────────────────────
-const SUPPORTED_RESOLUTIONS = ['1', '5', '15', '30', '60', '120', '240', '1D', '1W', '1M'];
+const SUPPORTED_RESOLUTIONS = ['1', '3', '5', '15', '30', '60', '120', '240', '1D', '1W', '1M'];
 
 const configurationData = {
   supported_resolutions: SUPPORTED_RESOLUTIONS
@@ -29,6 +29,7 @@ const configurationData = {
 // TradingView resolution string → backend timeframe string
 const RESOLUTION_TO_TF = {
   '1':   '1m',
+  '3':   '3m',
   '5':   '5m',
   '15':  '15m',
   '30':  '30m',
@@ -43,6 +44,7 @@ const RESOLUTION_TO_TF = {
 // Timeframe resolution in ms — used for current-bucket stripping
 const TF_MS = {
   '1m':  60_000,
+  '3m':  180_000,
   '5m':  300_000,
   '15m': 900_000,
   '30m': 1_800_000,
@@ -218,7 +220,7 @@ const Datafeed = {
         minmov:      1,
         pricescale:  getPricescale(clean),
         has_intraday:          true,
-        intraday_multipliers:  ['1', '5', '15', '30', '60', '120', '240'],
+        intraday_multipliers:  ['1', '3', '5', '15', '30', '60', '120', '240'],
         has_daily:             true,
         has_weekly_and_monthly: true,
         supported_resolutions: SUPPORTED_RESOLUTIONS,

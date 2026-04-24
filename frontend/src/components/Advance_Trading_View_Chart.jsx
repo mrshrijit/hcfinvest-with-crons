@@ -248,6 +248,7 @@ const Advance_Trading_View_Chart = ({
           "trading_objects",
           "side_toolbar_in_fullscreen_mode"
         ],
+        supported_resolutions: ['1', '3', '5', '15', '30', '60', '120', '240', 'D', 'W', 'M'],
         overrides: {
           "paneProperties.background": isDarkMode ? "#0d0d0d" : "#ffffff",
           //Sanket v2.0 - Removed bid/ask price lines from overrides as they causes "Path does not exist" in some versions
