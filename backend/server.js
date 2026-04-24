@@ -617,6 +617,7 @@ import ibRuleEngine from "./modules/ib/services/ibRuleEngine.js";
 import marketInsightRoutes from "./routes/marketInsight.js";
 import currencyStrengthRoutes from "./routes/currencyStrength.js";
 import { initMarketInsightCron } from "./utils/marketInsightCron.js";
+import watchlistSocketService from "./services/watchlistSocketService.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -646,6 +647,9 @@ const io = new Server(httpServer, {
 
 // ✅ Store io in app context so routes can access it
 app.set("io", io);
+
+// ✅ Initialize Watchlist Socket Service
+watchlistSocketService.initialize(io);
 
 // Store connected clients
 const connectedClients = new Map();
@@ -1072,6 +1076,23 @@ io.on("connection", (socket) => {
   });
 
   // =============================
+  // WATCHLIST SUBSCRIBE (Mobile)
+  // =============================
+  socket.on("SUBSCRIBE_WATCHLIST", (data) => {
+    const { symbols } = data;
+    if (Array.isArray(symbols)) {
+      watchlistSocketService.subscribe(socket, symbols);
+    }
+  });
+
+  socket.on("UNSUBSCRIBE_WATCHLIST", (data) => {
+    const { symbols } = data;
+    if (Array.isArray(symbols)) {
+      watchlistSocketService.unsubscribe(socket, symbols);
+    }
+  });
+
+  // =============================
   // DISCONNECT
   // =============================
   socket.on("disconnect", () => {
@@ -1079,6 +1100,7 @@ io.on("connection", (socket) => {
     priceSubscribers.delete(socket.id);
     socketPrioritySymbols.delete(socket.id);
     refreshPrioritySymbols();
+    watchlistSocketService.handleDisconnect(socket.id);
 
     console.log("🔴 Client Disconnected:", socket.id);
   });

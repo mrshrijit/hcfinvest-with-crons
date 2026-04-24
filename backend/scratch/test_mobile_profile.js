@@ -1,7 +1,7 @@
 
 import fetch from 'node-fetch';
 
-const BASE_URL = 'http://localhost:5001/api/mobile/v1';
+const BASE_URL = 'https://testing.hcfinvest.com/api/mobile/v1';
 const EMAIL = 'test_user_final_999@example.com';
 const PASSWORD = 'Password123'; // Assuming this is the test password
 

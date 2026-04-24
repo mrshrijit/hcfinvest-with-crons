@@ -5,6 +5,7 @@ import marketRoutes from './market.js';
 import tradeRoutes from './trade.js';
 import historyRoutes from './history.js';
 import profileRoutes from './profile.js';
+import watchlistRoutes from './watchlist.js';
 
 const router = express.Router();
 
@@ -15,5 +16,6 @@ router.use('/market', marketRoutes);
 router.use('/trade', tradeRoutes);
 router.use('/history', historyRoutes);
 router.use('/profile', profileRoutes);
+router.use('/watchlist', watchlistRoutes);
 
 export default router;
