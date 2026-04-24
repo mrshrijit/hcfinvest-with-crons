@@ -23,6 +23,7 @@ import { logger, metrics } from './metrics.js';
 // ─── Supported real-time timeframes ──────────────────────────────────────
 const TIMEFRAMES = [
   { tf: '1m',  ms: 60_000 },
+  { tf: '3m',  ms: 3  * 60_000 },
   { tf: '5m',  ms: 5  * 60_000 },
   { tf: '15m', ms: 15 * 60_000 },
   { tf: '30m', ms: 30 * 60_000 },

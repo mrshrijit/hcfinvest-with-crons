@@ -27,6 +27,7 @@ const router = express.Router();
 // ─── Resolution → internal timeframe ──────────────────────────────────────
 const RESOLUTION_MAP = {
   '1':   '1m',  '1m':  '1m',
+  '3':   '3m',  '3m':  '3m',
   '5':   '5m',  '5m':  '5m',
   '15':  '15m', '15m': '15m',
   '30':  '30m', '30m': '30m',
@@ -41,6 +42,7 @@ const RESOLUTION_MAP = {
 // Timeframe size in ms (for stripping the current open bucket)
 const TIMEFRAME_MS = {
   '1m':  60_000,
+  '3m':  180_000,
   '5m':  300_000,
   '15m': 900_000,
   '30m': 1_800_000,

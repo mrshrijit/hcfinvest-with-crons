@@ -36,10 +36,11 @@ const KLINE_TYPE = {
   '1w':  9,
   '1M':  10
   // '2h' is NOT native — handled via 1h fetch + calendar-bucket aggregation below
-  // '3m' is NOT native — removed from supported resolutions
+  // '3m' is NOT native — handled via 1m fetch + aggregation below
 };
 
 const TWO_HOUR_MS = 2 * 60 * 60 * 1000;
+const THREE_MIN_MS = 3 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 20_000;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -86,6 +87,36 @@ function aggregate2h(candles1h) {
       ex.high   = Math.max(ex.high, c.high);
       ex.low    = Math.min(ex.low,  c.low);
       ex.close  = c.close;                        // last bar's close in the bucket
+      ex.volume = (ex.volume || 0) + (c.volume || 0);
+    }
+  }
+
+  return Array.from(buckets.values()).sort((a, b) => a.time - b.time);
+}
+
+/**
+ * Aggregate 1m candles into 3m buckets using calendar alignment.
+ */
+function aggregate3m(candles1m) {
+  const buckets = new Map();
+
+  for (const c of candles1m) {
+    const bucket = Math.floor(c.time / THREE_MIN_MS) * THREE_MIN_MS;
+    const ex = buckets.get(bucket);
+
+    if (!ex) {
+      buckets.set(bucket, {
+        time:   bucket,
+        open:   c.open,
+        high:   c.high,
+        low:    c.low,
+        close:  c.close,
+        volume: c.volume || 0
+      });
+    } else {
+      ex.high   = Math.max(ex.high, c.high);
+      ex.low    = Math.min(ex.low,  c.low);
+      ex.close  = c.close;
       ex.volume = (ex.volume || 0) + (c.volume || 0);
     }
   }
@@ -186,17 +217,18 @@ export const HistoryService = {
 
     const providerCode = meta.providerCode;
     const is2h = timeframe === '2h';
+    const is3m = timeframe === '3m';
 
-    // For 2h we fetch 1h then aggregate calendar-correctly
-    const fetchTf    = is2h ? '1h' : timeframe;
+    // For 2h/3m we fetch 1h/1m then aggregate
+    const fetchTf    = is2h ? '1h' : (is3m ? '1m' : timeframe);
     const klineType  = KLINE_TYPE[fetchTf];
 
     if (!klineType) {
       throw new Error(`HistoryService: unsupported timeframe '${timeframe}'`);
     }
 
-    // Fetch more raw 1h bars when aggregating to 2h
-    const fetchLimit = is2h ? Math.min(limit * 2, 5000) : Math.min(limit, 5000);
+    // Fetch more raw bars when aggregating
+    const fetchLimit = (is2h || is3m) ? Math.min(limit * 3, 5000) : Math.min(limit, 5000);
 
     let result;
     try {
@@ -243,7 +275,9 @@ export const HistoryService = {
     }
 
     // Produce final candles
-    const final = is2h ? aggregate2h(validated) : validated;
+    let final = validated;
+    if (is2h) final = aggregate2h(validated);
+    if (is3m) final = aggregate3m(validated);
 
     metrics.increment('history.candles.fetched', final.length);
     logger.info('HistoryService', `Fetched ${final.length} candles`, { symbol, timeframe });

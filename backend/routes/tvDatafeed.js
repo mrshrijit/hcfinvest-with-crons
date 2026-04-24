@@ -10,7 +10,7 @@ const router = express.Router();
  * Maps TradingView resolutions (1, 5, 60, D, W) to internal timeframes.
  */
 const RESOLUTION_MAP = {
-  '1': '1m', '5': '5m', '15': '15m', '30': '30m',
+  '1': '1m', '3': '3m', '5': '5m', '15': '15m', '30': '30m',
   '60': '1h', '240': '4h', 'D': '1d', 'W': '1w', 'M': '1M'
 };
 
@@ -35,7 +35,7 @@ router.get('/config', (req, res) => {
       { name: 'Commodity', value: 'commodity' },
       { name: 'Index', value: 'index' }
     ],
-    supported_resolutions: ['1', '5', '15', '30', '60', '240', 'D', 'W', 'M']
+    supported_resolutions: ['1', '3', '5', '15', '30', '60', '240', 'D', 'W', 'M']
   });
 });
 
@@ -73,7 +73,7 @@ router.get('/symbols', (req, res) => {
     pricescale: meta.pricescale || 100000,
     minmov: 1,
     has_intraday: true,
-    supported_resolutions: ['1', '5', '15', '30', '60', '240', 'D', 'W', 'M'],
+    supported_resolutions: ['1', '3', '5', '15', '30', '60', '240', 'D', 'W', 'M'],
     has_no_volume: false,
     data_status: 'streaming'
   });
