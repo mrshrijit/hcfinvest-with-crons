@@ -1238,6 +1238,14 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   // Initialize Background Services (Non-blocking)
   (async () => {
     try {
+      // 🛡️ Wait for MongoDB to be connected before starting DB-dependent services
+      if (mongoose.connection.readyState !== 1) {
+        console.log("[System] Waiting for MongoDB connection...");
+        await new Promise((resolve) => {
+          mongoose.connection.once("connected", resolve);
+        });
+      }
+
       console.log("[System] Initializing background services...");
 
       // 1. Initialize IB Rule Engine (In-memory cache)
