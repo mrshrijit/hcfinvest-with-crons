@@ -12,9 +12,11 @@ class PriceNormalizer {
 
   getConfig(symbol) {
     const config = getInstrumentConfig(symbol);
+    const type = String(config.type || '').toUpperCase();
+    
     // Backward compatibility for PriceNormalizer return type
     return {
-      decimals: config.type === 'FOREX' ? 5 : (config.type === 'JPY' ? 3 : (config.type === 'INDEX' ? 1 : 2)),
+      decimals: type === 'FOREX' ? 5 : (type === 'JPY' ? 3 : (type === 'INDEX' ? 1 : 2)),
       pipSize: config.pipSize,
       tickSize: config.pointSize
     };
