@@ -555,22 +555,27 @@ class AllTickApiService {
       }
     };
 
-    // If we have both timestamps, we omit query_kline_num as per AllTick range query best practices
-    if (!startTime || !effectiveEndTime) {
-      queryPayload.data.query_kline_num = Math.min(adjustedLimit, 5000);
-    }
-    
-    if (startTime) {
+    // AllTick Strategy: 
+    // If both start and end are provided, prioritize 'end' to avoid 400 "request data param invalid"
+    // The limit (query_kline_num) ensures we get enough bars backward from the end point.
+    if (startTime && effectiveEndTime) {
+       // We prioritize endTime (backward fetch) as it's more reliable for range queries in AllTick
+       let ts = parseInt(effectiveEndTime);
+       if (ts > 100000000000) ts = Math.floor(ts / 1000);
+       queryPayload.data.kline_timestamp_end = ts;
+    } else if (effectiveEndTime) {
+       let ts = parseInt(effectiveEndTime);
+       if (ts > 100000000000) ts = Math.floor(ts / 1000);
+       queryPayload.data.kline_timestamp_end = ts;
+    } else if (startTime) {
        let ts = parseInt(startTime);
        if (ts > 100000000000) ts = Math.floor(ts / 1000);
        queryPayload.data.kline_timestamp_start = ts;
     }
 
-    if (effectiveEndTime) {
-       let ts = parseInt(effectiveEndTime);
-       if (ts > 100000000000) ts = Math.floor(ts / 1000);
-       queryPayload.data.kline_timestamp_end = ts;
-    }
+    // Always include limit for stability
+    queryPayload.data.query_kline_num = Math.min(adjustedLimit, 5000);
+
 
     const url = `${restUrl}/kline?token=${token}&query=${encodeURIComponent(JSON.stringify(queryPayload))}`;
 

@@ -32,7 +32,9 @@ class CurrencyStrengthService {
     });
 
     const now = Date.now();
-    const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+    const twentyFourHoursAgoRaw = now - (24 * 60 * 60 * 1000);
+    // Align to the hour (3600s) to ensure AllTick returns consistent hourly bars
+    const twentyFourHoursAgo = Math.floor(twentyFourHoursAgoRaw / 3600000) * 3600000;
 
     // Fetch snapshot of all prices first
     const currentPrices = await alltickApiService.getAllPrices();
