@@ -196,23 +196,15 @@ export const signup = async (req, res) => {
       return res.status(400).json({ success: false, message: "User already exists" });
     }
 
-    // Step 5 – Hash password
-    // User requested: const hashedPassword = await bcrypt.hash(otpRecord.tempPassword, 10);
-    // Note: User model also has a pre-save hook that hashes password. 
-    // To avoid double hashing, we can either pass the plain password and let pre-save handle it,
-    // or hash it here and make sure pre-save doesn't hash it again.
-    // Given the prompt, I'll follow the exact steps.
-    const hashedPassword = await bcrypt.hash(otpRecord.tempPassword, 10);
-
-    // Step 6 – Create user
+    // Step 5 – Create user
+    // Note: The User model has a pre-save hook that handles bcrypt hashing (12 rounds).
+    // We pass the plain tempPassword here to avoid double-hashing.
     const user = await User.create({
       firstName: otpRecord.firstName,
       lastName: otpRecord.lastName,
       email: email.toLowerCase(),
       phone: phone || otpRecord.phone,
-      password: hashedPassword, // This will be hashed again by User pre-save if not careful.
-      // Actually, if we pass a hashed password, bcrypt.hash in pre-save will hash the hash.
-      // Let's check User.js pre-save again.
+      password: otpRecord.tempPassword,
       country,
       server,
       emailVerified: true,
