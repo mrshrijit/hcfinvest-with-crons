@@ -145,4 +145,38 @@ router.patch('/change-password', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * @route   PUT /api/mobile/v1/profile/trading-settings
+ * @desc    Update user trading preferences
+ * @access  Private
+ */
+router.put('/trading-settings', authMiddleware, async (req, res) => {
+  try {
+    const { defaultLotSize, defaultStopLoss, defaultTakeProfit, oneClickTrading } = req.body;
+    
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    user.tradingSettings = {
+      defaultLotSize: defaultLotSize !== undefined ? parseFloat(defaultLotSize) : user.tradingSettings.defaultLotSize,
+      defaultStopLoss: defaultStopLoss !== undefined ? parseFloat(defaultStopLoss) : user.tradingSettings.defaultStopLoss,
+      defaultTakeProfit: defaultTakeProfit !== undefined ? parseFloat(defaultTakeProfit) : user.tradingSettings.defaultTakeProfit,
+      oneClickTrading: oneClickTrading !== undefined ? !!oneClickTrading : user.tradingSettings.oneClickTrading
+    };
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Trading settings updated successfully',
+      tradingSettings: user.tradingSettings
+    });
+  } catch (error) {
+    console.error('[Mobile Profile] Trading Settings Error:', error);
+    res.status(500).json({ success: false, message: 'Error updating trading settings' });
+  }
+});
+
 export default router;

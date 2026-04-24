@@ -400,6 +400,17 @@ const userSchema = new mongoose.Schema({
     default: [],
   },
 
+  notificationPreferences: {
+    commissions: { type: Boolean, default: true },
+    newReferrals: { type: Boolean, default: true },
+    marketing: { type: Boolean, default: false }
+  },
+  tradingSettings: {
+    defaultLotSize: { type: Number, default: 0.01 },
+    defaultStopLoss: { type: Number, default: 0 },
+    defaultTakeProfit: { type: Number, default: 0 },
+    oneClickTrading: { type: Boolean, default: false }
+  },
   createdAt: {
     type: Date,
     default: Date.now,

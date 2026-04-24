@@ -132,4 +132,106 @@ router.post('/modify', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * @route   GET /api/mobile/v1/trade/positions/:accountId
+ * @desc    Get all open positions for an account
+ * @access  Private
+ */
+router.get('/positions/:accountId', authMiddleware, async (req, res) => {
+  try {
+    const { accountId } = req.params;
+    const Trade = (await import('../../models/Trade.js')).default;
+    
+    const positions = await Trade.find({ 
+      tradingAccountId: accountId, 
+      status: 'OPEN' 
+    }).sort({ openTime: -1 });
+
+    const currentPrices = await alltickApiService.getAllPrices();
+    
+    // Enrich with live PnL
+    const enriched = positions.map(pos => {
+      const price = currentPrices[pos.symbol];
+      let pnl = 0;
+      if (price) {
+        pnl = tradeEngine.calculatePnL(pos, price.bid, price.ask);
+      }
+      return {
+        ...pos.toObject(),
+        currentPrice: price ? (pos.side === 'BUY' ? price.bid : price.ask) : pos.openPrice,
+        pnl
+      };
+    });
+
+    res.json({ success: true, positions: enriched });
+  } catch (error) {
+    console.error('[Mobile Trade] Positions Error:', error);
+    res.status(500).json({ success: false, message: 'Error fetching positions' });
+  }
+});
+
+/**
+ * @route   GET /api/mobile/v1/trade/pending/:accountId
+ * @desc    Get all pending orders for an account
+ * @access  Private
+ */
+router.get('/pending/:accountId', authMiddleware, async (req, res) => {
+  try {
+    const { accountId } = req.params;
+    const Trade = (await import('../../models/Trade.js')).default;
+    
+    const pending = await Trade.find({ 
+      tradingAccountId: accountId, 
+      status: 'PENDING' 
+    }).sort({ openTime: -1 });
+
+    res.json({ success: true, orders: pending });
+  } catch (error) {
+    console.error('[Mobile Trade] Pending Error:', error);
+    res.status(500).json({ success: false, message: 'Error fetching pending orders' });
+  }
+});
+
+/**
+ * @route   POST /api/mobile/v1/trade/close-all
+ * @desc    Close all open trades for an account
+ * @access  Private
+ */
+router.post('/close-all', authMiddleware, async (req, res) => {
+  try {
+    const { accountId, type } = req.body; // type: 'ALL', 'PROFIT', 'LOSS'
+
+    if (!accountId) {
+      return res.status(400).json({ success: false, message: 'Account ID is required' });
+    }
+
+    const Trade = (await import('../../models/Trade.js')).default;
+    const openTrades = await Trade.find({ tradingAccountId: accountId, status: 'OPEN' });
+    const currentPrices = await alltickApiService.getAllPrices();
+
+    const results = [];
+    for (const trade of openTrades) {
+      const price = currentPrices[trade.symbol];
+      if (!price) continue;
+
+      const pnl = tradeEngine.calculatePnL(trade, price.bid, price.ask);
+      
+      if (type === 'PROFIT' && pnl <= 0) continue;
+      if (type === 'LOSS' && pnl >= 0) continue;
+
+      try {
+        await tradeEngine.closeTrade(trade._id, price.bid, price.ask, 'USER');
+        results.push({ tradeId: trade._id, success: true });
+      } catch (err) {
+        results.push({ tradeId: trade._id, success: false, error: err.message });
+      }
+    }
+
+    res.json({ success: true, message: `Processed ${results.length} trades`, results });
+  } catch (error) {
+    console.error('[Mobile Trade] Close All Error:', error);
+    res.status(500).json({ success: false, message: 'Error closing trades' });
+  }
+});
+
 export default router;

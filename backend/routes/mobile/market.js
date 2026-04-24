@@ -77,4 +77,41 @@ router.get('/candles', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * @route   GET /api/mobile/v1/market/info/:symbol
+ * @desc    Get detailed symbol specification
+ * @access  Private
+ */
+router.get('/info/:symbol', authMiddleware, async (req, res) => {
+  try {
+    const { symbol } = req.params;
+    const meta = SYMBOL_REGISTRY[symbol];
+    
+    if (!meta) {
+      return res.status(404).json({ success: false, message: 'Symbol not found' });
+    }
+
+    const currentPrices = await alltickApiService.getLivePrice(symbol);
+
+    res.json({
+      success: true,
+      info: {
+        symbol,
+        name: meta.description || symbol,
+        type: meta.type,
+        pricescale: meta.pricescale,
+        minmove: meta.minmove,
+        session: meta.session,
+        timezone: meta.timezone,
+        has_intraday: true,
+        supported_resolutions: ['1', '5', '15', '30', '60', '240', 'D', 'W', 'M'],
+        currentPrice: currentPrices
+      }
+    });
+  } catch (error) {
+    console.error('[Mobile Market] Info Error:', error);
+    res.status(500).json({ success: false, message: 'Error fetching symbol info' });
+  }
+});
+
 export default router;
