@@ -133,11 +133,11 @@ router.post('/signup/send-otp', async (req, res) => {
 
 /**
  * @route   POST /api/mobile/v1/auth/signup/verify-otp
- * @desc    Verify OTP and register mobile user
+ * @desc    Verify OTP for email verification step
  */
 router.post('/signup/verify-otp', async (req, res) => {
   try {
-    const { firstName, email, phone, countryCode, country, countryFlag, password, otp, adminSlug, referralCode } = req.body;
+    const { email, otp } = req.body;
 
     if (!email || !otp) {
       return res.status(400).json({ success: false, message: 'Email and OTP are required' });
@@ -145,79 +145,9 @@ router.post('/signup/verify-otp', async (req, res) => {
 
     await EmailOTP.verifyOTP(email, otp, 'signup');
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
-      return res.status(400).json({ success: false, message: 'An account with this email already exists' });
-    }
-
-    let assignedAdmin = null;
-    let adminUrlSlug = null;
-    if (adminSlug) {
-      const admin = await Admin.findOne({ urlSlug: adminSlug.toLowerCase(), status: 'ACTIVE' });
-      if (admin) {
-        assignedAdmin = admin._id;
-        adminUrlSlug = admin.urlSlug;
-      }
-    }
-
-    let parentIBId = null;
-    let referredBy = null;
-    if (referralCode) {
-      const referringIB = await User.findOne({ referralCode: referralCode, isIB: true, ibStatus: 'ACTIVE' });
-      if (referringIB) {
-        parentIBId = referringIB._id;
-        referredBy = referralCode;
-      }
-    }
-
-    const user = await User.create({
-      firstName,
-      email: email.toLowerCase(),
-      phone,
-      countryCode,
-      country,
-      countryFlag,
-      password,
-      assignedAdmin,
-      adminUrlSlug,
-      parentIBId,
-      referredBy,
-      emailVerified: true,
-      emailVerifiedAt: new Date()
-    });
-
-    if (assignedAdmin) {
-      await Admin.findByIdAndUpdate(assignedAdmin, { $inc: { 'stats.totalUsers': 1 } });
-    }
-
-    // NEW: Process IB Referral Logic
-    if (parentIBId) {
-      await ibService.processNewReferral(user._id, parentIBId);
-    } else if (assignedAdmin) {
-      // If direct signup without referral but under an admin slug
-      user.ibPath = `,${assignedAdmin},`;
-      user.ibLevel = 1;
-      await user.save();
-    }
-
-    const token = generateMobileToken(user._id);
-
-    emailService.sendWelcomeEmail(user, password).catch(err => {
-      console.error('Failed to send welcome email:', err.message);
-    });
-
-    res.status(201).json({
+    res.status(200).json({
       success: true,
-      message: 'Registration successful! Welcome to HCF Invest.',
-      user: {
-        id: user._id,
-        firstName: user.firstName,
-        email: user.email,
-        phone: user.phone,
-        assignedAdmin,
-        adminUrlSlug
-      },
-      token
+      message: 'Email verified successfully',
     });
 
   } catch (error) {
