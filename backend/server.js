@@ -619,6 +619,7 @@ import currencyStrengthRoutes from "./routes/currencyStrength.js";
 import { initMarketInsightCron } from "./utils/marketInsightCron.js";
 import watchlistSocketService from "./services/watchlistSocketService.js";
 import tvDatafeedRoutes from "./routes/tvDatafeed.js";
+import mobileTvDatafeedRoutes from "./routes/mobileTvDatafeed.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1188,6 +1189,9 @@ app.use("/api/carousel", carouselRoutes);
 app.use("/api/binance", binanceRoutes);
 app.use("/api/transfer", internalTransferRoutes);
 app.use("/api/mobile/v1", mobileRoutes);
+// ✅ TradingView UDF endpoints for the mobile WebView chart
+// Public (no auth middleware) — JWT validated per-request inside the router
+app.use("/api/mobile/v1/tv", mobileTvDatafeedRoutes);
 app.use("/api/admin-users-action", adminUserRoutes);
 app.use("/api/competitions", competitionRoutes);
 app.use("/api/competition", competitionLeaderboard);
