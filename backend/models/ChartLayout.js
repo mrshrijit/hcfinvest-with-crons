@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const ChartLayoutSchema = new mongoose.Schema({
+const chartLayoutSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -10,24 +10,19 @@ const ChartLayoutSchema = new mongoose.Schema({
   symbol: {
     type: String,
     required: true,
-    index: true,
-    default: 'GLOBAL' // 'GLOBAL' can be used if users want a single layout for all symbols
+    index: true
   },
-  layoutJson: {
-    type: Object,
+  layoutData: {
+    type: mongoose.Schema.Types.Mixed,
     required: true
-  },
-  timestamp: {
-    type: Date,
-    default: Date.now
   }
-}, {
-  timestamps: true
+}, { 
+  timestamps: true 
 });
 
-// Compound index to quickly find user's layout for a specific symbol
-ChartLayoutSchema.index({ userId: 1, symbol: 1 }, { unique: true });
+// Compound index for fast lookups per user and symbol
+chartLayoutSchema.index({ userId: 1, symbol: 1 }, { unique: true });
 
-const ChartLayout = mongoose.model('ChartLayout', ChartLayoutSchema);
+const ChartLayout = mongoose.model('ChartLayout', chartLayoutSchema);
 
 export default ChartLayout;
