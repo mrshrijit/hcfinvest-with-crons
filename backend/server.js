@@ -858,6 +858,8 @@ slTpCheckInterval = setInterval(async () => {
             .emit("tradeUpdated", et.trade);
         }
       });
+    }
+
     // 3. ELITE FIX: Background Stop-Out Checker
     // This protects the broker from negative balance by liquidating accounts that breach margin levels
     const stopOutResults = await tradeEngine.checkStopOutForAllAccounts(allPrices);
