@@ -663,12 +663,20 @@ let syncInterval = null;
 let slTpCheckInterval = null;
 
 function refreshPrioritySymbols() {
-  const activeChartSymbols = [
-    ...(io.sockets.adapter.rooms.get("chartUpdates") || []),
-  ];
-  console.log(
-    `[Server] Refreshing priority symbols for ${activeChartSymbols.length} active charts`,
-  );
+  const rooms = io.sockets.adapter.rooms;
+  const activeChartSymbols = [];
+  
+  for (const [roomName, sockets] of rooms.entries()) {
+    if (roomName.startsWith('candles:')) {
+      const symbol = roomName.split(':')[1];
+      if (symbol && sockets.size > 0) {
+        activeChartSymbols.push(symbol);
+      }
+    }
+  }
+
+  console.log(`[Server] Refreshing priority symbols for ${activeChartSymbols.length} active charts: ${activeChartSymbols.join(', ')}`);
+  
   if (activeChartSymbols.length > 0) {
     alltickApiService.setPrioritySymbols(activeChartSymbols);
   }
@@ -1062,6 +1070,7 @@ io.on("connection", (socket) => {
     if (symbol) {
       socket.join(`candles:${symbol}`);
       console.log(`📈 ${socket.id} joined candle room ${symbol}`);
+      refreshPrioritySymbols();
     }
   });
 
@@ -1069,6 +1078,7 @@ io.on("connection", (socket) => {
     const { symbol } = data;
     if (symbol) {
       socket.leave(`candles:${symbol}`);
+      refreshPrioritySymbols();
     }
   });
 

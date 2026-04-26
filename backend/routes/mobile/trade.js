@@ -188,7 +188,7 @@ router.post('/close-bulk', authMiddleware, async (req, res) => {
       const price = currentPrices[trade.symbol];
       if (!price) return { tradeId: trade._id, success: false, error: 'No price available' };
 
-      const pnl = tradeEngine.calculatePnL(trade.side, trade.openPrice, (trade.side === 'BUY' ? price.bid : price.ask), trade.quantity, trade.contractSize);
+      const pnl = tradeEngine.calculatePnl(trade.side, trade.openPrice, (trade.side === 'BUY' ? price.bid : price.ask), trade.quantity, trade.contractSize);
       
       if (type === 'PROFIT' && pnl <= 0) return null;
       if (type === 'LOSS' && pnl >= 0) return null;
@@ -239,7 +239,7 @@ router.get('/positions/:accountId', authMiddleware, async (req, res) => {
       const price = currentPrices[pos.symbol];
       let pnl = 0;
       if (price) {
-        pnl = tradeEngine.calculatePnL(pos.side, pos.openPrice, (pos.side === 'BUY' ? price.bid : price.ask), pos.quantity, pos.contractSize);
+        pnl = tradeEngine.calculatePnl(pos.side, pos.openPrice, (pos.side === 'BUY' ? price.bid : price.ask), pos.quantity, pos.contractSize);
       }
       return {
         ...pos.toObject(),

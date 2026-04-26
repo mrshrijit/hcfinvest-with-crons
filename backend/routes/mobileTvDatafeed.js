@@ -131,7 +131,8 @@ router.get('/symbols', (req, res) => {
     listed_exchange:   'HCF',
     format:            'price',
     pricescale:        meta.pricescale || 100000,
-    minmov:            1,
+    minmov:            meta.minmove || 1,
+    pip_value:         meta.pipValue || (1 / (meta.pricescale || 100000)),
     has_intraday:      true,
     intraday_multipliers: ['1', '3', '5', '15', '30', '60', '120', '240'],
     has_daily:         true,
@@ -141,6 +142,7 @@ router.get('/symbols', (req, res) => {
     data_status:       'streaming',
     has_no_volume:     false
   });
+
 });
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -150,7 +152,8 @@ router.get('/symbols', (req, res) => {
 //    Validates the user's JWT passed as ?token=xxx
 // ─────────────────────────────────────────────────────────────────────────
 router.get('/history', async (req, res) => {
-  const { symbol, resolution, from, to, countback, token } = req.query;
+  const { symbol, resolution, from, to, countback, token, accountId } = req.query;
+
 
   // ── Param validation ──────────────────────────────────────────────────
   if (!symbol || !resolution || !from || !to) {
@@ -181,6 +184,37 @@ router.get('/history', async (req, res) => {
 
   try {
     let candles = await HistoryService.fetch(clean, timeframe, fromSec, toSec, limit);
+
+    // Apply markup if accountId is provided (Retail Charting)
+    if (accountId && accountId !== 'undefined' && candles && candles.length > 0) {
+      try {
+        const Charges = (await import('../models/Charges.js')).default;
+        const TradingAccount = (await import('../models/TradingAccount.js')).default;
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const account = await TradingAccount.findOne({ _id: accountId, userId: decoded.id });
+        
+        if (account) {
+          const meta = SYMBOL_REGISTRY[clean] || {};
+          const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId);
+          const markup = charges.spreadValue || 0;
+
+          if (markup > 0) {
+             const shift = (markup / 2);
+             candles = candles.map(c => ({
+               ...c,
+               open: Number(c.open) - shift,
+               high: Number(c.high) - shift,
+               low: Number(c.low) - shift,
+               close: Number(c.close) - shift
+             }));
+          }
+
+        }
+      } catch (err) {
+        console.error('[MobileTV] Markup application failed:', err.message);
+      }
+    }
+
 
     if (!candles || candles.length === 0) {
       return res.json({ s: 'no_data' });
@@ -259,7 +293,8 @@ router.get('/search', (req, res) => {
 //    Used by the mobile-chart.html to seed the real-time candle.
 // ─────────────────────────────────────────────────────────────────────────
 router.get('/current-candle', async (req, res) => {
-  const { symbol, resolution } = req.query;
+  const { symbol, resolution, accountId, token } = req.query;
+
 
   if (!symbol || !resolution) {
     return res.status(400).json({ success: false, message: 'symbol and resolution required' });
@@ -269,22 +304,51 @@ router.get('/current-candle', async (req, res) => {
   const timeframe = RESOLUTION_MAP[resolution] || '1m';
 
   // Primary: CandleEngine in-memory (sub-ms)
-  const bar = candleEngine.getCurrentBar(clean, timeframe);
-  if (bar) {
-    return res.json({ success: true, candle: bar });
-  }
-
-  // Fallback: Redis (survives engine restarts)
-  try {
-    const redisCandles = await RedisStore.getLatest(clean, timeframe, 1);
-    if (redisCandles.length > 0) {
-      return res.json({ success: true, candle: { ...redisCandles[0], isClosed: false } });
+  let bar = candleEngine.getCurrentBar(clean, timeframe);
+  
+  if (!bar) {
+    // Fallback: Redis (survives engine restarts)
+    try {
+      const redisCandles = await RedisStore.getLatest(clean, timeframe, 1);
+      if (redisCandles.length > 0) {
+        bar = { ...redisCandles[0], isClosed: false };
+      }
+    } catch (err) {
+      console.error('[MobileTV] /current-candle Redis fallback error:', err.message);
     }
-  } catch (err) {
-    console.error('[MobileTV] /current-candle Redis fallback error:', err.message);
   }
 
-  return res.json({ success: true, candle: null });
+  if (bar && accountId && accountId !== 'undefined' && token) {
+    try {
+      const Charges = (await import('../models/Charges.js')).default;
+      const TradingAccount = (await import('../models/TradingAccount.js')).default;
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const account = await TradingAccount.findOne({ _id: accountId, userId: decoded.id });
+      
+      if (account) {
+        const meta = SYMBOL_REGISTRY[clean] || {};
+        const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId);
+        const markup = charges.spreadValue || 0;
+
+        if (markup > 0) {
+          const shift = (markup / 2);
+          bar = {
+            ...bar,
+            open: Number(bar.open) - shift,
+            high: Number(bar.high) - shift,
+            low: Number(bar.low) - shift,
+            close: Number(bar.close) - shift
+          };
+        }
+
+      }
+    } catch (err) {
+      console.error('[MobileTV] Current candle markup failed:', err.message);
+    }
+  }
+
+  return res.json({ success: true, candle: bar });
+
 });
 
 export default router;

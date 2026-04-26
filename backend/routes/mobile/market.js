@@ -132,17 +132,17 @@ router.get('/candles', authMiddleware, async (req, res) => {
           const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId);
           const markup = charges.spreadValue || 0;
 
-          if (markup > 0) {
-             // Shift candles by markup/2 to match the "Retail" view
-             const shift = (markup / 2);
-             candles = candles.map(c => ({
-               ...c,
-               open: c.open + shift,
-               high: c.high + shift,
-               low: c.low + shift,
-               close: c.close + shift
-             }));
-          }
+             if (markup > 0) {
+               const shift = (markup / 2);
+               candles = candles.map(c => ({
+                 ...c,
+                 open: c.open - shift,
+                 high: c.high - shift,
+                 low: c.low - shift,
+                 close: c.close - shift
+               }));
+             }
+
         }
       } catch (err) {
         console.error('[Mobile Market] Markup application failed:', err.message);
