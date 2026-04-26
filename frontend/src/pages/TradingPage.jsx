@@ -1266,7 +1266,12 @@ const TradingPage = () => {
         const effectiveAsk = liveAsk || instAsk;
         
         // Only calculate if we have a valid price
-        const currentPrice = side === 'BUY' ? effectiveBid : effectiveAsk;
+        let currentPrice = null;
+        if (effectiveBid && effectiveAsk) {
+          // Apply Retail Markup to the exit price for accurate floating PnL
+          const markup = getAdminMarkupValue(trade.symbol, adminSpreads, effectiveAsk - effectiveBid);
+          currentPrice = side === 'BUY' ? (effectiveBid - markup) : (effectiveAsk + markup);
+        }
         
         if (currentPrice && currentPrice > 0) {
           hasValidPrices = true
@@ -2670,11 +2675,11 @@ const TradingPage = () => {
                 ) : (
                   filteredInstruments.map(inst => {
                     //Sanket v2.0 - Apply admin markup to displayed bid/ask so instruments panel matches execution prices
-                    const markup = getAdminMarkupValue(inst.symbol, adminSpreads);
-                    const sym = getBaseSymbol(inst.symbol);
                     const cachedQuote = instrumentQuoteCache[inst.symbol] || null;
                     const effectiveBid = inst.bid > 0 ? inst.bid : (cachedQuote?.bid || 0);
                     const effectiveAsk = inst.ask > 0 ? inst.ask : (cachedQuote?.ask || cachedQuote?.bid || 0);
+                    const markup = getAdminMarkupValue(inst.symbol, adminSpreads, effectiveAsk - effectiveBid);
+                    const sym = getBaseSymbol(inst.symbol);
                     const effectiveFreshness = inst.bid > 0
                       ? (inst.quoteFreshness || 'LIVE')
                       : (cachedQuote?.quoteFreshness || (cachedQuote?.bid ? 'STALE' : 'EMPTY'));

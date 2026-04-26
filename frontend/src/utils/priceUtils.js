@@ -26,18 +26,24 @@ const getSymbolMultiplier = (symbol) => {
 /**
  * Calculates the retail markup value for a specific symbol based on admin configuration.
  */
-export const getAdminMarkupValue = (symbol, adminSpreads) => {
+export const getAdminMarkupValue = (symbol, adminSpreads, currentSpread = 0) => {
   const cleanSym = canonicalSymbol(symbol);
   const spreadConfig = adminSpreads?.[cleanSym];
-  if (!spreadConfig || !spreadConfig.spread) return 0;
+  if (!spreadConfig || (!spreadConfig.spread && !spreadConfig.spreadValue)) return 0;
 
-  const spreadValue = spreadConfig.spread;
+  const spreadValue = spreadConfig.spread || spreadConfig.spreadValue || 0;
   const spreadType = spreadConfig.spreadType || 'FIXED';
 
-  if (spreadType === 'PERCENTAGE') return 0;
-
-  // FIXED spread - convert from points/pips to actual price units
-  return spreadValue * getSymbolMultiplier(cleanSym);
+  let markup = 0;
+  if (spreadType === 'PERCENTAGE') {
+    // If percentage, calculate half of the current market spread
+    markup = (currentSpread * (spreadValue / 100)) / 2;
+  } else {
+    // FIXED spread - convert from points/pips to actual price units and divide by 2 for balanced spread
+    markup = (spreadValue * getSymbolMultiplier(cleanSym)) / 2;
+  }
+  
+  return markup;
 };
 
 /**

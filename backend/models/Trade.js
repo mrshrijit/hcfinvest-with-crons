@@ -97,9 +97,18 @@ const tradeSchema = new mongoose.Schema({
     type: Number,
     default: 100000
   },
-  spread: {
+  markup: {
     type: Number,
     default: 0
+  },
+  markupValue: {
+    type: Number,
+    default: 0
+  },
+  markupType: {
+    type: String,
+    enum: ['FIXED', 'PERCENTAGE'],
+    default: 'FIXED'
   },
   commission: {
     type: Number,
@@ -174,24 +183,33 @@ tradeSchema.statics.generateTradeId = async function() {
 tradeSchema.methods.calculatePnl = function(currentBid, currentAsk) {
   if (this.status !== 'OPEN') return this.realizedPnl || 0
   
-  // MT5 Logic: 
-  // BUY Entry = Ask | Exit = Bid
-  // SELL Entry = Bid | Exit = Ask
-  
   // Fallbacks for legacy trades or missing data
   const entryAsk = this.entryAsk || this.openPrice
   const entryBid = this.entryBid || this.openPrice
   
+  // ELITE: Use Retail Prices for PnL calculation to align with closeTrade logic
+  let retailBid = currentBid;
+  let retailAsk = currentAsk;
+
+  if (this.markup > 0) {
+    let markupValue = this.markupValue || 0;
+    if (this.markupType === 'PERCENTAGE') {
+      markupValue = ((currentAsk - currentBid) * (this.markup / 100)) / 2;
+    }
+    retailBid = currentBid - markupValue;
+    retailAsk = currentAsk + markupValue;
+  }
+
   let pnl = 0
   if (this.side === 'BUY') {
-    pnl = (currentBid - entryAsk) * this.quantity * this.contractSize
+    pnl = (retailBid - entryAsk) * this.quantity * this.contractSize
     if (global.DEBUG_PNL) {
-      console.log(`[PnL] ${this.tradeId} BUY → Bid: ${currentBid.toFixed(5)}, EntryAsk: ${entryAsk.toFixed(5)}, Contract: ${this.contractSize}, Lots: ${this.quantity}`);
+      console.log(`[PnL] ${this.tradeId} BUY → RetailBid: ${retailBid.toFixed(5)}, EntryAsk: ${entryAsk.toFixed(5)}, Contract: ${this.contractSize}, Lots: ${this.quantity}`);
     }
   } else {
-    pnl = (entryBid - currentAsk) * this.quantity * this.contractSize
+    pnl = (entryBid - retailAsk) * this.quantity * this.contractSize
     if (global.DEBUG_PNL) {
-      console.log(`[PnL] ${this.tradeId} SELL → Ask: ${currentAsk.toFixed(5)}, EntryBid: ${entryBid.toFixed(5)}, Contract: ${this.contractSize}, Lots: ${this.quantity}`);
+      console.log(`[PnL] ${this.tradeId} SELL → RetailAsk: ${retailAsk.toFixed(5)}, EntryBid: ${entryBid.toFixed(5)}, Contract: ${this.contractSize}, Lots: ${this.quantity}`);
     }
   }
   
@@ -213,16 +231,28 @@ tradeSchema.methods.checkSlTp = function(currentBid, currentAsk) {
   // and by using server-side Redis prices only. No openPrice-based guard needed here —
   // it blocked legitimate SL/TP when market moved >1.5% from entry.
   
-  // MT5 Logic:
-  // BUY positions close at BID price. SL/TP must trigger on BID.
-  // SELL positions close at ASK price. SL/TP must trigger on ASK.
+  // ELITE: Use Retail Prices for SL/TP triggers to align with Chart
+  // If user sees Retail price hit SL on chart, it should trigger here too.
+  let retailBid = currentBid;
+  let retailAsk = currentAsk;
+
+  if (this.markup > 0) {
+    let markupValue = this.markupValue || 0;
+    // If it's percentage, we might want to recalculate based on current price, 
+    // but usually, Fixed is used for spreads.
+    if (this.markupType === 'PERCENTAGE') {
+      markupValue = (currentAsk - currentBid) * (this.markup / 100);
+    }
+    retailBid = currentBid - markupValue;
+    retailAsk = currentAsk + markupValue;
+  }
   
   if (this.side === 'BUY') {
-    if (this.stopLoss && currentBid <= this.stopLoss) return 'SL'
-    if (this.takeProfit && currentBid >= this.takeProfit) return 'TP'
+    if (this.stopLoss && retailBid <= this.stopLoss) return 'SL'
+    if (this.takeProfit && retailBid >= this.takeProfit) return 'TP'
   } else {
-    if (this.stopLoss && currentAsk >= this.stopLoss) return 'SL'
-    if (this.takeProfit && currentAsk <= this.takeProfit) return 'TP'
+    if (this.stopLoss && retailAsk >= this.stopLoss) return 'SL'
+    if (this.takeProfit && retailAsk <= this.takeProfit) return 'TP'
   }
   
   return null

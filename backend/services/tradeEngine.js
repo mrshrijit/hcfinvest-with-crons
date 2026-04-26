@@ -39,9 +39,14 @@ class TradeEngine {
     let markup = 0;
     
     if (spreadValue > 0) {
-      markup = this.getScaledSpreadValue(symbol, spreadValue);
+      // ELITE: Balanced Spread Logic
+      // If admin sets 1.5 pips, we want the TOTAL spread to increase by 1.5 pips.
+      // We achieve this by applying half the markup to each side (Buy/Sell).
+      const totalMarkup = this.getScaledSpreadValue(symbol, spreadValue);
+      markup = totalMarkup / 2;
+      
       if (spreadType === 'PERCENTAGE') {
-        markup = (ask - bid) * (spreadValue / 100);
+        markup = ((ask - bid) * (spreadValue / 100)) / 2;
       }
       // Markup always increases the cost for the user (BUY higher, SELL lower)
       executionPrice = (side === 'BUY') ? (basePrice + markup) : (basePrice - markup);
@@ -49,7 +54,7 @@ class TradeEngine {
     
     console.log(`[TradeEngine] Price Calculation: Symbol=${symbol}, Side=${side}, MarketBid=${bid}, MarketAsk=${ask}, BasePrice=${basePrice}, Markup=${markup.toFixed(5)}, FinalPrice=${executionPrice.toFixed(5)}`);
     
-    return executionPrice;
+    return { executionPrice, markup };
   }
 
 
@@ -234,15 +239,18 @@ class TradeEngine {
     // Calculate execution price with spread
     // For pending orders, use the user-specified pending price
     // For market orders, calculate based on bid/ask with spread
-    let openPrice
-    const bidToUse = rawBid !== null ? rawBid : bid
-    const askToUse = rawAsk !== null ? rawAsk : ask
+    let openPrice;
+    let appliedMarkup = 0;
+    const bidToUse = rawBid !== null ? rawBid : bid;
+    const askToUse = rawAsk !== null ? rawAsk : ask;
 
     if (orderType !== 'MARKET' && pendingPriceInput) {
-      openPrice = pendingPriceInput
+      openPrice = pendingPriceInput;
       console.log(`[TradeEngine] Pending Order Request: Symbol=${symbol}, Type=${orderType}, TargetPrice=${openPrice}, CurrentBid=${bidToUse}, CurrentAsk=${askToUse}`);
     } else {
-      openPrice = this.calculateExecutionPrice(symbol, side, bidToUse, askToUse, charges.spreadValue, charges.spreadType)
+      const priceResult = this.calculateExecutionPrice(symbol, side, bidToUse, askToUse, charges.spreadValue, charges.spreadType);
+      openPrice = priceResult.executionPrice;
+      appliedMarkup = priceResult.markup;
     }
 
     // Get contract size based on symbol
@@ -295,6 +303,8 @@ class TradeEngine {
       orderType,
       quantity,
       openPrice,
+      entryBid: bidToUse,
+      entryAsk: askToUse,
       stopLoss: sl,
       sl: sl,
       takeProfit: tp,
@@ -302,7 +312,9 @@ class TradeEngine {
       marginUsed: marginRequired,
       leverage: parseInt(leverage.toString().replace('1:', '')) || 100,
       contractSize: contractSize,
-      spread: charges.spreadValue,
+      markup: charges.spreadValue,
+      markupValue: appliedMarkup,
+      markupType: charges.spreadType || 'FIXED',
       commission,
       swap: 0,
       floatingPnl: 0,
@@ -334,7 +346,17 @@ class TradeEngine {
 
     const bidToUse = rawBid !== null ? rawBid : currentBid
     const askToUse = rawAsk !== null ? rawAsk : currentAsk
-    const closePrice = trade.side === 'BUY' ? bidToUse : askToUse
+    
+    // ELITE FIX: Apply markup on exit to ensure PnL matches Retail Chart
+    // This completes the 'Two-Way Markup' cycle (Markup/2 on entry, Markup/2 on exit)
+    let markupValue = trade.markupValue || 0;
+    if (trade.markupType === 'PERCENTAGE' && trade.markup > 0) {
+      markupValue = ((askToUse - bidToUse) * (trade.markup / 100)) / 2;
+    }
+
+    const closePrice = trade.side === 'BUY' 
+      ? (bidToUse - markupValue) 
+      : (askToUse + markupValue);
 
     //Sanket v2.0 - Spike protection handled by AllTick quarantine + server-side Redis prices.
     // Removed openPrice-based close guard — it blocked legitimate SL/TP/STOP_OUT when market moved significantly.
@@ -700,7 +722,14 @@ class TradeEngine {
           // Use raw prices if available for pending execution
           const bidToUse = prices.rawBid !== null ? prices.rawBid : currentBid
           const askToUse = prices.rawAsk !== null ? prices.rawAsk : currentAsk
-          trade.openPrice = trade.side === 'BUY' ? askToUse : bidToUse
+          
+          // ELITE FIX: Apply markup to pending execution to prevent spread-bypass loophole
+          const priceResult = this.calculateExecutionPrice(trade.symbol, trade.side, bidToUse, askToUse, trade.markup, trade.markupType);
+          trade.openPrice = priceResult.executionPrice;
+          trade.markupValue = priceResult.markup;
+          trade.entryBid = bidToUse;
+          trade.entryAsk = askToUse;
+          
           trade.openedAt = new Date()
           await trade.save()
 

@@ -17,6 +17,7 @@ import { API_URL } from '../config/api';
 import priceStreamService from './priceStream';
 import { getPriceEvents } from './eventSystem';
 import { authHeaders } from '../utils/auth';
+import { wrapOHLC } from '../utils/priceUtils';
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 const SUPPORTED_RESOLUTIONS = ['1', '3', '5', '15', '30', '60', '120', '240', '1D', '1W', '1M'];
@@ -158,6 +159,12 @@ const Datafeed = {
   _subscribers:      {},
   // Server clock offset in ms (corrected in getServerTime)
   _serverTimeOffsetMs: 0,
+  // Cache for administrative markups to apply to candles
+  _adminSpreads: [],
+
+  setAdminSpreads(spreads) {
+    this._adminSpreads = spreads || [];
+  },
 
   // ── onReady ───────────────────────────────────────────────────────────────
   onReady(callback) {
@@ -279,14 +286,18 @@ const Datafeed = {
 
       // Map to TV bar shape — toMs handles sec/ms ambiguity
       const bars = result.candles
-        .map(c => ({
-          time:   toMs(c.time),
-          open:   Number(c.open),
-          high:   Number(c.high),
-          low:    Number(c.low),
-          close:  Number(c.close),
-          volume: Number(c.volume) || 0
-        }))
+        .map(c => {
+          const bar = {
+            time:   toMs(c.time),
+            open:   Number(c.open),
+            high:   Number(c.high),
+            low:    Number(c.low),
+            close:  Number(c.close),
+            volume: Number(c.volume) || 0
+          };
+          // ELITE FIX: Align chart candle with Retail price perception
+          return wrapOHLC(bar, symbolInfo.name, Datafeed._adminSpreads);
+        })
         .filter(isValidBar)
         .sort((a, b) => a.time - b.time);
 
@@ -344,14 +355,17 @@ const Datafeed = {
     // ── Safe onRealtimeCallback wrapper (catches TV internal errors) ──────
     const pushBar = (bar) => {
       try {
+        // ELITE FIX: Align real-time candle with Retail price perception
+        const retailBar = wrapOHLC(bar, symbolInfo.name, Datafeed._adminSpreads);
+
         // Always push a fresh object — TV mutates the object with isLastBar/isBarClosed flags
         onRealtimeCallback({
-          time:   bar.time,
-          open:   bar.open,
-          high:   bar.high,
-          low:    bar.low,
-          close:  bar.close,
-          volume: bar.volume || 0
+          time:   retailBar.time,
+          open:   retailBar.open,
+          high:   retailBar.high,
+          low:    retailBar.low,
+          close:  retailBar.close,
+          volume: retailBar.volume || 0
         });
       } catch (err) {
         console.error('[Datafeed] onRealtimeCallback threw:', err.message);
