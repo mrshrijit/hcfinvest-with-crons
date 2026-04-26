@@ -17,14 +17,17 @@ import {
   Star,
   Check,
   X,
-  Clock
+  Clock,
+  Shield,
+  Activity,
+  AlertCircle
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 
 const AdminCopyTrade = () => {
   const { modeColors } = useTheme()
   const [searchTerm, setSearchTerm] = useState('')
-  const [activeTab, setActiveTab] = useState('masters')
+  const [activeTab, setActiveTab] = useState('applications')
   const [masters, setMasters] = useState([])
   const [applications, setApplications] = useState([])
   const [followers, setFollowers] = useState([])
@@ -160,13 +163,12 @@ const AdminCopyTrade = () => {
     }
   }
 
-  const getStatusColor = (status) => {
+  const getStatusBadge = (status) => {
     switch (status) {
-      case 'ACTIVE': return 'bg-green-500/20 text-green-500'
-      case 'PENDING': return 'bg-yellow-500/20 text-yellow-500'
-      case 'SUSPENDED': return 'bg-red-500/20 text-red-500'
-      case 'REJECTED': return 'bg-gray-500/20 text-gray-400'
-      default: return 'bg-gray-500/20 text-gray-400'
+      case 'ACTIVE': return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">Active</span>
+      case 'PENDING': return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200">Pending</span>
+      case 'SUSPENDED': return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200">Suspended</span>
+      default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">{status}</span>
     }
   }
 
@@ -177,110 +179,93 @@ const AdminCopyTrade = () => {
   )
 
   return (
-    <AdminLayout title="Copy Trade Management" subtitle="Manage master traders and copy trading">
-      {/* Stats Portfolio */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <AdminLayout title="Copy Trade Management" subtitle="Monitor masters, approval queue and follower network">
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-          { title: 'Master Registry', value: dashboard?.masters?.active, subtitle: `${dashboard?.masters?.pending || 0} pending review`, icon: Star, color: 'yellow' },
-          { title: 'Social Velocity', value: dashboard?.followers?.active, subtitle: 'Active copy nodes', icon: Users, color: 'blue' },
-          { title: 'Trade Resonance', value: dashboard?.copyTrades?.total, subtitle: `${dashboard?.copyTrades?.open || 0} active signals`, icon: TrendingUp, color: 'green' },
-          { title: 'Protocol Pool', value: `$${dashboard?.adminPool?.toFixed(2) || '0.00'}`, subtitle: 'Admin settlement reserve', icon: DollarSign, color: 'purple' }
-        ].map((stat, idx) => (
-          <div key={idx} style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2rem] p-6 border shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`w-12 h-12 bg-${stat.color}-500/10 rounded-2xl flex items-center justify-center border border-${stat.color}-500/20 group-hover:scale-110 transition-transform`}>
-                <stat.icon size={24} className={`text-${stat.color}-600`} />
-              </div>
-              <div style={{ backgroundColor: modeColors.bgSecondary }} className="px-2 py-1 rounded-lg">
-                <span style={{ color: modeColors.textSecondary }} className="text-[10px] font-black uppercase tracking-widest opacity-60">Live Metrics</span>
+          { label: 'Verified Masters', value: dashboard?.masters?.active || 0, sub: `${dashboard?.masters?.pending || 0} pending`, icon: Shield, color: 'blue' },
+          { label: 'Active Followers', value: dashboard?.followers?.active || 0, sub: 'Total copy nodes', icon: Users, color: 'indigo' },
+          { label: 'Total Volume', value: dashboard?.copyTrades?.total || 0, sub: `${dashboard?.copyTrades?.open || 0} open trades`, icon: Activity, color: 'emerald' },
+          { label: 'Admin Revenue', value: `$${dashboard?.adminPool?.toFixed(2) || '0.00'}`, sub: 'Settlement pool', icon: DollarSign, color: 'purple' }
+        ].map((stat, i) => (
+          <div key={i} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-start mb-3">
+              <div className={`p-2 rounded-lg bg-${stat.color}-50 text-${stat.color}-600`}>
+                <stat.icon size={20} />
               </div>
             </div>
-            <p style={{ color: modeColors.textSecondary }} className="text-xs font-black uppercase tracking-widest italic opacity-70 mb-1">{stat.title}</p>
-            <p style={{ color: modeColors.text }} className="text-3xl font-black tracking-tight">{stat.value}</p>
-            <p style={{ color: modeColors.textMuted }} className="text-[10px] font-bold mt-2 flex items-center gap-1 opacity-60 lowercase">
-              <Clock size={10} /> {stat.subtitle}
-            </p>
+            <h3 className="text-2xl font-bold text-slate-900">{stat.value}</h3>
+            <p className="text-sm font-medium text-slate-500 mt-1">{stat.label}</p>
+            <div className="mt-3 pt-3 border-t border-slate-50 flex items-center gap-1.5">
+              <Clock size={12} className="text-slate-400" />
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{stat.sub}</span>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Navigation Ecosystem */}
-      <div className="flex gap-4 mb-8 overflow-x-auto pb-4 custom-scrollbar">
+      {/* Primary Navigation */}
+      <div className="flex flex-wrap gap-2 mb-6">
         {[
-          { key: 'applications', label: `Review Queue (${applications.length})`, icon: Clock },
-          { key: 'masters', label: 'Master Registry', icon: Star },
-          { key: 'followers', label: 'Social Graph', icon: Users }
+          { id: 'applications', label: 'Approval Queue', count: applications.length, icon: Clock },
+          { id: 'masters', label: 'Master Registry', count: masters.length, icon: Star },
+          { id: 'followers', label: 'Follower Graph', count: followers.length, icon: Users }
         ].map(tab => (
           <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            style={{ 
-              backgroundColor: activeTab === tab.key ? '#A855F7' : modeColors.card,
-              color: activeTab === tab.key ? '#FFFFFF' : modeColors.text,
-              borderColor: activeTab === tab.key ? '#A855F7' : modeColors.border,
-            }}
-            className={`px-6 py-4 rounded-2xl whitespace-nowrap flex items-center gap-3 border shadow-sm transition-all active:scale-[0.98] font-black text-[10px] uppercase tracking-widest ${
-              activeTab === tab.key ? 'shadow-lg shadow-purple-500/20' : 'hover:border-purple-200'
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === tab.id 
+                ? 'bg-blue-600 text-white shadow-lg shadow-blue-100' 
+                : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'
             }`}
           >
             <tab.icon size={16} />
             {tab.label}
+            {tab.count > 0 && (
+              <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] ${activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                {tab.count}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
-      {/* Data Visualization Ecosystem */}
-      <div style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2.5rem] border overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Content Container */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         
-        {/* Applications View */}
         {activeTab === 'applications' && (
-          <div>
-            <div style={{ backgroundColor: modeColors.bgSecondary }} className="py-5 px-8 border-b border-slate-100 flex items-center gap-3">
-              <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" />
-              <h2 style={{ color: modeColors.text }} className="font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Pending Master Protocols</h2>
+          <div className="p-0">
+            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Pending Applications</h2>
+              <AlertCircle size={14} className="text-slate-400" />
             </div>
             {applications.length === 0 ? (
-              <div className="text-center py-24 grayscale opacity-30">
-                <Clock size={48} className="mx-auto mb-4" />
-                <p className="font-black text-[10px] uppercase tracking-widest">No Protocol Requests Found</p>
+              <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+                <Clock size={40} className="mb-3 opacity-20" />
+                <p className="text-sm font-medium">No pending applications found</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-50">
+              <div className="divide-y divide-slate-100">
                 {applications.map(app => (
-                  <div key={app._id} className="p-8 hover:bg-slate-50/50 transition-all group flex flex-col sm:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-6">
-                      <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-[1.5rem] flex items-center justify-center shadow-lg shadow-yellow-500/20 group-hover:rotate-6 transition-transform">
-                        <span className="text-white font-black text-2xl">{app.displayName?.charAt(0)}</span>
+                  <div key={app._id} className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4 hover:bg-slate-50/30 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg border border-blue-100">
+                        {app.displayName?.charAt(0)}
                       </div>
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 style={{ color: modeColors.text }} className="font-black text-lg tracking-tight">{app.displayName}</h3>
-                          <span className="bg-yellow-500/10 text-yellow-600 text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border border-yellow-500/20">Pending Review</span>
-                        </div>
-                        <p style={{ color: modeColors.textSecondary }} className="text-xs font-bold opacity-60">{app.userId?.firstName} • {app.userId?.email}</p>
+                        <h4 className="font-bold text-slate-900">{app.displayName}</h4>
+                        <p className="text-sm text-slate-500 font-medium">{app.userId?.email}</p>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center gap-8">
+                    <div className="flex items-center gap-6">
                       <div className="text-right">
-                        <p style={{ color: modeColors.text }} className="font-black text-2xl tracking-tight">{app.requestedCommissionPercentage}%</p>
-                        <p style={{ color: modeColors.textSecondary }} className="text-[10px] font-black uppercase tracking-widest opacity-40">Requested Fee</p>
+                        <p className="text-lg font-bold text-slate-900">{app.requestedCommissionPercentage}%</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Fee Request</p>
                       </div>
-                      
-                      <div className="flex gap-3">
-                        <button 
-                          onClick={() => handleReject(app._id)} 
-                          style={{ backgroundColor: modeColors.bgSecondary }}
-                          className="px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest text-red-500 border-2 border-red-500/10 hover:border-red-500 transition-all active:scale-95"
-                        >
-                          Decline
-                        </button>
-                        <button 
-                          onClick={() => { setSelectedMaster(app); setShowApproveModal(true) }} 
-                          className="px-6 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-purple-500/25 hover:opacity-90 transition-all active:scale-95"
-                        >
-                          Authorize
-                        </button>
+                      <div className="flex gap-2">
+                        <button onClick={() => handleReject(app._id)} className="px-4 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg border border-red-100 transition-colors">Decline</button>
+                        <button onClick={() => { setSelectedMaster(app); setShowApproveModal(true) }} className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors">Authorize</button>
                       </div>
                     </div>
                   </div>
@@ -290,82 +275,55 @@ const AdminCopyTrade = () => {
           </div>
         )}
 
-        {/* Master Registry View */}
         {activeTab === 'masters' && (
-          <div>
-            <div style={{ backgroundColor: modeColors.bgSecondary }} className="py-5 px-8 border-b border-slate-100 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                <h2 style={{ color: modeColors.text }} className="font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Verified Signal Nodes</h2>
-              </div>
-              <div className="relative group">
-                <Search size={16} style={{ color: modeColors.textSecondary }} className="absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-purple-500 transition-colors" />
+          <div className="p-0">
+            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Active Master Traders</h2>
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input 
                   type="text" 
-                  placeholder="FILTER REGISTRY..." 
-                  value={searchTerm} 
-                  onChange={(e) => setSearchTerm(e.target.value)} 
-                  style={{ backgroundColor: modeColors.card, borderColor: modeColors.border, color: modeColors.text }}
-                  className="appearance-none border-2 rounded-2xl pl-12 pr-6 py-2.5 font-black text-[10px] tracking-widest uppercase focus:outline-none focus:border-purple-500 transition-all shadow-inner w-64" 
+                  placeholder="Search masters..." 
+                  className="pl-9 pr-4 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none w-full sm:w-64"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
             </div>
-
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-slate-50">
-                    <th style={{ color: modeColors.textSecondary }} className="text-left py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Signal Identity</th>
-                    <th style={{ color: modeColors.textSecondary }} className="text-left py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Agent Core</th>
-                    <th style={{ color: modeColors.textSecondary }} className="text-right py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Follower Mass</th>
-                    <th style={{ color: modeColors.textSecondary }} className="text-right py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Protocol Fee</th>
-                    <th style={{ color: modeColors.textSecondary }} className="text-center py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Status</th>
-                    <th style={{ color: modeColors.textSecondary }} className="text-right py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Actions</th>
+                  <tr className="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                    <th className="px-6 py-4">Trader</th>
+                    <th className="px-6 py-4">Followers</th>
+                    <th className="px-6 py-4">Commission</th>
+                    <th className="px-6 py-4">Status</th>
+                    <th className="px-6 py-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {loading ? (
-                    <tr><td colSpan="6" className="text-center py-24 font-black text-[10px] uppercase tracking-widest opacity-30">Syncing Intelligence...</td></tr>
-                  ) : filteredMasters.length === 0 ? (
-                    <tr><td colSpan="6" className="text-center py-24 font-black text-[10px] uppercase tracking-widest opacity-30">No Intelligence Match</td></tr>
-                  ) : filteredMasters.map(master => (
-                    <tr key={master._id} className="group hover:bg-slate-50/50 transition-all">
-                      <td className="py-6 px-8">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center border border-purple-500/20 group-hover:scale-105 transition-transform shadow-sm">
-                            <span className="text-purple-600 font-black text-lg">{master.displayName?.charAt(0)}</span>
+                <tbody className="divide-y divide-slate-50 text-sm">
+                  {filteredMasters.map(master => (
+                    <tr key={master._id} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
+                            {master.displayName?.charAt(0)}
                           </div>
-                          <span style={{ color: modeColors.text }} className="font-black text-sm tracking-tight">{master.displayName}</span>
+                          <div>
+                            <p className="font-bold text-slate-900">{master.displayName}</p>
+                            <p className="text-[11px] text-slate-500 font-medium">{master.userId?.email}</p>
+                          </div>
                         </div>
                       </td>
-                      <td className="py-6 px-8">
-                        <p style={{ color: modeColors.text }} className="font-black text-sm tracking-tight">{master.userId?.firstName}</p>
-                        <p style={{ color: modeColors.textSecondary }} className="text-[10px] font-bold opacity-60">{master.userId?.email}</p>
-                      </td>
-                      <td style={{ color: modeColors.text }} className="py-6 px-8 text-right font-black text-base tracking-tight">{master.stats?.activeFollowers || 0}</td>
-                      <td style={{ color: modeColors.text }} className="py-6 px-8 text-right font-mono text-sm font-bold">{master.approvedCommissionPercentage || master.requestedCommissionPercentage}%</td>
-                      <td className="py-6 px-8">
-                        <div className="flex justify-center">
-                          <span className={`px-3 py-1 rounded-xl text-[8px] font-black uppercase tracking-[0.2em] border shadow-sm ${
-                            master.status === 'ACTIVE' ? 'bg-green-500/10 text-green-600 border-green-500/20' : 
-                            master.status === 'PENDING' ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20' : 
-                            'bg-red-500/10 text-red-600 border-red-500/20'
-                          }`}>
-                            {master.status}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-6 px-8 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {master.status === 'PENDING' && (
-                            <>
-                              <button onClick={() => { setSelectedMaster(master); setShowApproveModal(true) }} className="p-2.5 bg-green-500/10 text-green-600 rounded-xl hover:bg-green-500 hover:text-white transition-all active:scale-90" title="Authorize"><Check size={18} /></button>
-                              <button onClick={() => handleReject(master._id)} className="p-2.5 bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-90" title="Revoke"><X size={18} /></button>
-                            </>
-                          )}
+                      <td className="px-6 py-4 font-bold text-slate-700">{master.stats?.activeFollowers || 0}</td>
+                      <td className="px-6 py-4 font-bold text-slate-700">{master.approvedCommissionPercentage}%</td>
+                      <td className="px-6 py-4">{getStatusBadge(master.status)}</td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex justify-end gap-1.5">
                           {master.status === 'ACTIVE' && (
-                            <button onClick={() => handleSuspend(master._id)} className="p-2.5 bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-90" title="Decommission"><Trash2 size={18} /></button>
+                            <button onClick={() => handleSuspend(master._id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Suspend"><Trash2 size={16} /></button>
                           )}
+                          <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="View Details"><Eye size={16} /></button>
                         </div>
                       </td>
                     </tr>
@@ -376,133 +334,93 @@ const AdminCopyTrade = () => {
           </div>
         )}
 
-        {/* Social Graph View */}
         {activeTab === 'followers' && (
-          <div>
-            <div style={{ backgroundColor: modeColors.bgSecondary }} className="py-5 px-8 border-b border-slate-100 flex items-center gap-3">
-              <div className="w-2 h-2 bg-blue-500 rounded-full" />
-              <h2 style={{ color: modeColors.text }} className="font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Follower Network Topography</h2>
+          <div className="p-0">
+            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Social Copy Graph</h2>
             </div>
-            {followers.length === 0 ? (
-              <div className="text-center py-24 grayscale opacity-30">
-                <Users size={48} className="mx-auto mb-4" />
-                <p className="font-black text-[10px] uppercase tracking-widest">No Node Connections Found</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-slate-50">
-                      <th style={{ color: modeColors.textSecondary }} className="text-left py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Follower Core</th>
-                      <th style={{ color: modeColors.textSecondary }} className="text-left py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Signal Parent</th>
-                      <th style={{ color: modeColors.textSecondary }} className="text-center py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Protocol Mode</th>
-                      <th style={{ color: modeColors.textSecondary }} className="text-right py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Resonant Trades</th>
-                      <th style={{ color: modeColors.textSecondary }} className="text-center py-5 px-8 font-black text-[10px] uppercase tracking-[0.2em] opacity-60">Status</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                    <th className="px-6 py-4">Follower</th>
+                    <th className="px-6 py-4">Following</th>
+                    <th className="px-6 py-4">Mode</th>
+                    <th className="px-6 py-4 text-right">Total Trades</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-sm">
+                  {followers.map(f => (
+                    <tr key={f._id} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="px-6 py-4 font-bold text-slate-900">{f.followerId?.firstName}</td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <Star size={12} className="text-amber-500" />
+                          <span className="font-bold text-slate-700">{f.masterId?.displayName}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded uppercase tracking-tighter">
+                          {f.copyMode === 'FIXED_LOT' ? `Fixed: ${f.copyValue}` : `${f.copyValue}x Multiplier`}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right font-bold text-slate-700">{f.stats?.totalCopiedTrades || 0}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {followers.map(f => (
-                      <tr key={f._id} className="group hover:bg-slate-50/50 transition-all">
-                        <td className="py-6 px-8">
-                          <p style={{ color: modeColors.text }} className="font-black text-sm tracking-tight">{f.followerId?.firstName}</p>
-                          <p style={{ color: modeColors.textSecondary }} className="text-[10px] font-bold opacity-60">{f.followerId?.email}</p>
-                        </td>
-                        <td className="py-6 px-8">
-                          <div className="flex items-center gap-3">
-                            <Star size={14} className="text-yellow-500" />
-                            <span style={{ color: modeColors.text }} className="font-black text-sm tracking-tight">{f.masterId?.displayName}</span>
-                          </div>
-                        </td>
-                        <td className="py-6 px-8 text-center">
-                          <span style={{ backgroundColor: modeColors.bgSecondary }} className="px-3 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-widest border border-slate-100 shadow-inner group-hover:bg-white">
-                            {f.copyMode === 'FIXED_LOT' ? `Fixed: ${f.copyValue}` : `${f.copyValue}x Multiplier`}
-                          </span>
-                        </td>
-                        <td style={{ color: modeColors.text }} className="py-6 px-8 text-right font-black text-base tracking-tight">{f.stats?.totalCopiedTrades || 0}</td>
-                        <td className="py-6 px-8 text-center">
-                          <span className={`px-3 py-1 rounded-xl text-[8px] font-black uppercase tracking-[0.2em] border shadow-sm ${
-                            f.status === 'ACTIVE' ? 'bg-green-500/10 text-green-600 border-green-500/20' : 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20'
-                          }`}>
-                            {f.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Authorization Modal */}
+      {/* Modern Simple Approval Modal */}
       {showApproveModal && selectedMaster && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div 
-            style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} 
-            className="rounded-[3rem] p-10 w-full max-w-xl border-4 shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-300"
-          >
-            <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/5 rounded-full -mr-24 -mt-24 blur-3xl" />
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200">
+            <div className="p-6 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-900">Approve Master Account</h3>
+              <p className="text-sm text-slate-500 mt-1">Configuring protocol for <span className="font-bold text-slate-900">{selectedMaster.displayName}</span></p>
+            </div>
             
-            <div className="relative">
-              <div className="flex items-center gap-6 mb-8">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-[2rem] flex items-center justify-center shadow-xl shadow-purple-500/20">
-                  <Shield size={36} className="text-white" />
-                </div>
-                <div>
-                  <h2 style={{ color: modeColors.text }} className="text-3xl font-black tracking-tight">Authorize Protocol</h2>
-                  <p style={{ color: modeColors.textSecondary }} className="font-bold opacity-60">Granting clearance to: {selectedMaster.displayName}</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                <div className="space-y-4">
-                  <label style={{ color: modeColors.textSecondary }} className="text-[10px] font-black uppercase tracking-[0.2em] ml-2 opacity-60">Master Share (%)</label>
-                  <div className="relative group">
-                    <input 
-                      type="number" 
-                      value={approveForm.approvedCommissionPercentage === 0 ? '' : approveForm.approvedCommissionPercentage} 
-                      onChange={(e) => setApproveForm(prev => ({ ...prev, approvedCommissionPercentage: e.target.value === '' ? 0 : parseFloat(e.target.value) }))} 
-                      style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                      className="w-full border-2 rounded-2xl px-6 py-4 font-black text-xl focus:outline-none focus:border-purple-500 transition-all shadow-inner group-hover:bg-white" 
-                      placeholder="0" 
-                    />
-                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-20 font-black text-sm">%</div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <label style={{ color: modeColors.textSecondary }} className="text-[10px] font-black uppercase tracking-[0.2em] ml-2 opacity-60">Platform Tax (%)</label>
-                  <div className="relative group">
-                    <input 
-                      type="number" 
-                      value={approveForm.adminSharePercentage === 0 ? '' : approveForm.adminSharePercentage} 
-                      onChange={(e) => setApproveForm(prev => ({ ...prev, adminSharePercentage: e.target.value === '' ? 0 : parseFloat(e.target.value) }))} 
-                      style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                      className="w-full border-2 rounded-2xl px-6 py-4 font-black text-xl focus:outline-none focus:border-blue-500 transition-all shadow-inner group-hover:bg-white" 
-                      placeholder="0" 
-                    />
-                    <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-20 font-black text-sm">%</div>
-                  </div>
+            <div className="p-6 space-y-5">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Trader Commission (%)</label>
+                <div className="relative">
+                  <input 
+                    type="number" 
+                    value={approveForm.approvedCommissionPercentage} 
+                    onChange={(e) => setApproveForm(prev => ({ ...prev, approvedCommissionPercentage: parseFloat(e.target.value) }))} 
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-lg font-bold text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                 </div>
               </div>
 
-              <div className="flex gap-4">
-                <button 
-                  onClick={() => setShowApproveModal(false)} 
-                  style={{ backgroundColor: modeColors.bgSecondary, color: modeColors.textSecondary }}
-                  className="flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest border-2 border-transparent hover:border-slate-200 transition-all active:scale-95"
-                >
-                  Terminate
-                </button>
-                <button 
-                  onClick={handleApprove} 
-                  className="flex-[2] bg-gradient-to-r from-purple-600 to-blue-600 text-white py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest shadow-2xl shadow-purple-500/40 hover:opacity-90 transition-all active:scale-95 border-b-4 border-purple-800"
-                >
-                  Finalize Authorization
-                </button>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Platform Fee Share (%)</label>
+                <div className="relative">
+                  <input 
+                    type="number" 
+                    value={approveForm.adminSharePercentage} 
+                    onChange={(e) => setApproveForm(prev => ({ ...prev, adminSharePercentage: parseFloat(e.target.value) }))} 
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-lg font-bold text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                </div>
               </div>
+
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 flex gap-3">
+                <Shield size={18} className="text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-[11px] font-medium text-blue-700 leading-relaxed">
+                  Approval will allow this user to broadcast signals to followers. All trades will be subject to the configured commission logic.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-6 bg-slate-50 flex gap-3">
+              <button onClick={() => setShowApproveModal(false)} className="flex-1 px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">Cancel</button>
+              <button onClick={handleApprove} className="flex-1 px-4 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors">Confirm Approval</button>
             </div>
           </div>
         </div>
