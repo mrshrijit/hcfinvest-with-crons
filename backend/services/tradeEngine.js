@@ -733,6 +733,17 @@ class TradeEngine {
           trade.openedAt = new Date()
           await trade.save()
 
+          // ELITE FIX: Deduct commission from trading account balance when pending order opens
+          if (trade.commission > 0) {
+            const account = await TradingAccount.findById(trade.tradingAccountId);
+            if (account) {
+              account.balance -= trade.commission;
+              if (account.balance < 0) account.balance = 0;
+              await account.save();
+              console.log(`[TradeEngine] Commission $${trade.commission} deducted for pending execution ${trade.tradeId}`);
+            }
+          }
+
           executedTrades.push({
             trade,
             executedAt: new Date(),
@@ -763,11 +774,11 @@ class TradeEngine {
       populate: { path: 'accountTypeId' }
     })
 
-    const dayOfWeek = new Date().getUTCDay(); // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
-    // Institutional standard: Triple swap on Friday to cover Saturday/Sunday
-    const multiplier = (dayOfWeek === 5) ? 3 : 1;
+    const dayOfWeek = new Date().getUTCDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+    // Institutional standard: Triple swap on WEDNESDAY night to cover weekend settlements (T+2)
+    const multiplier = (dayOfWeek === 3) ? 3 : 1;
 
-    console.log(`[TradeEngine] Loaded ${openTrades.length} open trades for Swap processing. Multiplier=${multiplier}`);
+    console.log(`[TradeEngine] Loaded ${openTrades.length} open trades for Swap processing. DayOfWeek=${dayOfWeek}, Multiplier=${multiplier}`);
 
     let processed = 0;
     const BULK_SIZE = 50; // Batch limit to prevent memory locks
@@ -796,12 +807,13 @@ class TradeEngine {
             // BUG FIX: Incorporate PointSize (e.g. 0.00001) to prevent account wipe-out
             swapAmount = trade.quantity * config.contractSize * swapRate * config.pointSize
           } else {
-            // Percentage of trade value
+            // ELITE FIX: Annualized Percentage Swap
+            // Institutional standard: (TradeValue * Rate) / 360 (or 365) days
             const tradeValue = trade.quantity * config.contractSize * trade.openPrice
-            swapAmount = tradeValue * (swapRate / 100)
+            swapAmount = (tradeValue * (swapRate / 100)) / 360;
           }
 
-          // Apply institutional multiplier (Triple Swap Friday)
+          // Apply institutional multiplier (Triple Swap Wednesday)
           trade.swap += (swapAmount * multiplier);
           updates.push(trade.save()); // Push to bulk buffer
         } catch (err) {

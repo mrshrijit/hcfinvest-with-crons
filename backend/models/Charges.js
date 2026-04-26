@@ -134,16 +134,16 @@ chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segmen
   // Use the helper to merge
   const result = this.mergeCharges(applicable)
 
-  // Fallback to AccountType defaults
+  // Fallback to AccountType defaults (only if not explicitly overridden by higher levels)
   if (accountTypeId) {
     const accountType = preloadedData?.accountTypes?.find(a => a._id.toString() === accountTypeId?.toString()) 
                        || await mongoose.model('AccountType').findById(accountTypeId)
     if (accountType) {
-      if (result.spreadValue === 0 && accountType.minSpread > 0) {
+      if (!result.wasExplicitlySet.spread && result.spreadValue === 0 && accountType.minSpread > 0) {
         result.spreadValue = accountType.minSpread
         result.spreadType = 'FIXED'
       }
-      if (result.commissionValue === 0 && accountType.commission > 0) {
+      if (!result.wasExplicitlySet.commission && result.commissionValue === 0 && accountType.commission > 0) {
         result.commissionValue = accountType.commission
         result.commissionType = 'PER_LOT'
       }
@@ -164,7 +164,9 @@ chargesSchema.statics.mergeCharges = function(applicableCharges) {
     spreadType: 'FIXED', spreadValue: 0,
     commissionType: 'PER_LOT', commissionValue: 0,
     commissionOnBuy: true, commissionOnSell: true, commissionOnClose: false,
-    swapLong: 0, swapShort: 0, swapType: 'POINTS'
+    swapLong: 0, swapShort: 0, swapType: 'POINTS',
+    // ELITE: Track if values were explicitly set by a higher-priority level
+    wasExplicitlySet: { spread: false, commission: false, swap: false }
   }
   
   const levelsSet = { spread: 0, commission: 0, swap: 0 }
@@ -173,31 +175,33 @@ chargesSchema.statics.mergeCharges = function(applicableCharges) {
     const p = priorityOrder[charge.level]
 
     if (charge.spreadValue !== undefined && charge.spreadValue !== null) {
-      if (p > levelsSet.spread || (p === levelsSet.spread && charge.spreadValue !== 0)) {
+      if (p > levelsSet.spread) {
         result.spreadValue = charge.spreadValue
         result.spreadType = charge.spreadType
         levelsSet.spread = p
+        result.wasExplicitlySet.spread = (p > 1) // GLOBAL (1) is not considered an 'explicit override'
       }
     }
 
     if (charge.commissionValue !== undefined && charge.commissionValue !== null) {
-      if (p > levelsSet.commission || (p === levelsSet.commission && charge.commissionValue !== 0)) {
+      if (p > levelsSet.commission) {
         result.commissionValue = charge.commissionValue
         result.commissionType = charge.commissionType
         result.commissionOnBuy = charge.commissionOnBuy
         result.commissionOnSell = charge.commissionOnSell
         result.commissionOnClose = charge.commissionOnClose
         levelsSet.commission = p
+        result.wasExplicitlySet.commission = (p > 1)
       }
     }
 
     if ((charge.swapLong !== undefined && charge.swapLong !== null) || (charge.swapShort !== undefined && charge.swapShort !== null)) {
-      const hasValue = (charge.swapLong || 0) !== 0 || (charge.swapShort || 0) !== 0
-      if (p > levelsSet.swap || (p === levelsSet.swap && hasValue)) {
+      if (p > levelsSet.swap) {
         result.swapLong = charge.swapLong || 0
         result.swapShort = charge.swapShort || 0
         result.swapType = charge.swapType
         levelsSet.swap = p
+        result.wasExplicitlySet.swap = (p > 1)
       }
     }
   }
