@@ -7,6 +7,7 @@ import historyRoutes from './history.js';
 import profileRoutes from './profile.js';
 import watchlistRoutes from './watchlist.js';
 import analyticsRoutes from './analytics.js';
+import copyRoutes from './copy.js';
 
 const router = express.Router();
 
@@ -19,5 +20,6 @@ router.use('/history', historyRoutes);
 router.use('/profile', profileRoutes);
 router.use('/market/watchlist', watchlistRoutes);
 router.use('/analytics', analyticsRoutes);
+router.use('/copy', copyRoutes);
 
 export default router;
