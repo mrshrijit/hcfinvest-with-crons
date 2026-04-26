@@ -188,7 +188,8 @@ router.post('/close-bulk', authMiddleware, async (req, res) => {
       const price = currentPrices[trade.symbol];
       if (!price) return { tradeId: trade._id, success: false, error: 'No price available' };
 
-      const pnl = tradeEngine.calculatePnl(trade.side, trade.openPrice, (trade.side === 'BUY' ? price.bid : price.ask), trade.quantity, trade.contractSize);
+      // ELITE: Use Net PnL (including Spread, Commission, Swap) for bulk logic
+      const pnl = trade.calculatePnl(price.bid, price.ask);
       
       if (type === 'PROFIT' && pnl <= 0) return null;
       if (type === 'LOSS' && pnl >= 0) return null;
@@ -239,7 +240,8 @@ router.get('/positions/:accountId', authMiddleware, async (req, res) => {
       const price = currentPrices[pos.symbol];
       let pnl = 0;
       if (price) {
-        pnl = tradeEngine.calculatePnl(pos.side, pos.openPrice, (pos.side === 'BUY' ? price.bid : price.ask), pos.quantity, pos.contractSize);
+        // ELITE: Reflect Net PnL (including all charges) to prevent user confusion
+        pnl = pos.calculatePnl(price.bid, price.ask);
       }
       return {
         ...pos.toObject(),

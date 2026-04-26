@@ -721,10 +721,10 @@ if (ENABLE_LIVE_PERSIST) {
       const spreadValue = charge ? charge.spreadValue : 0;
       const shift = (spreadValue * pipValue) / 2;
 
-      shiftedCandle.open += shift;
-      shiftedCandle.high += shift;
-      shiftedCandle.low += shift;
-      shiftedCandle.close += shift;
+      shiftedCandle.open -= shift;
+      shiftedCandle.high -= shift;
+      shiftedCandle.low -= shift;
+      shiftedCandle.close -= shift;
     } catch (err) {
       // Fallback to raw if lookup fails
     }
