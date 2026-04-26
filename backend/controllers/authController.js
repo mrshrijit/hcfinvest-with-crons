@@ -21,8 +21,8 @@ export const sendEmailOtp = async (req, res) => {
   try {
     const { email, firstName, lastName, password, countryCode } = req.body;
 
-    if (!email || !firstName || !password || !countryCode) {
-      return res.status(400).json({ success: false, message: "Required fields missing" });
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email is required" });
     }
 
     // Check if user already exists
@@ -35,13 +35,14 @@ export const sendEmailOtp = async (req, res) => {
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins expiry
 
     // Store in OtpModel (Update if exists, or create new)
+    // We allow firstName and password to be empty in Step 1 now (Mobile-style)
     await OtpModel.findOneAndUpdate(
       { email: email.toLowerCase() },
       {
-        firstName,
+        firstName: firstName || "Trader",
         lastName: lastName || "",
-        tempPassword: password, // Store as is or hash? User said "tempPassword: password" and then hash in final step.
-        countryCode,
+        tempPassword: password || "", 
+        countryCode: countryCode || "",
         emailOtp,
         emailVerified: false,
         mobileVerified: false,
@@ -82,8 +83,62 @@ export const verifyEmailOtp = async (req, res) => {
     }
 
     otpRecord.emailVerified = true;
-    await otpRecord.save();
+    
+    // If the request contains user details (Unified Flow), create the user now
+    const { firstName, lastName, password, countryCode, phone, country, countryFlag, referralCode } = req.body;
+    
+    if (firstName && password) {
+        // Step 3 – Check existing user (final check)
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser) {
+            return res.status(400).json({ success: false, message: "User already exists" });
+        }
 
+        // Handle IB Referral (Optional)
+        let parentIBId = null;
+        let referredBy = null;
+        if (referralCode) {
+            const referringIB = await User.findOne({ referralCode: referralCode, isIB: true, ibStatus: 'ACTIVE' });
+            if (referringIB) {
+                parentIBId = referringIB._id;
+                referredBy = referralCode;
+            }
+        }
+
+        // Create user
+        const user = await User.create({
+            firstName,
+            lastName: lastName || "",
+            email: email.toLowerCase(),
+            phone: phone || otpRecord.phone,
+            password: password,
+            countryCode: countryCode || otpRecord.countryCode,
+            country: country || "",
+            countryFlag: countryFlag || "",
+            emailVerified: true,
+            emailVerifiedAt: new Date(),
+            parentIBId,
+            referredBy
+        });
+
+        // Cleanup OTP
+        await OtpModel.deleteOne({ email: email.toLowerCase() });
+
+        const token = generateJWT(user._id);
+
+        return res.status(201).json({
+            success: true,
+            message: "User registered and verified successfully",
+            token,
+            user: {
+                id: user._id,
+                firstName: user.firstName,
+                email: user.email
+            }
+        });
+    }
+
+    await otpRecord.save();
     res.json({ success: true, message: "Email verified successfully" });
   } catch (error) {
     console.error("verifyEmailOtp error:", error);
