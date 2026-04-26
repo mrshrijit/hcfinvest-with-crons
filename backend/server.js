@@ -780,8 +780,8 @@ broadcastInterval = setInterval(async () => {
   });
 }, 1000);
 
-// --- AUTO SL/TP & PENDING CHECKER ---
-// Runs every 1 second to verify if any open trades hit their Stop Loss or Take Profit natively
+// --- AUTO SL/TP, PENDING & STOP-OUT CHECKER ---
+// Runs every 1 second to verify SL/TP, Pending Orders, and Margin Requirements (Stop Out)
 slTpCheckInterval = setInterval(async () => {
   if (isShuttingDown) return;
   try {
@@ -825,8 +825,18 @@ slTpCheckInterval = setInterval(async () => {
         }
       });
     }
+
+    // 3. ELITE FIX: Background Stop-Out Checker
+    // This protects the broker from negative balance by liquidating accounts that breach margin levels
+    const stopOutResults = await tradeEngine.checkStopOutForAllAccounts(allPrices);
+    if (stopOutResults && stopOutResults.length > 0) {
+      stopOutResults.forEach(res => {
+        app.get("io").to(`account:${res.tradingAccountId}`).emit('stopOutOccurred', res);
+      });
+    }
+
   } catch (err) {
-    // console.error('[TradeEngine] Auto SL/TP Check Error:', err.message);
+    // console.error('[TradeEngine] Background Check Error:', err.message);
   }
 }, 1000);
 
@@ -1282,6 +1292,10 @@ httpServer.listen(PORT, "0.0.0.0", () => {
       if (typeof initCompetitionCron === "function") {
         initCompetitionCron(io);
       }
+
+      // 5. Initialize Maintenance Jobs (Swaps, Daily Resets)
+      const { initMaintenanceJobs } = await import("./utils/maintenanceJobs.js");
+      initMaintenanceJobs();
 
       console.log("[System] Background services initialized.");
     } catch (err) {

@@ -5,13 +5,13 @@
 
 export const SYMBOL_REGISTRY = {
   // --- MAJOR FOREX ---
-  'EURUSD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'EURUSD' },
-  'GBPUSD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'GBPUSD' },
-  'USDJPY': { type: 'forex', pricescale: 100,    session: '2200-2200:12345', providerCode: 'USDJPY' },
-  'USDCHF': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'USDCHF' },
-  'AUDUSD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'AUDUSD' },
-  'NZDUSD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'NZDUSD' },
-  'USDCAD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'USDCAD' },
+  'EURUSD': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'EURUSD' },
+  'GBPUSD': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'GBPUSD' },
+  'USDJPY': { type: 'forex', pricescale: 100,    minmove: 1, pipValue: 0.01,   session: '2200-2200:12345', providerCode: 'USDJPY' },
+  'USDCHF': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'USDCHF' },
+  'AUDUSD': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'AUDUSD' },
+  'NZDUSD': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'NZDUSD' },
+  'USDCAD': { type: 'forex', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '2200-2200:12345', providerCode: 'USDCAD' },
 
   // --- MINOR / CROSS FOREX ---
   'EURGBP': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'EURGBP' },
@@ -37,31 +37,31 @@ export const SYMBOL_REGISTRY = {
   'EURNZD': { type: 'forex', pricescale: 100000, session: '2200-2200:12345', providerCode: 'EURNZD' },
 
   // --- COMMODITIES & METALS ---
-  'XAUUSD': { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'XAUUSD' },
-  'XAGUSD': { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'Silver' },
-  'USOIL':  { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'USOIL' },
-  'UKOIL':  { type: 'commodity', pricescale: 100,  session: '2200-2200:12345', providerCode: 'UKOIL' },
-  'NGAS':   { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'NGAS' },
-  'COPPER': { type: 'commodity', pricescale: 1000, session: '2200-2200:12345', providerCode: 'COPPER' },
+  'XAUUSD': { type: 'commodity', pricescale: 100,  minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'XAUUSD' },
+  'XAGUSD': { type: 'commodity', pricescale: 1000, minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'Silver' },
+  'USOIL':  { type: 'commodity', pricescale: 100,  minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'USOIL' },
+  'UKOIL':  { type: 'commodity', pricescale: 100,  minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'UKOIL' },
+  'NGAS':   { type: 'commodity', pricescale: 1000, minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'NGAS' },
+  'COPPER': { type: 'commodity', pricescale: 1000, minmove: 1, pipValue: 0.01, session: '2200-2200:12345', providerCode: 'COPPER' },
 
   // --- CRYPTO ---
-  'BTCUSD':  { type: 'crypto', pricescale: 100, session: '24x7', providerCode: 'BTCUSDT' },
-  'ETHUSD':  { type: 'crypto', pricescale: 100, session: '24x7', providerCode: 'ETHUSDT' },
-  'BNBUSD':  { type: 'crypto', pricescale: 100, session: '24x7', providerCode: 'BNBUSDT' },
-  'SOLUSD':  { type: 'crypto', pricescale: 100, session: '24x7', providerCode: 'SOLUSDT' },
-  'DOGEUSD': { type: 'crypto', pricescale: 100000, session: '24x7', providerCode: 'DOGEUSDT' },
-  'LTCUSD':  { type: 'crypto', pricescale: 100, session: '24x7', providerCode: 'LTCUSDT' },
-  'XRPUSD':  { type: 'crypto', pricescale: 10000, session: '24x7', providerCode: 'XRPUSDT' },
-  'ADAUSD':  { type: 'crypto', pricescale: 10000, session: '24x7', providerCode: 'ADAUSDT' },
+  'BTCUSD':  { type: 'crypto', pricescale: 100, minmove: 1, pipValue: 1.0, session: '24x7', providerCode: 'BTCUSDT' },
+  'ETHUSD':  { type: 'crypto', pricescale: 100, minmove: 1, pipValue: 0.1, session: '24x7', providerCode: 'ETHUSDT' },
+  'BNBUSD':  { type: 'crypto', pricescale: 100, minmove: 1, pipValue: 0.1, session: '24x7', providerCode: 'BNBUSDT' },
+  'SOLUSD':  { type: 'crypto', pricescale: 100, minmove: 1, pipValue: 0.1, session: '24x7', providerCode: 'SOLUSDT' },
+  'DOGEUSD': { type: 'crypto', pricescale: 100000, minmove: 1, pipValue: 0.0001, session: '24x7', providerCode: 'DOGEUSDT' },
+  'LTCUSD':  { type: 'crypto', pricescale: 100, minmove: 1, pipValue: 0.01, session: '24x7', providerCode: 'LTCUSDT' },
+  'XRPUSD':  { type: 'crypto', pricescale: 10000, minmove: 1, pipValue: 0.0001, session: '24x7', providerCode: 'XRPUSDT' },
+  'ADAUSD':  { type: 'crypto', pricescale: 10000, minmove: 1, pipValue: 0.0001, session: '24x7', providerCode: 'ADAUSDT' },
 
   // --- INDICES ---
-  'US30':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'US30' },
-  'US500':  { type: 'index', pricescale: 100, session: '2200-2200:12345', providerCode: 'US500' },
-  'US100':  { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'NAS100' },
-  'UK100':  { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'UK100' },
-  'DE30':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'GER30' },
-  'FR40':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'FRA40' },
-  'ES35':   { type: 'index', pricescale: 10,  session: '2200-2200:12345', providerCode: 'ESP35' }
+  'US30':   { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'US30' },
+  'US500':  { type: 'index', pricescale: 100, minmove: 1, pipValue: 0.1, session: '2200-2200:12345', providerCode: 'US500' },
+  'US100':  { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'NAS100' },
+  'UK100':  { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'UK100' },
+  'DE30':   { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'GER30' },
+  'FR40':   { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'FRA40' },
+  'ES35':   { type: 'index', pricescale: 10,  minmove: 1, pipValue: 1.0, session: '2200-2200:12345', providerCode: 'ESP35' }
 };
 
 /**

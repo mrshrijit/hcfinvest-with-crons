@@ -280,4 +280,66 @@ router.get('/pending/:accountId', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * @route   GET /api/mobile/v1/trade/estimate
+ * @desc    Get estimated margin and commission for a potential trade
+ * @access  Private
+ */
+router.get('/estimate', authMiddleware, async (req, res) => {
+  try {
+    const { accountId, symbol, side, quantity, leverage } = req.query;
+
+    if (!accountId || !symbol || !side || !quantity) {
+      return res.status(400).json({ success: false, message: 'Missing parameters' });
+    }
+
+    const account = await TradingAccount.findOne({ _id: accountId, userId: req.user.id });
+    if (!account) return res.status(404).json({ success: false, message: 'Account not found' });
+
+    const meta = getSymbolMetadata(symbol);
+    if (!meta) return res.status(404).json({ success: false, message: 'Symbol metadata not found' });
+
+    const prices = await alltickApiService.getLivePrice(symbol);
+    if (!prices) return res.status(400).json({ success: false, message: 'Price unavailable' });
+
+    const qty = parseFloat(quantity);
+    const executionPrice = side.toUpperCase() === 'BUY' ? prices.ask : prices.bid;
+    
+    // 1. Calculate Required Margin
+    // Formula: (Price * Quantity * ContractSize) / Leverage
+    const contractSize = tradeEngine.getContractSize(meta.type);
+    const effectiveLeverage = leverage ? parseInt(leverage) : (account.leverage || 100);
+    const requiredMargin = (executionPrice * qty * contractSize) / effectiveLeverage;
+
+    // 2. Calculate Estimated Commission
+    const Charges = (await import('../../models/Charges.js')).default;
+    const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId);
+    
+    let estimatedCommission = 0;
+    if (charges.commissionType === 'fixed') {
+      estimatedCommission = charges.commissionValue * qty;
+    } else {
+      // percentage
+      estimatedCommission = (executionPrice * qty * contractSize) * (charges.commissionValue / 100);
+    }
+
+    res.json({
+      success: true,
+      estimation: {
+        symbol,
+        side,
+        quantity: qty,
+        executionPrice,
+        requiredMargin: Math.round(requiredMargin * 100) / 100,
+        estimatedCommission: Math.round(estimatedCommission * 100) / 100,
+        currency: 'USD'
+      }
+    });
+
+  } catch (error) {
+    console.error('[Mobile Trade] Estimate Error:', error);
+    res.status(500).json({ success: false, message: 'Error calculating estimation' });
+  }
+});
+
 export default router;

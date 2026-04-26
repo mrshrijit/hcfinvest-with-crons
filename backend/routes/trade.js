@@ -796,7 +796,11 @@ router.post('/summary/:tradingAccountId', async (req, res) => {
       status: 'OPEN' 
     })
 
-    let currentPrices = prices || {}
+    // ALWAYS use server-side prices from Redis — never trust frontend prices for equity/margin
+    const currentPrices = await alltickApiService.getAllPrices()
+    if (!currentPrices || Object.keys(currentPrices).length === 0) {
+       return res.status(500).json({ success: false, message: "Market data unavailable for summary calculation" });
+    }
 
     // Calculate used margin from open trades
     const usedMargin = openTrades.reduce((sum, t) => sum + (t.marginUsed || 0), 0)

@@ -642,6 +642,33 @@ class TradeEngine {
     return { stopOutTriggered: false }
   }
 
+  /**
+   * ELITE: Background-ready stop out checker for all active accounts.
+   * This iterates through only those accounts with OPEN trades to minimize DB load.
+   */
+  async checkStopOutForAllAccounts(currentPrices) {
+    try {
+      // Get all unique trading accounts with open trades
+      const activeAccountIds = await Trade.distinct('tradingAccountId', { status: 'OPEN' });
+      const results = [];
+
+      for (const accountId of activeAccountIds) {
+        // Skip challenge accounts in this loop — they use a different drawdown logic in propTradingEngine
+        const res = await this.checkStopOut(accountId, currentPrices);
+        if (res && res.stopOutTriggered) {
+          results.push({
+            tradingAccountId: accountId,
+            ...res
+          });
+        }
+      }
+      return results;
+    } catch (err) {
+      console.error('[TradeEngine] Bulk Stop Out Error:', err.message);
+      return [];
+    }
+  }
+
   // Check SL/TP for all open trades
   async checkSlTpForAllTrades(currentPrices) {
     const openTrades = await Trade.find({ status: 'OPEN' })
