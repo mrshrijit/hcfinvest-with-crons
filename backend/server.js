@@ -699,14 +699,40 @@ warmupService
 
 // ✅ Backend Candle Authority: Bridge StorageService updates to Socket.io
 if (ENABLE_LIVE_PERSIST) {
-  storageService.on("candleUpdate", (data) => {
+  storageService.on("candleUpdate", async (data) => {
     if (isShuttingDown) return;
-    // Broadcast authoritative candle to resolution-specific room
-    // User watches candles:SYMBOL room in frontend
+
+    // ELITE: Institutional Visual Synchronization
+    // We apply the markup/2 shift to real-time candles so they align perfectly 
+    // with the historical candles loaded via /candles?accountId=...
+    let shiftedCandle = { ...data.candle };
+    
+    try {
+      // Find markup for this symbol (we use a default or first active account's group if multiple)
+      // For the broad broadcast, we use a 'typical' markup or provide the raw candle 
+      // and let the client shift it. However, to match the historical API shift:
+      const registry = SYMBOL_REGISTRY;
+      const meta = registry[data.originalSymbol];
+      const pipValue = meta?.pipValue || 0.0001;
+      
+      // We fetch the default charge for this symbol
+      const Charges = mongoose.model('Charges');
+      const charge = await Charges.findOne({ symbol: data.originalSymbol, isDefault: true, isActive: true });
+      const spreadValue = charge ? charge.spreadValue : 0;
+      const shift = (spreadValue * pipValue) / 2;
+
+      shiftedCandle.open += shift;
+      shiftedCandle.high += shift;
+      shiftedCandle.low += shift;
+      shiftedCandle.close += shift;
+    } catch (err) {
+      // Fallback to raw if lookup fails
+    }
+
     io.to(`candles:${data.originalSymbol}`).emit("candleUpdate", {
       symbol: data.originalSymbol,
       timeframe: data.timeframe,
-      candle: data.candle,
+      candle: shiftedCandle,
     });
   });
 }
@@ -832,15 +858,38 @@ slTpCheckInterval = setInterval(async () => {
             .emit("tradeUpdated", et.trade);
         }
       });
-    }
-
     // 3. ELITE FIX: Background Stop-Out Checker
     // This protects the broker from negative balance by liquidating accounts that breach margin levels
     const stopOutResults = await tradeEngine.checkStopOutForAllAccounts(allPrices);
     if (stopOutResults && stopOutResults.length > 0) {
       stopOutResults.forEach(res => {
-        app.get("io").to(`account:${res.tradingAccountId}`).emit('stopOutOccurred', res);
+        io.to(`account:${res.tradingAccountId}`).emit('stopOutOccurred', res);
       });
+    }
+
+    // 4. ELITE FIX: Real-time Financials Stream (Equity/Margin)
+    // This solves the 'Patchwork' issue where mobile users had to wait 5s for updates.
+    // We only update accounts that are currently connected and have open trades.
+    const activeAccountIds = new Set(connectedClients.values());
+    if (activeAccountIds.size > 0) {
+      // Batch calculate summaries to prevent event-loop lag
+      for (const accountId of activeAccountIds) {
+        const openTrades = await mongoose.model('Trade').find({ tradingAccountId: accountId, status: 'OPEN' });
+        if (openTrades.length === 0) continue;
+
+        const summary = await tradeEngine.getAccountSummary(accountId, openTrades, allPrices);
+        
+        // Emit only to sockets belonging to this account
+        io.to(`account:${accountId}`).emit('financialsUpdate', {
+          id: accountId,
+          balance: summary.balance,
+          equity: summary.equity,
+          usedMargin: summary.usedMargin,
+          freeMargin: summary.freeMargin,
+          marginLevel: summary.marginLevel,
+          floatingPnl: summary.floatingPnl
+        });
+      }
     }
 
   } catch (err) {

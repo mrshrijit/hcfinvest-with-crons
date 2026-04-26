@@ -192,7 +192,7 @@ tradeSchema.methods.calculatePnl = function(currentBid, currentAsk) {
   let retailAsk = currentAsk;
 
   if (this.markup > 0) {
-    let markupValue = this.markupValue || 0;
+    let markupValue = (this.markupValue || 0) / 2; // Institutional balance: half spread each side
     if (this.markupType === 'PERCENTAGE') {
       markupValue = ((currentAsk - currentBid) * (this.markup / 100)) / 2;
     }
@@ -237,11 +237,10 @@ tradeSchema.methods.checkSlTp = function(currentBid, currentAsk) {
   let retailAsk = currentAsk;
 
   if (this.markup > 0) {
-    let markupValue = this.markupValue || 0;
-    // If it's percentage, we might want to recalculate based on current price, 
-    // but usually, Fixed is used for spreads.
+    let markupValue = (this.markupValue || 0) / 2;
+    // Institutional Balance: Spread is split evenly between Bid and Ask
     if (this.markupType === 'PERCENTAGE') {
-      markupValue = (currentAsk - currentBid) * (this.markup / 100);
+      markupValue = ((currentAsk - currentBid) * (this.markup / 100)) / 2;
     }
     retailBid = currentBid - markupValue;
     retailAsk = currentAsk + markupValue;

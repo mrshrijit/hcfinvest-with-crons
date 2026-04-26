@@ -109,14 +109,24 @@ class TradeEngine {
     const account = await TradingAccount.findById(tradingAccountId)
     if (!account) throw new Error('Trading account not found')
 
-    let usedMargin = 0
     let floatingPnl = 0
     let effectiveFloatingCharges = 0
+    
+    // ELITE: Institutional Hedged Margin Logic
+    // Instead of summing all margins, we sum the Max(BuyMargin, SellMargin) per symbol.
+    // This allows users to hold Buy and Sell positions on the same symbol with 0 additional margin.
+    const symbolMargins = new Map(); // Symbol -> { buy: totalMargin, sell: totalMargin }
 
     for (const trade of openTrades) {
-      usedMargin += trade.marginUsed
       const targetSym = this.normalizeSymbol(trade.symbol)
       const prices = currentPrices[targetSym] || currentPrices[trade.symbol]
+      
+      // Track margin per side for hedging
+      const current = symbolMargins.get(targetSym) || { buy: 0, sell: 0 };
+      if (trade.side === 'BUY') current.buy += trade.marginUsed;
+      else current.sell += trade.marginUsed;
+      symbolMargins.set(targetSym, current);
+
       if (prices) {
         // Floating PnL is now pure price difference
         const tradePnl = this.calculateFloatingPnl(trade, prices.bid, prices.ask, prices.rawBid, prices.rawAsk)
@@ -124,6 +134,12 @@ class TradeEngine {
         // Deduct accrued swaps from total equity separately to maintain math integrity
         effectiveFloatingCharges += (trade.swap || 0)
       }
+    }
+
+    // Calculate institutional used margin (sum of max exposure per symbol)
+    let usedMargin = 0;
+    for (const [, sides] of symbolMargins) {
+      usedMargin += Math.max(sides.buy, sides.sell);
     }
 
     const equity = account.balance + account.credit + floatingPnl - effectiveFloatingCharges
