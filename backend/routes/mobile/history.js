@@ -64,11 +64,11 @@ router.get('/orders', authMiddleware, async (req, res) => {
 });
 
 /**
- * @route   GET /api/mobile/v1/history/history
+ * @route   GET /api/mobile/v1/history/trades
  * @desc    Get paginated closed trade history with filtering
  * @access  Private
  */
-router.get('/history', authMiddleware, async (req, res) => {
+router.get('/trades', authMiddleware, async (req, res) => {
   try {
     const { accountId, limit = 50, offset = 0, from, to, symbol } = req.query;
 

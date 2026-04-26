@@ -12,11 +12,11 @@ const router = express.Router();
 router.get('/', authMiddleware, watchlistController.getWatchlist);
 
 /**
- * @route   POST /api/mobile/v1/watchlist/add
+ * @route   POST /api/mobile/v1/market/watchlist
  * @desc    Add symbol to watchlist
  * @access  Private
  */
-router.post('/add', authMiddleware, watchlistController.addSymbol);
+router.post('/', authMiddleware, watchlistController.addSymbol);
 
 /**
  * @route   DELETE /api/mobile/v1/watchlist/remove

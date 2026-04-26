@@ -96,10 +96,10 @@ router.get('/me', async (req, res) => {
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/signup/send-otp
+ * @route   POST /api/mobile/v1/auth/send-otp
  * @desc    Send OTP to email for native mobile signup
  */
-router.post('/signup/send-otp', async (req, res) => {
+router.post('/send-otp', async (req, res) => {
   try {
     const { email } = req.body;
 
@@ -132,10 +132,10 @@ router.post('/signup/send-otp', async (req, res) => {
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/signup/verify-otp
+ * @route   POST /api/mobile/v1/auth/verify-otp
  * @desc    Verify OTP for email verification step
  */
-router.post('/signup/verify-otp', async (req, res) => {
+router.post('/verify-otp', async (req, res) => {
   try {
     const { email, otp } = req.body;
 
@@ -282,10 +282,10 @@ router.post('/forgot-password/send-otp', async (req, res) => {
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/reset-password-with-otp
+ * @route   POST /api/mobile/v1/auth/reset-password
  * @desc    Verify the reset OTP from the email and securely update the user's password natively
  */
-router.post('/reset-password-with-otp', async (req, res) => {
+router.post('/reset-password', async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
 
