@@ -621,6 +621,7 @@ import watchlistSocketService from "./services/watchlistSocketService.js";
 import tvDatafeedRoutes from "./routes/tvDatafeed.js";
 import mobileTvDatafeedRoutes from "./routes/mobileTvDatafeed.js";
 import candleEngine from "./charting/CandleEngine.js";
+import syncWorker from "./charting/SyncWorker.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1305,6 +1306,9 @@ httpServer.listen(PORT, "0.0.0.0", () => {
       await candleEngine.start(alltickApiService).catch(err => {
         console.error("[CandleEngine] Failed to start:", err.message);
       });
+
+      // Start Sync Worker (Background History Backfiller)
+      syncWorker.start();
 
       // 🛡️ Wait for MongoDB to be connected before starting DB-dependent services
       if (mongoose.connection.readyState !== 1) {
