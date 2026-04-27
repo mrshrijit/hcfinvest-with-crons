@@ -157,11 +157,16 @@ router.get('/history', async (req, res) => {
 
   // ── Param validation ──────────────────────────────────────────────────
   if (!symbol || !resolution || !from || !to) {
+    console.error('[MobileTV] Missing params:', { symbol, resolution, from, to });
     return res.json({ s: 'error', errmsg: 'symbol, resolution, from, to are required' });
   }
 
+  console.log(`[MobileTV] History request: ${symbol} (${resolution}) range: ${from} -> ${to} limit: ${countback} account: ${accountId}`);
+
+
   // ── Token gate (soft) ─────────────────────────────────────────────────
   if (!isValidToken(token)) {
+    console.warn('[MobileTV] Invalid or missing token for history request');
     // Return no_data instead of 401 so TV doesn't crash, just shows empty chart
     return res.json({ s: 'no_data' });
   }
@@ -217,8 +222,11 @@ router.get('/history', async (req, res) => {
 
 
     if (!candles || candles.length === 0) {
+      console.warn(`[MobileTV] No candles returned from HistoryService for ${clean} ${timeframe}`);
       return res.json({ s: 'no_data' });
     }
+
+    console.log(`[MobileTV] Fetched ${candles.length} candles for ${clean}. Applying markups...`);
 
     // Sort ascending
     candles.sort((a, b) => a.time - b.time);

@@ -620,6 +620,7 @@ import { initMarketInsightCron } from "./utils/marketInsightCron.js";
 import watchlistSocketService from "./services/watchlistSocketService.js";
 import tvDatafeedRoutes from "./routes/tvDatafeed.js";
 import mobileTvDatafeedRoutes from "./routes/mobileTvDatafeed.js";
+import candleEngine from "./charting/CandleEngine.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -697,45 +698,37 @@ warmupService
   .run()
   .catch((err) => console.error("[Server] Warmup failed:", err.message));
 
-// ✅ Backend Candle Authority: Bridge StorageService updates to Socket.io
-if (ENABLE_LIVE_PERSIST) {
-  storageService.on("candleUpdate", async (data) => {
-    if (isShuttingDown) return;
+// ✅ Backend Candle Authority: Bridge CandleEngine updates to Socket.io
+candleEngine.on("candleUpdate", async (data) => {
+  if (isShuttingDown) return;
 
-    // ELITE: Institutional Visual Synchronization
-    // We apply the markup/2 shift to real-time candles so they align perfectly 
-    // with the historical candles loaded via /candles?accountId=...
-    let shiftedCandle = { ...data.candle };
+  // ELITE: Institutional Visual Synchronization
+  let shiftedCandle = { ...data.candle };
+  
+  try {
+    const meta = SYMBOL_REGISTRY[data.symbol];
+    const pipValue = meta?.pipValue || 0.0001;
     
-    try {
-      // Find markup for this symbol (we use a default or first active account's group if multiple)
-      // For the broad broadcast, we use a 'typical' markup or provide the raw candle 
-      // and let the client shift it. However, to match the historical API shift:
-      const registry = SYMBOL_REGISTRY;
-      const meta = registry[data.originalSymbol];
-      const pipValue = meta?.pipValue || 0.0001;
-      
-      // We fetch the default charge for this symbol
-      const Charges = mongoose.model('Charges');
-      const charge = await Charges.findOne({ symbol: data.originalSymbol, isDefault: true, isActive: true });
-      const spreadValue = charge ? charge.spreadValue : 0;
-      const shift = (spreadValue * pipValue) / 2;
+    // We fetch the default charge for this symbol
+    const Charges = mongoose.model('Charges');
+    const charge = await Charges.findOne({ symbol: data.symbol, isDefault: true, isActive: true });
+    const spreadValue = charge ? charge.spreadValue : 0;
+    const shift = (spreadValue * pipValue) / 2;
 
-      shiftedCandle.open -= shift;
-      shiftedCandle.high -= shift;
-      shiftedCandle.low -= shift;
-      shiftedCandle.close -= shift;
-    } catch (err) {
-      // Fallback to raw if lookup fails
-    }
+    shiftedCandle.open -= shift;
+    shiftedCandle.high -= shift;
+    shiftedCandle.low -= shift;
+    shiftedCandle.close -= shift;
+  } catch (err) {
+    // Fallback to raw if lookup fails
+  }
 
-    io.to(`candles:${data.originalSymbol}`).emit("candleUpdate", {
-      symbol: data.originalSymbol,
-      timeframe: data.timeframe,
-      candle: shiftedCandle,
-    });
+  io.to(`candles:${data.symbol}`).emit("candleUpdate", {
+    symbol: data.symbol,
+    timeframe: data.timeframe,
+    candle: shiftedCandle,
   });
-}
+});
 console.log(
   `[Server] Feature flags -> ENABLE_LIVE_PERSIST=${ENABLE_LIVE_PERSIST}, ENABLE_PERIODIC_HISTORY_SYNC=${ENABLE_PERIODIC_HISTORY_SYNC}`,
 );
@@ -782,12 +775,7 @@ redisSubscriber.on("message", (channel, message) => {
       }
 
       if (ENABLE_LIVE_PERSIST && !priceData.mappedFrom) {
-        storageService.ingestTick(symbol, priceData).catch((err) => {
-          console.error(
-            `[StorageService] Live tick persist error for ${symbol}:`,
-            err.message,
-          );
-        });
+        candleEngine._handleTick(symbol, priceData).catch(() => {});
       }
     } catch (err) {
       console.error("[Redis Pub/Sub] Message parse error:", err.message);
@@ -1313,6 +1301,11 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   // Initialize Background Services (Non-blocking)
   (async () => {
     try {
+      // Start Candle Engine
+      await candleEngine.start(alltickApiService).catch(err => {
+        console.error("[CandleEngine] Failed to start:", err.message);
+      });
+
       // 🛡️ Wait for MongoDB to be connected before starting DB-dependent services
       if (mongoose.connection.readyState !== 1) {
         console.log("[System] Waiting for MongoDB connection...");
