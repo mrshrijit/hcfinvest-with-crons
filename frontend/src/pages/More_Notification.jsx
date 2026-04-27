@@ -7,12 +7,15 @@ import Sidebar from "../components/Sidebar";
 import NavbarClient from "../components/NavbarClient";
 import Footer from "../components/Footer";
 import { useSidebar } from "../context/SidebarContext";
+import { Trash2 } from "lucide-react";
 
 const More_Notification = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const { sidebarExpanded } = useSidebar();
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
+
+  const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -22,6 +25,22 @@ const More_Notification = () => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  const handleSelect = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (notifications.length === 0) return;
+
+    if (selectedIds.length === notifications.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(notifications.map((n) => n._id));
+    }
+  };
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
@@ -35,6 +54,17 @@ const More_Notification = () => {
       console.log("Error fetching notifications", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/notifications/${id}`);
+
+      // ✅ Remove from UI without refetch
+      setNotifications((prev) => prev.filter((n) => n._id !== id));
+    } catch (err) {
+      console.log("Delete error", err);
     }
   };
 
@@ -63,6 +93,24 @@ const More_Notification = () => {
     return new Date(date).getTime() > lastSeen;
   };
 
+  const handleDeleteSelected = async () => {
+    if (!window.confirm("Delete selected notifications?")) return;
+
+    try {
+      await Promise.all(
+        selectedIds.map((id) => axios.delete(`${API_URL}/notifications/${id}`)),
+      );
+
+      setNotifications((prev) =>
+        prev.filter((n) => !selectedIds.includes(n._id)),
+      );
+
+      setSelectedIds([]);
+    } catch (err) {
+      console.log("Delete selected error", err);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar */}
@@ -87,12 +135,35 @@ const More_Notification = () => {
               🔔 All Notifications
             </h2>
 
-            <button
-              onClick={handleMarkAllRead}
-              className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition"
-            >
-              ✅ Mark All as Read
-            </button>
+            <div className="flex gap-2">
+              {/* SELECT ALL */}
+              <button
+                onClick={handleSelectAll}
+                className="text-sm bg-gray-600 text-white px-3 py-1.5 rounded-md hover:bg-gray-700"
+              >
+                {selectedIds.length === notifications.length
+                  ? "Unselect All"
+                  : "Select All"}
+              </button>
+
+              {/* DELETE SELECTED */}
+              {selectedIds.length > 0 && (
+                <button
+                  onClick={handleDeleteSelected}
+                  className="text-sm bg-red-600 text-white px-3 py-1.5 rounded-md hover:bg-red-700"
+                >
+                  🗑 Delete Selected ({selectedIds.length})
+                </button>
+              )}
+
+              {/* EXISTING BUTTON */}
+              <button
+                onClick={handleMarkAllRead}
+                className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition"
+              >
+                ✅ Mark All as Read
+              </button>
+            </div>
           </div>
 
           {/* LIST */}
@@ -113,26 +184,58 @@ const More_Notification = () => {
                       : "hover:bg-gray-50"
                   }`}
                 >
-                  {/* TITLE */}
-                  <div className="flex items-center justify-between">
-                    <p className="font-semibold text-gray-800 text-sm">
-                      {item.title}
-                    </p>
+                  <div className="flex items-start gap-2">
+                    {/* ✅ CHECKBOX */}
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(item._id)}
+                      onChange={() => handleSelect(item._id)}
+                      className="mt-1"
+                    />
 
-                    {isNew(item.createdAt) && (
-                      <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded">
-                        NEW
-                      </span>
-                    )}
+                    <div className="flex-1">
+                      {/* TITLE */}
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-gray-800 text-sm">
+                          {item.title}
+                        </p>
+
+                        <div className="flex items-center gap-2">
+                          {isNew(item.createdAt) && (
+                            <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded">
+                              NEW
+                            </span>
+                          )}
+
+                          {/* 🗑 DELETE BUTTON */}
+                          <button
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "Are you sure you want to delete this notification?",
+                                )
+                              ) {
+                                handleDelete(item._id);
+                              }
+                            }}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* MESSAGE */}
+                      <p className="text-xs text-gray-600 mt-1">
+                        {item.message}
+                      </p>
+
+                      {/* TIME */}
+                      <p className="text-[10px] text-gray-400 mt-1">
+                        {new Date(item.createdAt).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
-
-                  {/* MESSAGE */}
-                  <p className="text-xs text-gray-600 mt-1">{item.message}</p>
-
-                  {/* TIME */}
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    {new Date(item.createdAt).toLocaleString()}
-                  </p>
                 </div>
               ))
             )}

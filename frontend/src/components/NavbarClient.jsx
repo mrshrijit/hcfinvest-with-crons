@@ -226,7 +226,6 @@ const fetchNotifications = async () => {
     });
 
     newSocket.on("newAnnouncement", (data) => {
-
       setAnnouncements((prev) => {
         if (prev.find((a) => a._id === data._id)) return prev;
         return [data, ...prev];
@@ -246,7 +245,6 @@ const fetchNotifications = async () => {
     });
 
     newSocket.on("newNotification", (data) => {
-
       setNotifications((prev) => {
         if (prev.find((n) => n._id === data._id)) return prev;
         return [data, ...prev];
@@ -284,7 +282,6 @@ const fetchNotifications = async () => {
       </div>
       {/* RIGHT SECTION */}
       <div className="flex items-center gap-4 relative">
-        {/* 🔔 NOTIFICATION BELL */}
         {/* 🔔 NOTIFICATION BELL */}
         <div className="relative" ref={bellRef}>
           <div
@@ -506,9 +503,7 @@ const fetchNotifications = async () => {
               <p className="text-sm font-semibold text-gray-900">
                 {user?.firstName || "User"}
               </p>
-              <p className="text-xs text-gray-800">
-                {user?.uniqueUserId}
-              </p>
+              <p className="text-xs text-gray-800">{user?.uniqueUserId}</p>
             </div>
           </div>
 

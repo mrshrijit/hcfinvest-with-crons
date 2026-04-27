@@ -46,7 +46,7 @@
 // import competitionLeaderboard from "./routes/competitionLeaderboard.js";
 // import competitionEmailRoutes from "./routes/emailRoutes.js";
 // import { cronHealth } from "./utils/competitionStatusCron.js";
-// import announcementRoute from "./routes/announcements_Router.js"; 
+// import announcementRoute from "./routes/announcements_Router.js";
 // import chartRoutes from "./routes/chart.js";
 // import colors from "colors";
 // import './utils/dailyTradeReportCron.js';
@@ -56,8 +56,6 @@
 // import syncWorker   from './charting/SyncWorker.js';
 // import chartHistoryRoutes from './routes/chartHistory.js';
 // import { startIBWorker } from './modules/ib/services/ibWorker.js';
-
-
 
 // const __filename = fileURLToPath(import.meta.url)
 // const __dirname = path.dirname(__filename)
@@ -155,13 +153,13 @@
 //       if (priceData.isHeartbeat || priceData.provider === 'heartbeat') return;
 
 //       const now = Date.now();
-      
+
 //       const activeChartSymbols = new Set(
 //         [...socketPrioritySymbols.values()].flatMap(syms => syms || [])
 //       );
-      
+
 //       const isBeingWatched = activeChartSymbols.has(symbol);
-      
+
 //       if (isBeingWatched && priceSubscribers.size > 0) {
 //         const payload = {
 //           symbol,
@@ -185,13 +183,13 @@
 // // Broadcast prices to connected clients every 1000ms
 // broadcastInterval = setInterval(async () => {
 //   if (priceSubscribers.size === 0) return
-  
+
 //   const now = Date.now()
 //   const [allPrices, pricesByCategory] = await Promise.all([
 //     alltickApiService.getAllPrices(),
 //     alltickApiService.getPricesByCategory()
 //   ]);
-  
+
 //   // Broadcast prices by category and all prices
 //   io.to('prices').emit('priceStream', {
 //     prices: allPrices,
@@ -212,9 +210,9 @@
 //     // 1. Check SL/TP for all Regular and Challenge Trades
 //     const closedChallenge = await propTradingEngine.checkSlTpForAllTrades(allPrices);
 //     const closedRegular = await tradeEngine.checkSlTpForAllTrades(allPrices);
-    
+
 //     const allClosed = [...closedChallenge, ...closedRegular];
-    
+
 //     if (allClosed.length > 0) {
 //       console.log(`[TradeEngine] Natively auto-closed ${allClosed.length} trades via SL/TP hit.`);
 //       // Emit closure to specific users
@@ -415,7 +413,6 @@
 //   'http://localhost:3000'
 // ];
 
-
 // const corsOptions = {
 //   origin: (origin, callback) => {
 //     // Allow requests with no origin (like mobile apps or curl)
@@ -529,7 +526,7 @@
 // httpServer.listen(PORT, '0.0.0.0', async () => {
 
 //   console.log(`Server running on port ${PORT}`);
-  
+
 //   // Initialize Maintenance Jobs (Swaps, etc)
 //   initMaintenanceJobs();
 
@@ -542,7 +539,7 @@
 //       console.error('[CandleEngine] ❌ Failed to start:', err.message);
 //     }
 //   }
-  
+
 //   // ✅ Start background sync worker (1m → 1d, all symbols)
 //   if (ENABLE_PERIODIC_HISTORY_SYNC) {
 //     syncWorker.start();
@@ -551,7 +548,6 @@
 //     console.log('[SyncWorker] Disabled by feature flag.');
 //   }
 // });
-
 
 // server.js
 
@@ -622,7 +618,6 @@ import tvDatafeedRoutes from "./routes/tvDatafeed.js";
 import mobileTvDatafeedRoutes from "./routes/mobileTvDatafeed.js";
 import candleEngine from "./charting/CandleEngine.js";
 import syncWorker from "./charting/SyncWorker.js";
-
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1272,7 +1267,6 @@ app.use("/api/market-insight", marketInsightRoutes);
 app.use("/api/market-insight/currency-strength", currencyStrengthRoutes);
 app.use("/api/trading-accounts", deleteTradingAccountRoute);
 
-
 // Serve uploaded files statically
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
@@ -1322,9 +1316,11 @@ httpServer.listen(PORT, "0.0.0.0", () => {
 
       // 1. Initialize IB Rule Engine (In-memory cache)
       if (ibRuleEngine && typeof ibRuleEngine.init === "function") {
-        await ibRuleEngine.init().catch((err) =>
-          console.error("IB Rule Engine Init failed:", err.message),
-        );
+        await ibRuleEngine
+          .init()
+          .catch((err) =>
+            console.error("IB Rule Engine Init failed:", err.message),
+          );
       }
 
       // 2. Start IB Commission Worker (Async Queue)
@@ -1395,4 +1391,3 @@ httpServer.listen(PORT, "0.0.0.0", () => {
     );
   }
 });
-

@@ -1,7 +1,10 @@
+// kyc.js (route)
+
 import express from 'express'
 import KYC from '../models/KYC.js'
 import User from '../models/User.js'
 import emailService from '../services/emailService.js'
+import Notification from '../models/Notification.js'
 
 const router = express.Router()
 
@@ -177,6 +180,7 @@ router.get('/all', async (req, res) => {
 })
 
 // PUT /api/kyc/approve/:kycId - Approve KYC (Admin)
+/* 
 router.put('/approve/:kycId', async (req, res) => {
   try {
     const { kycId } = req.params
@@ -219,7 +223,86 @@ router.put('/approve/:kycId', async (req, res) => {
       message: error.message
     })
   }
+}) */
+
+
+router.put('/approve/:kycId', async (req, res) => {
+  try {
+    const { kycId } = req.params
+
+    const kyc = await KYC.findById(kycId)
+    if (!kyc) {
+      return res.status(404).json({
+        success: false,
+        message: 'KYC submission not found'
+      })
+    }
+
+    if (kyc.status !== 'pending') {
+      return res.status(400).json({
+        success: false,
+        message: `KYC is already ${kyc.status}`
+      })
+    }
+
+    // ✅ Update KYC
+    kyc.status = 'approved'
+    kyc.reviewedAt = new Date()
+    await kyc.save()
+
+    // ✅ Update User
+    const user = await User.findByIdAndUpdate(
+      kyc.userId,
+      { kycApproved: true },
+      { new: true }
+    ).select('firstName email')
+
+    // ================================
+    // 🔔 CREATE NOTIFICATION (DB)
+    // ================================
+    const notification = await Notification.create({
+      userId: kyc.userId,
+      title: "KYC Approved",
+      message: "🎉 Your KYC has been approved successfully!",
+      type: "ACCOUNT"
+    })
+
+    // ================================
+    // ⚡ REAL-TIME SOCKET NOTIFICATION
+    // ================================
+    const io = req.app.get("io")
+
+    io.to(kyc.userId.toString()).emit("newNotification", {
+      _id: notification._id,
+      title: notification.title,
+      message: notification.message,
+      type: notification.type,
+      createdAt: notification.createdAt
+    })
+
+    // ================================
+    // 📧 EMAIL (already present)
+    // ================================
+    emailService.sendKYCStatusEmail({ user, status: 'Approved' })
+      .catch((emailError) =>
+        console.error('KYC approved email failed:', emailError.message)
+      )
+
+    res.json({
+      success: true,
+      message: 'KYC approved successfully',
+      kyc
+    })
+
+  } catch (error) {
+    console.error('Error approving KYC:', error)
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
 })
+
 
 // PUT /api/kyc/reject/:kycId - Reject KYC (Admin)
 router.put('/reject/:kycId', async (req, res) => {

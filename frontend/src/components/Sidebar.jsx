@@ -75,7 +75,7 @@ const Sidebar = () => {
           ${
             isMobile
               ? `w-[260px] ${sidebarExpanded ? "translate-x-0" : "-translate-x-full"}`
-              : `${sidebarExpanded ? "w-[280px]" : "w-[64px]"}`
+              : `${sidebarExpanded ? "w-[245px]" : "w-[64px]"}`
           }
         `}
       >

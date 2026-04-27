@@ -789,7 +789,7 @@ const ProfilePage = () => {
                 </div>
 
                 {/* Bank Details Section */}
-                <div
+                {/* <div
                   className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <div className={`flex ${isMobile ? "flex-col gap-3" : "items-center justify-between"} mb-4`}>
@@ -800,12 +800,7 @@ const ProfilePage = () => {
                       Details (For Withdrawals)
                     </h3>
 
-                    <button
-                      onClick={() => setShowBankForm(true)}
-                      className={`${isMobile ? "w-full" : ""} px-4 py-2 bg-green-500/20 text-green-500 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-all duration-200 active:scale-98`}
-                    >
-                      + Add Account
-                    </button>
+                    
                   </div>
 
                   <div
@@ -948,10 +943,10 @@ const ProfilePage = () => {
                       )}
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 {/* UPI Section */}
-                <div
+                {/* <div
                   className={`bg-white border-gray-200 shadow-sm rounded-2xl ${isMobile ? "p-4" : "p-6"} border transition-all duration-300 hover:shadow-lg hover:shadow-gray-200`}
                 >
                   <h3
@@ -992,7 +987,7 @@ const ProfilePage = () => {
                         </p>
                       </div>
                     )}
-                </div>
+                </div> */}
 
                 {/* Withdrawal Accounts Section */}
                 <div
@@ -1005,12 +1000,12 @@ const ProfilePage = () => {
                       <CreditCard size={18} className="text-orange-400" />{" "}
                       Withdrawal Accounts
                     </h3>
-                    {/* <button
+                    <button
                       onClick={() => setShowBankForm(true)}
                       className={`${isMobile ? "w-full" : ""} px-4 py-2 bg-green-500/20 text-green-500 rounded-xl text-sm font-medium hover:bg-green-500/30 transition-all duration-200 active:scale-98`}
                     >
                       + Add Account
-                    </button> */}
+                    </button>
                   </div>
 
                   <p className="text-sm mb-4 text-gray-600">
@@ -1029,76 +1024,193 @@ const ProfilePage = () => {
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div
+                      className={`grid ${
+                        isMobile ? "grid-cols-1" : "grid-cols-2 lg:grid-cols-3"
+                      } gap-4`}
+                    >
                       {userBankAccounts.map((acc) => (
                         <div
                           key={acc._id}
-                          className="p-4 rounded-xl border transition-all duration-200 hover:scale-[1.01] bg-gray-50 border-gray-200"
+                          className="p-4 rounded-2xl border bg-white shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
                         >
-                          <div
-                            className={`flex ${isMobile ? "flex-col gap-3" : "items-start justify-between"}`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-10 h-10 rounded-xl flex items-center justify-center ${acc.type === "Bank Transfer" ? "bg-blue-500/20" : "bg-purple-500/20"}`}
+                          {/* Top Section */}
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                                acc.type === "Bank Transfer"
+                                  ? "bg-blue-500/20"
+                                  : "bg-purple-500/20"
+                              }`}
+                            >
+                              {acc.type === "Bank Transfer" ? (
+                                <Building2
+                                  size={22}
+                                  className="text-blue-500"
+                                />
+                              ) : (
+                                <Smartphone
+                                  size={22}
+                                  className="text-purple-500"
+                                />
+                              )}
+                            </div>
+
+                            <div>
+                              <p className="font-semibold text-gray-900">
+                                {acc.type === "Bank Transfer"
+                                  ? acc.bankName
+                                  : "UPI"}
+                              </p>
+
+                              <span
+                                className={`text-xs px-2 py-0.5 rounded-full ${
+                                  acc.status === "Pending"
+                                    ? "bg-yellow-500/20 text-yellow-500"
+                                    : acc.status === "Approved"
+                                      ? "bg-green-500/20 text-green-500"
+                                      : "bg-red-500/20 text-red-500"
+                                }`}
                               >
-                                {acc.type === "Bank Transfer" ? (
+                                {acc.status}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Middle Info */}
+                          {/* <div className="mt-3 text-sm text-gray-600">
+                            {acc.type === "Bank Transfer" ? (
+                              <>
+                                <p>Account: {acc.accountNumber}</p>
+                                <p>IFSC: {acc.ifscCode}</p>
+                              </>
+                            ) : (
+                              <p className="text-purple-500 font-mono">
+                                {acc.upiId}
+                              </p>
+                            )}
+
+                            {acc.rejectionReason && (
+                              <p className="text-red-500 text-xs mt-1">
+                                Reason: {acc.rejectionReason}
+                              </p>
+                            )}
+                          </div> */}
+                          {/* Middle Info - Improved UI */}
+                          <div className="mt-4">
+                            {acc.type === "Bank Transfer" ? (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                {/* Account Holder */}
+                                <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50">
+                                  <User size={14} className="text-gray-500" />
+                                  <div>
+                                    <p className="text-xs text-gray-500">
+                                      Holder
+                                    </p>
+                                    <p className="font-medium text-gray-800 truncate">
+                                      {acc.accountHolderName || "-"}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Bank Name */}
+                                <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50">
                                   <Building2
-                                    size={20}
+                                    size={14}
                                     className="text-blue-500"
                                   />
-                                ) : (
-                                  <Smartphone
-                                    size={20}
+                                  <div>
+                                    <p className="text-xs text-gray-500">
+                                      Bank
+                                    </p>
+                                    <p className="font-medium text-gray-800 truncate">
+                                      {acc.bankName || "-"}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Account Number (masked) */}
+                                <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50">
+                                  <CreditCard
+                                    size={14}
+                                    className="text-green-500"
+                                  />
+                                  <div>
+                                    <p className="text-xs text-gray-500">
+                                      Account No
+                                    </p>
+                                    <p className="font-medium text-gray-800 tracking-wider">
+                                      {acc.accountNumber
+                                        ? `****${acc.accountNumber.slice(-4)}`
+                                        : "-"}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* IFSC */}
+                                <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50">
+                                  <Shield
+                                    size={14}
                                     className="text-purple-500"
                                   />
-                                )}
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-medium text-gray-900">
-                                    {acc.type === "Bank Transfer"
-                                      ? acc.bankName
-                                      : "UPI"}
-                                  </span>
-                                  <span
-                                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                      acc.status === "Pending"
-                                        ? "bg-yellow-500/20 text-yellow-500"
-                                        : acc.status === "Approved"
-                                          ? "bg-green-500/20 text-green-500"
-                                          : "bg-red-500/20 text-red-500"
-                                    }`}
-                                  >
-                                    {acc.status}
-                                  </span>
+                                  <div>
+                                    <p className="text-xs text-gray-500">
+                                      IFSC
+                                    </p>
+                                    <p className="font-medium text-gray-800">
+                                      {acc.ifscCode || "-"}
+                                    </p>
+                                  </div>
                                 </div>
-                                {acc.type === "Bank Transfer" ? (
-                                  <p className="text-sm mt-0.5 text-gray-600">
-                                    A/C: {acc.accountNumber} | IFSC:{" "}
-                                    {acc.ifscCode}
-                                  </p>
-                                ) : (
-                                  <p className="text-purple-400 text-sm font-mono mt-0.5">
-                                    {acc.upiId}
-                                  </p>
-                                )}
-                                {acc.rejectionReason && (
-                                  <p className="text-red-400 text-xs mt-1">
-                                    Reason: {acc.rejectionReason}
-                                  </p>
+
+                                {/* Branch */}
+                                {acc.branchName && (
+                                  <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 col-span-1 sm:col-span-2">
+                                    <Building2
+                                      size={14}
+                                      className="text-orange-500"
+                                    />
+                                    <div>
+                                      <p className="text-xs text-gray-500">
+                                        Branch
+                                      </p>
+                                      <p className="font-medium text-gray-800">
+                                        {acc.branchName}
+                                      </p>
+                                    </div>
+                                  </div>
                                 )}
                               </div>
-                            </div>
-                            {acc.status !== "Approved" && (
-                              <button
-                                onClick={() => handleDeleteBankAccount(acc._id)}
-                                className={`${isMobile ? "self-end" : ""} p-2 rounded-lg transition-all duration-200 text-gray-400 hover:text-red-500 hover:bg-red-50`}
-                              >
-                                <X size={16} />
-                              </button>
+                            ) : (
+                              <div className="flex items-center gap-2 p-3 rounded-lg bg-purple-50">
+                                <Smartphone
+                                  size={16}
+                                  className="text-purple-500"
+                                />
+                                <p className="text-purple-600 font-mono text-sm">
+                                  {acc.upiId}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Rejection Reason */}
+                            {acc.rejectionReason && (
+                              <div className="mt-3 p-2 rounded-lg bg-red-50 border border-red-200">
+                                <p className="text-xs text-red-500 font-medium">
+                                  Reason: {acc.rejectionReason}
+                                </p>
+                              </div>
                             )}
                           </div>
+                          {/* Bottom Actions */}
+                          {acc.status !== "Approved" && (
+                            <button
+                              onClick={() => handleDeleteBankAccount(acc._id)}
+                              className="mt-4 w-full py-2 text-sm rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition"
+                            >
+                              Delete
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>

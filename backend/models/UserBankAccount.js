@@ -1,3 +1,5 @@
+// userBankAccountSchema.js (model)
+
 import mongoose from 'mongoose'
 
 const userBankAccountSchema = new mongoose.Schema({

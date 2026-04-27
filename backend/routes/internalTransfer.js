@@ -1,4 +1,3 @@
-
 // // internalTransfer.jsx
 
 // import express from "express";
@@ -191,8 +190,6 @@
 // });
 
 // export default router;
-
-
 
 // internalTransfer.js
 
@@ -415,6 +412,24 @@ router.post("/internal-transfer", async (req, res) => {
     }
 
     console.log("✅ STEP 16: Transfer completed".bgGreen);
+
+    // ✅ SOCKET EMIT (ADD HERE)
+    const io = req.app.get("io");
+
+if (io) {
+  setTimeout(() => {
+    io.to(userId.toString()).emit("wallet:update", {
+      event: "TRANSFER_SUCCESS",
+      userId,
+      timestamp: new Date(),
+      wallet: true,
+      accounts: true,
+      transactions: true,
+    });
+
+    console.log(`📡 Socket emitted to user ${userId}`);
+  }, 500); // ✅ wait for DB consistency
+}
 
     res.json({
       success: true,

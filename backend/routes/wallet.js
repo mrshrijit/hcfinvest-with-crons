@@ -1127,6 +1127,20 @@ router.put("/transaction/:id/approve", async (req, res) => {
         );
 
         console.log("📡 Notification sent in real-time");
+
+        // update wallet and transactions in real-time
+        io.to((transaction.userId?._id || transaction.userId).toString()).emit(
+          "wallet:update",
+          {
+            action: "TRANSACTION_UPDATED",
+            wallet: true,
+            transactions: true,
+            event: "APPROVED",
+            transactionId: transaction._id,
+          },
+        );
+
+        console.log("💰 Wallet update sent in real-time");
       }
     } catch (err) {
       console.error("❌ Notification Error:", err.message);
