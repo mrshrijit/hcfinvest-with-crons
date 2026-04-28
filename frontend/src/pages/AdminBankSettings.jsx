@@ -462,158 +462,190 @@ const AdminBankSettings = () => {
 
       {/* Bank Requests Tab */}
       {activeTab === "requests" && (
-        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm shadow-slate-100 animate-in fade-in slide-in-from-bottom-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-50">
-            <div>
-              <h2 className="text-slate-900 font-black text-2xl tracking-tight">
-                Bank Verification Requests
-              </h2>
-              <p className="text-slate-500 text-sm font-medium mt-1">
-                Review and manage user-submitted payout methods
-              </p>
-            </div>
-            <div className="flex bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-fit">
-              {["Pending", "Approved", "Rejected"].map((status) => (
-                <button
-                  key={status}
-                  onClick={() => setRequestFilter(status)}
-                  className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                    requestFilter === status
-                      ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
-                      : "text-slate-400 hover:text-slate-600"
+<div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm shadow-slate-100 animate-in fade-in slide-in-from-bottom-4">
+  
+  {/* Header */}
+  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-100">
+    <div>
+      <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+        Bank Verification Requests
+      </h2>
+      <p className="text-slate-500 text-sm font-medium mt-1">
+        Review and manage user-submitted payout methods
+      </p>
+    </div>
+
+    <div className="flex bg-slate-50 p-1.5 rounded-2xl border border-slate-200 w-fit">
+      {["Pending", "Approved", "Rejected"].map((status) => (
+        <button
+          key={status}
+          onClick={() => setRequestFilter(status)}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${
+            requestFilter === status
+              ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+              : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          {status}
+          <span className="ml-1 opacity-60">
+            ({requestStats[status.toLowerCase()] || 0})
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {/* Content */}
+  <div className="p-6 sm:p-8 space-y-4">
+
+    {bankRequests.length === 0 ? (
+      <div className="text-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+          <RefreshCw size={24} className="text-slate-300" />
+        </div>
+        <p className="text-slate-500 font-semibold italic">
+          No {requestFilter.toLowerCase()} requests found
+        </p>
+      </div>
+    ) : (
+      bankRequests.map((req) => (
+        <div
+          key={req._id}
+          className="bg-white rounded-2xl p-6 border border-slate-200 hover:border-slate-300 hover:shadow-lg transition-all group"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+
+            {/* LEFT CONTENT */}
+            <div className="flex-1">
+
+              {/* Status Badges */}
+              <div className="flex items-center gap-2 mb-3">
+                <span
+                  className={`px-2 py-0.5 rounded text-xs font-medium ${
+                    req.type === "Bank Transfer"
+                      ? "bg-blue-100 text-blue-600"
+                      : "bg-purple-100 text-purple-600"
                   }`}
                 >
-                  {status}{" "}
-                  <span className="ml-1 opacity-50">
-                    ({requestStats[status.toLowerCase()] || 0})
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  {req.type}
+                </span>
 
-          <div className="p-6 sm:p-8 space-y-4">
-            {bankRequests.length === 0 ? (
-              <div className="text-center py-20 bg-slate-50/50 rounded-3xl border border-dashed border-slate-200">
-                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-                  <RefreshCw size={24} className="text-slate-300" />
-                </div>
-                <p className="text-slate-500 font-bold italic">
-                  No {requestFilter.toLowerCase()} requests found
+                <span
+                  className={`px-2 py-0.5 rounded text-xs font-medium ${
+                    req.status === "Pending"
+                      ? "bg-yellow-100 text-yellow-600"
+                      : req.status === "Approved"
+                      ? "bg-green-100 text-green-600"
+                      : "bg-red-100 text-red-600"
+                  }`}
+                >
+                  {req.status}
+                </span>
+              </div>
+
+              {/* User Info */}
+              <div className="mb-4">
+                <p className="text-slate-900 font-semibold">
+                  {req.userId?.firstName} {req.userId?.lastName}
+                </p>
+                <p className="text-slate-500 text-sm">{req.userId?.email}</p>
+                <p className="text-slate-400 text-xs font-mono">
+                  User ID: {req.userId?._id}
                 </p>
               </div>
-            ) : (
-              bankRequests.map((req) => (
-                <div
-                  key={req._id}
-                  className="bg-white rounded-2xl p-6 border border-slate-100 hover:border-slate-200 hover:shadow-xl hover:shadow-slate-100 transition-all group"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span
-                          className={`px-2 py-0.5 rounded text-xs font-medium ${
-                            req.type === "Bank Transfer"
-                              ? "bg-blue-500/20 text-blue-500"
-                              : "bg-purple-500/20 text-purple-500"
-                          }`}
-                        >
-                          {req.type}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded text-xs font-medium ${
-                            req.status === "Pending"
-                              ? "bg-yellow-500/20 text-yellow-500"
-                              : req.status === "Approved"
-                                ? "bg-green-500/20 text-green-500"
-                                : "bg-red-500/20 text-red-500"
-                          }`}
-                        >
-                          {req.status}
-                        </span>
-                      </div>
 
-                      <div className="mb-3">
-                        <p className="text-slate-900 font-medium">
-                          {req.userId?.firstName} {req.userId?.lastName}
-                        </p>
-                        <p className="text-gray-500 text-sm">
-                          {req.userId?.email}
-                        </p>
-                        <p className="text-gray-500 text-xs font-mono">
-                          User ID: {req.userId?._id}
-                        </p>
-                      </div>
+              {/* DETAILS CARD */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
 
-                      {req.type === "Bank Transfer" ? (
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div>
-                            <p className="text-gray-500">Bank Name</p>
-                            <p className="text-slate-900">{req.bankName}</p>
-                          </div>
-                          <div>
-                            <p className="text-gray-500">Account Number</p>
-                            <p className="text-slate-900 font-mono">
-                              {req.accountNumber}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-gray-500">Account Holder</p>
-                            <p className="text-slate-900">
-                              {req.accountHolderName}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-gray-500">IFSC Code</p>
-                            <p className="text-slate-900 font-mono">
-                              {req.ifscCode}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-gray-500 text-sm">UPI ID</p>
-                          <p className="text-purple-400 font-mono text-lg">
-                            {req.upiId}
-                          </p>
-                        </div>
-                      )}
+                {req.type === "Bank Transfer" ? (
+                  <div className="grid grid-cols-2 gap-4 text-sm">
 
-                      {req.rejectionReason && (
-                        <div className="mt-3 p-2 bg-red-500/10 border border-red-500/30 rounded-lg">
-                          <p className="text-red-400 text-sm">
-                            Rejection Reason: {req.rejectionReason}
-                          </p>
-                        </div>
-                      )}
-
-                      <p className="text-gray-500 text-xs mt-3">
-                        Submitted: {new Date(req.createdAt).toLocaleString()}
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Bank Name
                       </p>
+                      <p className="text-slate-900 font-medium">{req.bankName}</p>
                     </div>
 
-                    {req.status === "Pending" && (
-                      <div className="flex sm:flex-col gap-2">
-                        <button
-                          onClick={() => handleApproveRequest(req._id)}
-                          className="flex-1 sm:flex-none px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center justify-center gap-1"
-                        >
-                          <Check size={16} /> Approve
-                        </button>
-                        <button
-                          onClick={() => handleRejectRequest(req._id)}
-                          className="flex-1 sm:flex-none px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center justify-center gap-1"
-                        >
-                          <X size={16} /> Reject
-                        </button>
-                      </div>
-                    )}
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Account Number
+                      </p>
+                      <p className="text-slate-900 font-mono">{req.accountNumber}</p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Account Holder
+                      </p>
+                      <p className="text-slate-900">{req.accountHolderName}</p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        IFSC Code
+                      </p>
+                      <p className="text-slate-900 font-mono">{req.ifscCode}</p>
+                    </div>
+
                   </div>
+                ) : (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      UPI ID
+                    </p>
+                    <p className="text-purple-600 font-mono text-lg mt-1">
+                      {req.upiId}
+                    </p>
+                  </div>
+                )}
+
+              </div>
+
+              {/* Rejection Reason */}
+              {req.rejectionReason && (
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-red-600 text-sm font-medium">
+                    Rejection Reason: {req.rejectionReason}
+                  </p>
                 </div>
-              ))
+              )}
+
+              {/* Date */}
+              <p className="text-slate-400 text-xs mt-3">
+                Submitted: {new Date(req.createdAt).toLocaleString()}
+              </p>
+
+            </div>
+
+            {/* ACTION BUTTONS */}
+            {req.status === "Pending" && (
+              <div className="flex sm:flex-col gap-2">
+
+                <button
+                  onClick={() => handleApproveRequest(req._id)}
+                  className="flex-1 sm:flex-none px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center justify-center gap-1"
+                >
+                  <Check size={16} /> Approve
+                </button>
+
+                <button
+                  onClick={() => handleRejectRequest(req._id)}
+                  className="flex-1 sm:flex-none px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center justify-center gap-1"
+                >
+                  <X size={16} /> Reject
+                </button>
+
+              </div>
             )}
+
           </div>
         </div>
+      ))
+    )}
+
+  </div>
+</div>
       )}
 
       {/* Payment Methods Tab */}
@@ -653,387 +685,507 @@ const AdminBankSettings = () => {
           ) : (
             <>
               {/* Bank Accounts */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-                <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-50">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
-                      <Building2 size={24} className="text-blue-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-slate-900 font-black text-xl tracking-tight">
-                        Bank Accounts
-                      </h2>
-                      <p className="text-slate-500 text-sm font-medium">
-                        Standard transfer gateways
-                      </p>
-                    </div>
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+              
+              <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
+                <div className="flex items-center gap-4">
+                  
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <Building2 size={24} className="text-blue-600" />
                   </div>
-                </div>
 
-                <div className="p-6 sm:p-8 space-y-4">
-                  {bankMethods.length === 0 ? (
-                    <p className="text-slate-400 text-center py-10 font-bold italic">
-                      No bank profiles added yet
+                  <div>
+                    {/* MAIN HEADING */}
+                    <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+                      Bank Accounts
+                    </h2>
+
+                    {/* SUBTEXT */}
+                    <p className="text-slate-500 text-sm font-medium">
+                      Standard transfer gateways
                     </p>
-                  ) : (
-                    bankMethods.map((bank) => (
-                      <div
-                        key={bank._id}
-                        className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-all group"
-                      >
-                        <div className="flex items-center gap-5">
-                          <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
-                            <Building2 size={28} className="text-blue-500" />
-                          </div>
-                          <div>
-                            <p className="text-slate-900 font-black text-lg">
-                              {bank.bankName}
-                            </p>
-                            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
-                              <p className="text-slate-500 text-sm font-bold">
-                                A/C:{" "}
-                                <span className="text-slate-900 font-mono tracking-wider">
-                                  {bank.accountNumber}
-                                </span>
-                              </p>
-                              <p className="text-slate-500 text-sm font-bold">
-                                IFSC:{" "}
-                                <span className="text-slate-900 font-mono">
-                                  {bank.ifscCode}
-                                </span>
-                              </p>
-                            </div>
-                            <p className="text-slate-400 text-xs font-black uppercase tracking-widest mt-2">
-                              Holder: {bank.accountHolderName}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => handleToggleStatus(bank)}
-                            className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm transition-all ${
-                              bank.isActive
-                                ? "bg-green-100 text-green-700"
-                                : "bg-slate-200 text-slate-500"
-                            }`}
-                          >
-                            {bank.isActive ? "Active" : "Inactive"}
-                          </button>
-                          <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-                          <button
-                            onClick={() => openEditModal(bank)}
-                            className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(bank._id)}
-                            className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+                  </div>
+
                 </div>
               </div>
+
+              <div className="p-6 sm:p-8 space-y-4">
+                
+                {bankMethods.length === 0 ? (
+                  <p className="text-slate-400 text-center py-10 italic">
+                    No bank profiles added yet
+                  </p>
+                ) : (
+                  bankMethods.map((bank) => (
+                    <div
+                      key={bank._id}
+                      className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-all group"
+                    >
+                      
+                      <div className="flex items-center gap-5">
+                        
+                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                          <Building2 size={28} className="text-blue-500" />
+                        </div>
+
+                        <div>
+                          {/* BANK NAME */}
+                          <p className="text-slate-900 font-semibold text-lg">
+                            {bank.bankName}
+                          </p>
+
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                            
+                            <p className="text-slate-500 text-sm">
+                              A/C:{" "}
+                              <span className="text-slate-900 font-mono tracking-wider">
+                                {bank.accountNumber}
+                              </span>
+                            </p>
+
+                            <p className="text-slate-500 text-sm">
+                              IFSC:{" "}
+                              <span className="text-slate-900 font-mono">
+                                {bank.ifscCode}
+                              </span>
+                            </p>
+
+                          </div>
+
+                          {/* HOLDER */}
+                          <p className="text-slate-400 text-xs uppercase tracking-wide mt-2">
+                            Holder: {bank.accountHolderName}
+                          </p>
+                        </div>
+
+                      </div>
+
+                      {/* ACTIONS */}
+                      <div className="flex items-center gap-3">
+                        
+                        <button
+                          onClick={() => handleToggleStatus(bank)}
+                          className={`px-4 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wide shadow-sm transition-all ${
+                            bank.isActive
+                              ? "bg-green-100 text-green-700"
+                              : "bg-slate-200 text-slate-500"
+                          }`}
+                        >
+                          {bank.isActive ? "Active" : "Inactive"}
+                        </button>
+
+                        <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+                        <button
+                          onClick={() => openEditModal(bank)}
+                          className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+                        >
+                          <Edit size={18} />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(bank._id)}
+                          className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+
+                      </div>
+
+                    </div>
+                  ))
+                )}
+
+              </div>
+            </div>
 
               {/* UPI Methods */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-                <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-50">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center shadow-inner">
-                      <Smartphone size={24} className="text-purple-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-slate-900 font-black text-xl tracking-tight">
-                        UPI Management
-                      </h2>
-                      <p className="text-slate-500 text-sm font-medium">
-                        Digital wallet endpoints
-                      </p>
-                    </div>
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+              
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
+                <div className="flex items-center gap-4">
+                  
+                  <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <Smartphone size={24} className="text-purple-600" />
                   </div>
-                </div>
 
-                <div className="p-6 sm:p-8 space-y-4">
-                  {upiMethods.length === 0 ? (
-                    <p className="text-slate-400 text-center py-10 font-bold italic">
-                      No active UPI IDs
+                  <div>
+                    {/* FIXED HEADING */}
+                    <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+                      UPI Management
+                    </h2>
+
+                    <p className="text-slate-500 text-sm font-medium">
+                      Digital wallet endpoints
                     </p>
-                  ) : (
-                    upiMethods.map((upi) => (
-                      <div
-                        key={upi._id}
-                        className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-purple-200 transition-all group"
-                      >
-                        <div className="flex items-center gap-5">
-                          <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
-                            <Smartphone size={28} className="text-purple-500" />
-                          </div>
-                          <div>
-                            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1">
-                              Global UPI Endpoint
-                            </p>
-                            <p className="text-purple-600 text-2xl font-black font-mono tracking-tight">
-                              {upi.upiId}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => handleToggleStatus(upi)}
-                            className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm transition-all ${
-                              upi.isActive
-                                ? "bg-green-100 text-green-700"
-                                : "bg-slate-200 text-slate-500"
-                            }`}
-                          >
-                            {upi.isActive ? "Active" : "Inactive"}
-                          </button>
-                          <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-                          <button
-                            onClick={() => openEditModal(upi)}
-                            className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(upi._id)}
-                            className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+                  </div>
+
                 </div>
               </div>
+
+              {/* Content */}
+              <div className="p-6 sm:p-8 space-y-4">
+
+                {upiMethods.length === 0 ? (
+                  <p className="text-slate-400 text-center py-10 italic">
+                    No active UPI IDs
+                  </p>
+                ) : (
+                  upiMethods.map((upi) => (
+                    <div
+                      key={upi._id}
+                      className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-purple-200 transition-all group"
+                    >
+                      
+                      {/* LEFT */}
+                      <div className="flex items-center gap-5">
+                        
+                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                          <Smartphone size={28} className="text-purple-500" />
+                        </div>
+
+                        <div>
+                          {/* LABEL (TH-like) */}
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                            Global UPI Endpoint
+                          </p>
+
+                          {/* VALUE */}
+                          <p className="text-purple-600 text-xl font-semibold font-mono">
+                            {upi.upiId}
+                          </p>
+                        </div>
+
+                      </div>
+
+                      {/* ACTIONS */}
+                      <div className="flex items-center gap-3">
+                        
+                        <button
+                          onClick={() => handleToggleStatus(upi)}
+                          className={`px-4 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wide shadow-sm transition-all ${
+                            upi.isActive
+                              ? "bg-green-100 text-green-700"
+                              : "bg-slate-200 text-slate-500"
+                          }`}
+                        >
+                          {upi.isActive ? "Active" : "Inactive"}
+                        </button>
+
+                        <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+                        <button
+                          onClick={() => openEditModal(upi)}
+                          className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+                        >
+                          <Edit size={18} />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(upi._id)}
+                          className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+
+                      </div>
+
+                    </div>
+                  ))
+                )}
+
+              </div>
+            </div>
 
               {/* QR Codes */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-                <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-50">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center shadow-inner">
-                      <QrCode size={24} className="text-orange-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-slate-900 font-black text-xl tracking-tight">
-                        QR Gateways
-                      </h2>
-                      <p className="text-slate-500 text-sm font-medium">
-                        Instant scan to pay profiles
-                      </p>
-                    </div>
-                  </div>
-                </div>
+<div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+  
+  {/* Header */}
+  <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
+    <div className="flex items-center gap-4">
+      
+      <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center shadow-inner">
+        <QrCode size={24} className="text-orange-600" />
+      </div>
 
-                <div className="p-6 sm:p-8 space-y-4">
-                  {qrMethods.length === 0 ? (
-                    <p className="text-slate-400 text-center py-10 font-bold italic">
-                      No QR scan methods configured
-                    </p>
-                  ) : (
-                    qrMethods.map((qr) => (
-                      <div
-                        key={qr._id}
-                        className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all group"
-                      >
-                        <div className="flex items-center gap-5">
-                          {qr.qrCodeImage ? (
-                            <div className="relative group/qr">
-                              <img
-                                src={qr.qrCodeImage}
-                                alt="QR Code"
-                                className="w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-md group-hover/qr:scale-110 transition-transform cursor-pointer"
-                              />
-                              <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover/qr:opacity-100 transition-opacity flex items-center justify-center">
-                                <QrCode size={20} className="text-white" />
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
-                              <QrCode size={32} className="text-slate-300" />
-                            </div>
-                          )}
-                          <div>
-                            <p className="text-slate-900 font-black text-lg">
-                              Visual QR Scan
-                            </p>
-                            <p className="text-slate-500 text-sm font-medium">
-                              Direct deposit method via image scan
-                            </p>
-                            <span className="inline-block mt-2 px-2 py-0.5 bg-orange-50 text-orange-600 text-[10px] font-black uppercase tracking-widest rounded-md border border-orange-100">
-                              Instant Verification
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => handleToggleStatus(qr)}
-                            className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm transition-all ${
-                              qr.isActive
-                                ? "bg-green-100 text-green-700"
-                                : "bg-slate-200 text-slate-500"
-                            }`}
-                          >
-                            {qr.isActive ? "Active" : "Inactive"}
-                          </button>
-                          <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-                          <button
-                            onClick={() => openEditModal(qr)}
-                            className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(qr._id)}
-                            className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+      <div>
+        {/* FIXED HEADING */}
+        <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+          QR Gateways
+        </h2>
+
+        <p className="text-slate-500 text-sm font-medium">
+          Instant scan to pay profiles
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  {/* Content */}
+  <div className="p-6 sm:p-8 space-y-4">
+
+    {qrMethods.length === 0 ? (
+      <p className="text-slate-400 text-center py-10 italic">
+        No QR scan methods configured
+      </p>
+    ) : (
+      qrMethods.map((qr) => (
+        <div
+          key={qr._id}
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all group"
+        >
+          
+          {/* LEFT */}
+          <div className="flex items-center gap-5">
+
+            {qr.qrCodeImage ? (
+              <div className="relative group/qr">
+                <img
+                  src={qr.qrCodeImage}
+                  alt="QR Code"
+                  className="w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-md group-hover/qr:scale-110 transition-transform cursor-pointer"
+                />
+                <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover/qr:opacity-100 transition-opacity flex items-center justify-center">
+                  <QrCode size={20} className="text-white" />
                 </div>
               </div>
+            ) : (
+              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
+                <QrCode size={32} className="text-slate-300" />
+              </div>
+            )}
+
+            <div>
+              {/* TITLE */}
+              <p className="text-slate-900 font-semibold text-lg">
+                Visual QR Scan
+              </p>
+
+              {/* SUBTEXT */}
+              <p className="text-slate-500 text-sm">
+                Direct deposit method via image scan
+              </p>
+
+              {/* BADGE */}
+              <span className="inline-block mt-2 px-2 py-0.5 bg-orange-50 text-orange-600 text-xs font-semibold uppercase tracking-wide rounded-md border border-orange-100">
+                Instant Verification
+              </span>
+            </div>
+
+          </div>
+
+          {/* ACTIONS */}
+          <div className="flex items-center gap-3">
+            
+            <button
+              onClick={() => handleToggleStatus(qr)}
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wide shadow-sm transition-all ${
+                qr.isActive
+                  ? "bg-green-100 text-green-700"
+                  : "bg-slate-200 text-slate-500"
+              }`}
+            >
+              {qr.isActive ? "Active" : "Inactive"}
+            </button>
+
+            <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+            <button
+              onClick={() => openEditModal(qr)}
+              className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+            >
+              <Edit size={18} />
+            </button>
+
+            <button
+              onClick={() => handleDelete(qr._id)}
+              className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+            >
+              <Trash2 size={18} />
+            </button>
+
+          </div>
+
+        </div>
+      ))
+    )}
+
+  </div>
+</div>
 
               {/* Currency Markups Section */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-50">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center shadow-inner">
-                      <Globe size={24} className="text-green-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-slate-900 font-black text-xl tracking-tight">
-                        Global Forex Rates
-                      </h2>
-                      <p className="text-slate-500 text-sm font-medium">
-                        Manage currency conversions and profit margins
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={addAllCurrencies}
-                      className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all font-bold text-xs uppercase tracking-widest"
-                    >
-                      <Globe size={14} />
-                      Add All
-                    </button>
-                    <button
-                      onClick={fetchLiveRates}
-                      className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all font-bold text-xs uppercase tracking-widest"
-                    >
-                      <RefreshCw size={14} />
-                      Refetch Live
-                    </button>
-                    <button
-                      onClick={() => {
-                        resetCurrencyForm();
-                        setEditingCurrency(null);
-                        setShowCurrencyModal(true);
-                      }}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-100 font-bold text-xs uppercase tracking-widest"
-                    >
-                      <Plus size={14} />
-                      Add Custom
-                    </button>
-                  </div>
-                </div>
-                <div className="p-6 sm:p-8 space-y-4">
-                  {currencyMarkups.length === 0 ? (
-                    <div className="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                      <Globe
-                        size={48}
-                        className="text-slate-300 mx-auto mb-4"
-                      />
-                      <p className="text-slate-500 font-bold italic mb-6">
-                        No active currency configs found
-                      </p>
-                      <button
-                        onClick={addAllCurrencies}
-                        className="px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 font-black text-xs uppercase tracking-widest transition-all"
-                      >
-                        Load Standard Presets
-                      </button>
-                    </div>
-                  ) : (
-                    currencyMarkups.map((curr) => (
-                      <div
-                        key={curr._id}
-                        className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-green-200 transition-all group"
-                      >
-                        <div className="flex items-center gap-5">
-                          <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl font-black text-slate-900 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
-                            {curr.symbol}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-3">
-                              <p className="text-slate-900 font-black text-xl tracking-tight">
-                                {curr.currency}
-                              </p>
-                              <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-black uppercase tracking-widest rounded">
-                                Forex Ready
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm font-bold">
-                              <p className="text-slate-500">
-                                Live Rate:{" "}
-                                <span className="text-slate-900 font-mono">
-                                  1 USD = {curr.symbol}
-                                  {curr.rateToUSD?.toFixed(2)}
-                                </span>
-                              </p>
-                              <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
-                              <p className="text-slate-500">
-                                Markup:{" "}
-                                <span className="text-blue-600">
-                                  +{curr.markup}%
-                                </span>
-                              </p>
-                            </div>
-                            <p className="text-green-600 text-xs font-black uppercase tracking-widest mt-2 flex items-center gap-1">
-                              <Check size={12} /> Final Rate: 1 USD ={" "}
-                              {curr.symbol}
-                              {(
-                                (curr.rateToUSD || 0) *
-                                (1 + (curr.markup || 0) / 100)
-                              ).toFixed(2)}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => updateLiveRate(curr.currency)}
-                            className="p-3 bg-white border border-slate-200 hover:border-purple-400 rounded-xl text-slate-400 hover:text-purple-600 transition-all shadow-sm"
-                            title="Sync Live Rate"
-                          >
-                            <RefreshCw size={18} />
-                          </button>
-                          <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-                          <button
-                            onClick={() => openEditCurrencyModal(curr)}
-                            className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCurrency(curr._id)}
-                            className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
+<div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+  
+  {/* Header */}
+  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-100">
+    
+    <div className="flex items-center gap-4">
+      <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center shadow-inner">
+        <Globe size={24} className="text-green-600" />
+      </div>
+
+      <div>
+        {/* FIXED HEADING */}
+        <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+          Global Forex Rates
+        </h2>
+
+        <p className="text-slate-500 text-sm font-medium">
+          Manage currency conversions and profit margins
+        </p>
+      </div>
+    </div>
+
+    {/* ACTION BUTTONS */}
+    <div className="flex flex-wrap gap-2">
+
+      <button
+        onClick={addAllCurrencies}
+        className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all font-semibold text-xs uppercase tracking-wide"
+      >
+        <Globe size={14} />
+        Add All
+      </button>
+
+      <button
+        onClick={fetchLiveRates}
+        className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all font-semibold text-xs uppercase tracking-wide"
+      >
+        <RefreshCw size={14} />
+        Refetch Live
+      </button>
+
+      <button
+        onClick={() => {
+          resetCurrencyForm();
+          setEditingCurrency(null);
+          setShowCurrencyModal(true);
+        }}
+        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-100 font-semibold text-xs uppercase tracking-wide"
+      >
+        <Plus size={14} />
+        Add Custom
+      </button>
+
+    </div>
+  </div>
+
+  {/* Content */}
+  <div className="p-6 sm:p-8 space-y-4">
+
+    {currencyMarkups.length === 0 ? (
+      <div className="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+        <Globe size={48} className="text-slate-300 mx-auto mb-4" />
+
+        <p className="text-slate-500 font-semibold italic mb-6">
+          No active currency configs found
+        </p>
+
+        <button
+          onClick={addAllCurrencies}
+          className="px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 font-semibold text-xs uppercase tracking-wide transition-all"
+        >
+          Load Standard Presets
+        </button>
+      </div>
+    ) : (
+      currencyMarkups.map((curr) => (
+        <div
+          key={curr._id}
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-green-200 transition-all group"
+        >
+          
+          {/* LEFT */}
+          <div className="flex items-center gap-5">
+
+            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-2xl font-semibold text-slate-900 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+              {curr.symbol}
+            </div>
+
+            <div>
+              {/* TITLE */}
+              <div className="flex items-center gap-3">
+                <p className="text-slate-900 font-semibold text-lg">
+                  {curr.currency}
+                </p>
+
+                <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold uppercase tracking-wide rounded">
+                  Forex Ready
+                </span>
               </div>
+
+              {/* DETAILS */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm">
+
+                <p className="text-slate-500">
+                  Live Rate:{" "}
+                  <span className="text-slate-900 font-mono">
+                    1 USD = {curr.symbol}
+                    {curr.rateToUSD?.toFixed(2)}
+                  </span>
+                </p>
+
+                <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
+
+                <p className="text-slate-500">
+                  Markup:{" "}
+                  <span className="text-blue-600 font-medium">
+                    +{curr.markup}%
+                  </span>
+                </p>
+
+              </div>
+
+              {/* FINAL RATE */}
+              <p className="text-green-600 text-xs font-semibold uppercase tracking-wide mt-2 flex items-center gap-1">
+                <Check size={12} />
+                Final Rate: 1 USD = {curr.symbol}
+                {(
+                  (curr.rateToUSD || 0) *
+                  (1 + (curr.markup || 0) / 100)
+                ).toFixed(2)}
+              </p>
+
+            </div>
+          </div>
+
+          {/* ACTIONS */}
+          <div className="flex items-center gap-3">
+
+            <button
+              onClick={() => updateLiveRate(curr.currency)}
+              className="p-3 bg-white border border-slate-200 hover:border-purple-400 rounded-xl text-slate-400 hover:text-purple-600 transition-all shadow-sm"
+              title="Sync Live Rate"
+            >
+              <RefreshCw size={18} />
+            </button>
+
+            <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+            <button
+              onClick={() => openEditCurrencyModal(curr)}
+              className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+            >
+              <Edit size={18} />
+            </button>
+
+            <button
+              onClick={() => handleDeleteCurrency(curr._id)}
+              className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+            >
+              <Trash2 size={18} />
+            </button>
+
+          </div>
+
+        </div>
+      ))
+    )}
+
+  </div>
+</div>
             </>
           )}
         </>

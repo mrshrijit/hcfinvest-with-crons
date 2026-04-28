@@ -232,7 +232,7 @@ const AdminEmailLogs = () => {
             { label: 'Pending', value: stats.pending || 0, icon: Clock3, tone: 'text-yellow-600' },
             { label: 'Failed', value: stats.failed || 0, icon: AlertTriangle, tone: 'text-red-600' }
           ].map(card => (
-            <div key={card.label} style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-xl border p-5 shadow-sm">
+            <div key={card.label} style={{ backgroundColor: modeColors.bgCard, borderColor: modeColors.border }} className="rounded-xl border p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p style={{ color: modeColors.textSecondary }} className="text-sm font-medium">{card.label}</p>

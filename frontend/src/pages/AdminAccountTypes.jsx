@@ -235,13 +235,18 @@ const AdminAccountTypes = () => {
                       <p className="text-slate-400 text-[9px] font-bold uppercase tracking-wider mb-1">Commission</p>
                       <p className="text-slate-900 font-bold text-sm leading-none">{type.commission > 0 ? `$${type.commission}` : '0'}</p>
                     </div>
-                    <div className="bg-slate-900 rounded-xl p-3 col-span-2 shadow-sm flex items-center justify-between">
-                      <p className="text-slate-400 text-[9px] font-bold uppercase tracking-wider">
+                    <div className="bg-white rounded-xl p-3 col-span-2 border border-slate-200 shadow-sm flex items-center justify-between">
+                      
+                      {/* LABEL */}
+                      <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide">
                         {type.isDemo ? 'Virtual Balance' : 'Exposure Limit'}
                       </p>
-                      <p className="text-white font-bold text-sm leading-none">
+
+                      {/* VALUE */}
+                      <p className="text-slate-900 font-semibold text-sm leading-none">
                         ${(type.isDemo ? type.demoBalance : type.exposureLimit || 0).toLocaleString()}
                       </p>
+
                     </div>
                   </div>
 

@@ -95,7 +95,7 @@ const AdminEarnings = () => {
   }
 
   const StatCard = ({ title, value, subtitle, icon: Icon, color }) => (
-    <div style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2rem] p-6 border shadow-sm group hover:shadow-xl transition-all">
+    <div style={{ backgroundColor: modeColors.bgCard, borderColor: modeColors.border }} className="rounded-[2rem] p-6 border shadow-sm group hover:shadow-xl transition-all">
       <div className="flex items-center justify-between mb-4">
         <div className={`w-12 h-12 bg-${color}-500/10 rounded-2xl flex items-center justify-center border border-${color}-500/20 shadow-sm group-hover:scale-110 transition-transform`}>
           <Icon size={24} className={`text-${color}-600`} />
@@ -121,7 +121,7 @@ const AdminEarnings = () => {
         <div className="flex items-center gap-4">
           <div className="w-1.5 h-8 bg-green-500 rounded-full" />
           <div>
-            <h2 style={{ color: modeColors.text }} className="font-black text-2xl tracking-tight">Earnings Portfolio</h2>
+            <h2 style={{ color: modeColors.text }} className="font-semibold text-xl tracking-tight">Earnings Portfolio</h2>
             <p style={{ color: modeColors.textSecondary }} className="text-sm font-medium opacity-60">Real-time revenue settlement protocols</p>
           </div>
         </div>
@@ -238,28 +238,75 @@ const AdminEarnings = () => {
                 ]
               }
             ].map((card, idx) => (
-              <div key={idx} style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2.5rem] border p-8 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className={`w-12 h-12 bg-${card.color}-500/10 rounded-2xl flex items-center justify-center border border-${card.color}-500/20 group-hover:rotate-12 transition-transform`}>
-                    <card.icon size={24} className={`text-${card.color}-600`} />
-                  </div>
-                  <h3 style={{ color: modeColors.text }} className="font-black text-xl tracking-tight">{card.title}</h3>
-                </div>
-                
-                <div className="space-y-4">
-                  {card.data.map((item, i) => (
-                    <div key={i} className={`flex justify-between items-center ${item.highlight ? 'pt-4 border-t' : ''}`} style={{ borderTopColor: item.highlight ? modeColors.border : 'transparent' }}>
-                      <span style={{ color: modeColors.textSecondary }} className={`text-xs font-black uppercase tracking-widest opacity-60 ${item.highlight ? 'opacity-100 italic' : ''}`}>{item.label}</span>
-                      <span 
-                        style={{ color: item.highlight ? (card.color === 'green' ? '#10B981' : card.color === 'blue' ? '#3B82F6' : '#8B5CF6') : modeColors.text }} 
-                        className={`font-mono font-black ${item.highlight ? 'text-lg' : 'text-sm'}`}
-                      >
-                        {card.isVolume ? (item.value || 0).toFixed(2) : formatCurrency(item.value)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+<div
+  key={idx}
+  style={{ backgroundColor: modeColors.bgCard, borderColor: modeColors.border }}
+  className="rounded-[2.5rem] border p-8 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group"
+>
+  {/* Header */}
+  <div className="flex items-center gap-4 mb-6">
+    
+    <div
+      className={`w-12 h-12 bg-${card.color}-500/10 rounded-2xl flex items-center justify-center border border-${card.color}-500/20 group-hover:rotate-12 transition-transform`}
+    >
+      <card.icon size={24} className={`text-${card.color}-600`} />
+    </div>
+
+    {/* FIXED TITLE */}
+    <h3
+      style={{ color: modeColors.text }}
+      className="font-semibold text-xl tracking-tight"
+    >
+      {card.title}
+    </h3>
+
+  </div>
+
+  {/* Content */}
+  <div className="space-y-4">
+    {card.data.map((item, i) => (
+      <div
+        key={i}
+        className={`flex justify-between items-center ${
+          item.highlight ? "pt-4 border-t" : ""
+        }`}
+        style={{
+          borderTopColor: item.highlight ? modeColors.border : "transparent",
+        }}
+      >
+        {/* LABEL */}
+        <span
+          style={{ color: modeColors.textSecondary }}
+          className={`text-xs font-semibold uppercase tracking-wide opacity-70 ${
+            item.highlight ? "opacity-100 italic" : ""
+          }`}
+        >
+          {item.label}
+        </span>
+
+        {/* VALUE */}
+        <span
+          style={{
+            color: item.highlight
+              ? card.color === "green"
+                ? "#10B981"
+                : card.color === "blue"
+                ? "#3B82F6"
+                : "#8B5CF6"
+              : modeColors.text,
+          }}
+          className={`font-mono font-semibold ${
+            item.highlight ? "text-lg" : "text-sm"
+          }`}
+        >
+          {card.isVolume
+            ? (item.value || 0).toFixed(2)
+            : formatCurrency(item.value)}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
             ))}
           </div>
 
@@ -274,7 +321,7 @@ const AdminEarnings = () => {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 style={{ 
-                  backgroundColor: activeTab === tab.id ? '#3B82F6' : modeColors.card,
+                  backgroundColor: activeTab === tab.id ? '#3B82F6' : modeColors.bgCard,
                   color: activeTab === tab.id ? '#FFFFFF' : modeColors.text,
                   borderColor: activeTab === tab.id ? '#3B82F6' : modeColors.border,
                 }}

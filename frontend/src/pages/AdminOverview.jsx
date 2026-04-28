@@ -190,7 +190,7 @@ const AdminOverview = () => {
             </div>
 
             {/* Quick Helper */}
-            <div className="bg-slate-900 rounded-3xl p-8 text-white relative overflow-hidden">
+            {/* <div className="bg-slate-900 rounded-3xl p-8 text-white relative overflow-hidden">
               <div className="relative z-10">
                 <AlertCircle className="text-blue-400 w-8 h-8 mb-4" />
                 <h4 className="text-xl font-bold mb-2">Platform Pulse</h4>
@@ -199,7 +199,7 @@ const AdminOverview = () => {
                 </p>
               </div>
               <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-blue-500/20 rounded-full blur-3xl" />
-            </div>
+            </div> */}
           </div>
 
           {/* Recent Registrations Table */}
