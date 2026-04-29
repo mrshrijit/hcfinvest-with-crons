@@ -8,6 +8,8 @@ import profileRoutes from './profile.js';
 import watchlistRoutes from './watchlist.js';
 import analyticsRoutes from './analytics.js';
 import copyRoutes from './copy.js';
+import supportRoutes from './support.js';
+import ibRoutes from './ib.js';
 
 const router = express.Router();
 
@@ -21,5 +23,7 @@ router.use('/profile', profileRoutes);
 router.use('/market/watchlist', watchlistRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/copy', copyRoutes);
+router.use('/support', supportRoutes);
+router.use('/ib', ibRoutes);
 
 export default router;
