@@ -8,6 +8,15 @@ import EmailOTP from "../models/EmailOTP.js";
 import emailService from "../services/emailService.js";
 import crypto from "crypto";
 import ibService from "../modules/ib/services/ibService.js";
+import FailedLogin from "../models/FailedLogin.js";
+
+import Notification from "../models/Notification.js";
+import LoginHistory from "../models/LoginHistory.js";
+import geoip from "geoip-lite";
+
+import axios from "axios";
+
+import { UAParser } from "ua-parser-js";
 
 const router = express.Router();
 
@@ -30,22 +39,22 @@ const generateToken = (userId) => {
   );
 };
 
-import * as authController from '../controllers/authController.js';
+import * as authController from "../controllers/authController.js";
 
 // 🔹 1. SEND EMAIL OTP
-router.post('/signup/send-otp', authController.sendEmailOtp);
+router.post("/signup/send-otp", authController.sendEmailOtp);
 
 // 🔹 2. VERIFY EMAIL OTP
-router.post('/signup/verify-otp', authController.verifyEmailOtp);
+router.post("/signup/verify-otp", authController.verifyEmailOtp);
 
 // 🔹 3. SEND MOBILE OTP (ONLY INDIA)
-router.post('/signup/send-mobile-otp', authController.sendMobileOtp);
+router.post("/signup/send-mobile-otp", authController.sendMobileOtp);
 
 // 🔹 4. VERIFY MOBILE OTP
-router.post('/signup/verify-mobile-otp', authController.verifyMobileOtp);
+router.post("/signup/verify-mobile-otp", authController.verifyMobileOtp);
 
 // 🔹 5. FINAL SIGNUP (ONLY USER CREATION)
-router.post('/signup', authController.signup);
+router.post("/signup", authController.signup);
 
 // POST /api/auth/signup
 router.post("/signup", async (req, res) => {
@@ -153,7 +162,7 @@ router.post("/signup", async (req, res) => {
         assignedAdmin,
         adminUrlSlug,
 
-        uniqueUserId: user.uniqueUserId 
+        uniqueUserId: user.uniqueUserId,
       },
       token,
     });
@@ -361,8 +370,164 @@ router.post("/login", async (req, res) => {
 
     // Check password
     const isMatch = await user.comparePassword(password);
+
     if (!isMatch) {
+      // ===============================
+      // 🔴 TRACK FAILED ATTEMPTS
+      // ===============================
+      let failed = await FailedLogin.findOne({ userId: user._id });
+
+      if (!failed) {
+        failed = await FailedLogin.create({
+          userId: user._id,
+          attempts: 1,
+          ip: req.ip,
+          lastAttemptAt: new Date(),
+        });
+      } else {
+        // ⏳ Reset after 15 minutes (cooldown)
+        const diff = Date.now() - new Date(failed.lastAttemptAt).getTime();
+
+        if (diff > 15 * 60 * 1000) {
+          failed.attempts = 1;
+        } else {
+          failed.attempts += 1;
+        }
+
+        failed.lastAttemptAt = new Date();
+        failed.ip = req.ip;
+
+        await failed.save();
+      }
+
+      // ===============================
+      // 🚨 THRESHOLD CHECK
+      // ===============================
+      if (failed.attempts === 3) {
+        const notification = await Notification.create({
+          userId: user._id,
+          title: "Multiple Failed Login Attempts",
+          message: `There were 3 failed login attempts on your account.`,
+          type: "SECURITY",
+          meta: {
+            ip: req.ip,
+            attempts: failed.attempts,
+          },
+        });
+
+        // ⚡ SOCKET EMIT
+        try {
+          const io = req.app.get("io");
+          if (io) {
+            io.to(user._id.toString()).emit("newNotification", notification);
+          }
+        } catch (err) {
+          console.error("Socket emit error:", err.message);
+        }
+
+        console.log("🚨 Failed login attempts alert:", user.email);
+      }
+
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    await FailedLogin.deleteOne({ userId: user._id });
+
+    // =====================================
+    // 🔐 DEVICE + LOCATION DETECTION
+    // =====================================
+    const rawIp =
+      req.headers["x-forwarded-for"]?.split(",")[0] ||
+      req.headers["x-real-ip"] ||
+      req.socket?.remoteAddress ||
+      "";
+
+    const ip = rawIp.replace("::ffff:", "");
+
+    const userAgent = req.headers["user-agent"] || "";
+
+    const parser = new UAParser(userAgent);
+
+    const browser = parser.getBrowser().name || "Unknown";
+    const os = parser.getOS().name || "Unknown";
+    const deviceType = parser.getDevice().type || "desktop";
+
+    // ✅ Strong device identity
+    const deviceKey = `${browser}-${os}-${deviceType}-${userAgent.slice(0, 50)}`;
+    const deviceInfo = `${browser} on ${os} (${deviceType})`;
+
+    // 🌍 GEO LOCATION (REAL API)
+    let location = "Unknown";
+
+    try {
+      const response = await axios.get(`https://ipapi.co/${ip}/json/`);
+
+      const data = response.data;
+
+      if (data && !data.error) {
+        const parts = [data.city, data.region, data.country_name].filter(
+          Boolean,
+        );
+
+        if (parts.length > 0) {
+          location = parts.join(", ");
+        }
+      }
+    } catch (err) {
+      console.error("Geo API error:", err.message);
+    }
+
+    // =====================================
+    // 🔍 CHECK IF NEW DEVICE LOGIN
+    // =====================================
+    const existingLogin = await LoginHistory.findOne({
+      userId: user._id,
+      device: deviceKey,
+    });
+
+    const isNewLogin = !existingLogin;
+
+    // =====================================
+    // 💾 SAVE LOGIN HISTORY (UPSERT STYLE)
+    // =====================================
+    if (!existingLogin) {
+      await LoginHistory.create({
+        userId: user._id,
+        ip,
+        userAgent,
+        device: deviceKey,
+        location,
+      });
+    } else {
+      // Update last login info instead of duplicating
+      existingLogin.ip = ip;
+      existingLogin.location = location;
+      existingLogin.createdAt = new Date();
+      await existingLogin.save();
+    }
+
+    // =====================================
+    // 🚨 CREATE NOTIFICATION (ONLY ON NEW DEVICE)
+    // =====================================
+    if (isNewLogin) {
+      const savedNotification = await Notification.create({
+        userId: user._id,
+        title: "New Login Detected",
+        message: `New login from ${deviceInfo} in ${location}`,
+        type: "SECURITY",
+        meta: { ip, device: deviceInfo, location },
+      });
+
+      try {
+        const io = req.app.get("io");
+        if (io) {
+          io.to(user._id.toString()).emit("newNotification", savedNotification);
+        }
+      } catch (err) {
+        console.error("Socket emit error:", err.message);
+      }
+
+      console.log("🚨 New login detected:", user.email);
     }
 
     // Generate token
@@ -789,9 +954,37 @@ router.post("/change-password", async (req, res) => {
     }
 
     // Update password
+    // Update password
     user.password = newPassword;
     user.passwordChangedAt = new Date();
     await user.save();
+
+    // =====================================
+    // 🔔 CREATE NOTIFICATION
+    // =====================================
+    const notification = await Notification.create({
+      userId: user._id,
+      title: "Password Changed",
+      message:
+        "Your password was changed successfully. If this wasn't you, contact support immediately.",
+      type: "SECURITY",
+      meta: {
+        time: new Date(),
+      },
+    });
+
+    // =====================================
+    // ⚡ REALTIME SOCKET EMIT
+    // =====================================
+    try {
+      const io = req.app.get("io");
+
+      if (io) {
+        io.to(user._id.toString()).emit("newNotification", notification);
+      }
+    } catch (err) {
+      console.error("Socket emit error:", err.message);
+    }
 
     res.json({ success: true, message: "Password changed successfully" });
   } catch (error) {

@@ -28,7 +28,8 @@ const notificationSchema = new mongoose.Schema({
       'WITHDRAWAL',
       'ACCOUNT',
       'ADMIN',
-      'SYSTEM'
+      'SYSTEM',
+      'SECURITY',
     ],
     default: 'SYSTEM'
   },
