@@ -164,7 +164,7 @@ const AdminAccountTypes = () => {
             resetForm()
             setShowModal(true)
           }}
-          className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95 group"
+          className="flex items-center gap-2 bg-blue-500 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95 group"
         >
           <Plus size={18} className="group-hover:rotate-90 transition-transform" /> Add Account Type
         </button>
@@ -433,7 +433,7 @@ const AdminAccountTypes = () => {
               </button>
               <button
                 onClick={handleSubmit}
-                className="flex-1 py-3.5 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-blue-600 shadow-xl shadow-slate-200 transition-all active:scale-95"
+                className="flex-1 py-3.5 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-600 shadow-xl shadow-slate-200 transition-all active:scale-95"
               >
                 {editingType ? 'Save Changes' : 'Create Profile'}
               </button>

@@ -397,10 +397,10 @@ const AdminOxapay = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center">
-              <Bitcoin className="text-orange-500" size={24} />
+              <Bitcoin className="text-blue-500" size={24} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 font-black tracking-tight">Oxapay Gateway</h1>
+              <h1 className="text-xl font-semibold text-slate-900 font-black tracking-tight">Oxapay Gateway</h1>
               <p className="text-slate-500 text-sm">Configure crypto deposits and manual/automated payouts</p>
             </div>
           </div>
@@ -427,7 +427,7 @@ const AdminOxapay = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-slate-50 rounded-lg text-slate-500"><DollarSign size={18} /></div>
+              <div className="p-2 bg-blue-50 rounded-lg text-blue-500"><DollarSign size={18} /></div>
               <span className="text-slate-500 text-[10px] font-black uppercase tracking-tight">Lifetime Vol.</span>
             </div>
             <p className="text-2xl font-black text-slate-900">${stats.totalDeposits?.totalAmount?.toLocaleString() || '0.00'}</p>
@@ -436,7 +436,7 @@ const AdminOxapay = () => {
 
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-orange-50 rounded-lg text-orange-600"><Clock size={18} /></div>
+              <div className="p-2 bg-blue-50 rounded-lg text-blue-600"><Clock size={18} /></div>
               <span className="text-slate-500 text-[10px] font-black uppercase tracking-tight">Today</span>
             </div>
             <p className="text-2xl font-black text-slate-900">${stats.todayDeposits?.totalAmount?.toLocaleString() || '0.00'}</p>
@@ -454,7 +454,7 @@ const AdminOxapay = () => {
 
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-purple-50 rounded-lg text-purple-600"><CheckCircle size={18} /></div>
+              <div className="p-2 bg-blue-50 rounded-lg text-blue-600"><CheckCircle size={18} /></div>
               <span className="text-slate-500 text-[10px] font-black uppercase tracking-tight">Withdrawal Queue</span>
             </div>
             <p className="text-2xl font-black text-slate-900">{pendingWithdrawals}</p>
@@ -491,7 +491,7 @@ const AdminOxapay = () => {
               
               {/* General Settings */}
               <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-8">
-                <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                   <Shield size={20} className="text-slate-400" />
                   Gateway Intelligence
                 </h3>
@@ -551,7 +551,7 @@ const AdminOxapay = () => {
               {/* Fee & API Status */}
               <div className="space-y-8">
                 <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
-                  <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                     <DollarSign size={20} className="text-slate-400" />
                     Fee Infrastructure
                   </h3>
@@ -580,7 +580,7 @@ const AdminOxapay = () => {
                 </div>
 
                 <div className="bg-slate-900 rounded-3xl p-8 text-white space-y-6">
-                   <h3 className="text-lg font-black flex items-center gap-2 text-slate-100">
+                   <h3 className="text-lg font-semibold flex items-center gap-2 text-slate-100">
                     <Shield size={20} className="text-slate-500" />
                     Backend System
                   </h3>
@@ -605,7 +605,7 @@ const AdminOxapay = () => {
               <button
                 onClick={handleSaveConfig}
                 disabled={saving}
-                className="px-8 py-4 bg-slate-900 text-white font-black rounded-2xl shadow-xl shadow-slate-900/20 hover:scale-[1.02] active:scale-95 transition-all text-sm flex items-center gap-3 disabled:opacity-50"
+                className="px-8 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-sm flex items-center gap-3 disabled:opacity-50"
               >
                 {saving ? <RefreshCw className="animate-spin" size={18} /> : <Save size={18} />}
                 {saving ? 'Saving...' : 'Save Configuration'}
@@ -618,7 +618,7 @@ const AdminOxapay = () => {
         {activeTab === 'transactions' && (
           <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h3 className="font-black text-slate-900">Transaction History</h3>
+              <h3 className="font-semibold text-slate-900">Transaction History</h3>
               <div className="flex gap-2">
                 <select 
                   value={txFilter} 
@@ -708,7 +708,7 @@ const AdminOxapay = () => {
         {activeTab === 'withdrawals' && (
           <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="p-6 border-b border-slate-100">
-              <h3 className="font-black text-slate-900 text-lg">Withdrawal Verification Queue</h3>
+              <h3 className="font-semibold text-slate-900 text-lg">Withdrawal Verification Queue</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -768,12 +768,12 @@ const AdminOxapay = () => {
             <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                 <div>
-                  <h3 className="text-xl font-black text-slate-900">Direct Crypto Payout</h3>
+                  <h3 className="text-xl font-semibold text-slate-900">Direct Crypto Payout</h3>
                   <p className="text-slate-500 text-xs font-medium">Instantly send funds from master wallet to any client address</p>
                 </div>
                 <button 
                   onClick={() => setShowPayoutModal(true)}
-                  className="px-6 py-3 bg-slate-900 text-white font-black rounded-2xl flex items-center gap-2 hover:scale-[1.02] active:scale-95 transition-all text-sm shadow-xl shadow-slate-900/10"
+                  className="px-6 py-3 bg-blue-600 text-white font-black rounded-2xl flex items-center gap-2 hover:scale-[1.02] active:scale-95 transition-all text-sm shadow-xl shadow-slate-900/10"
                 >
                   <ArrowUpRight size={18} />
                   Initiate New Payout
@@ -823,7 +823,7 @@ const AdminOxapay = () => {
           <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-8 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-black text-slate-900">Direct Payout Auth</h3>
+                <h3 className="text-xl font-semibold text-slate-900">Direct Payout Auth</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Authorized Admins Only</p>
               </div>
               <button onClick={() => setShowPayoutModal(false)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors">
@@ -915,7 +915,7 @@ const AdminOxapay = () => {
                 <button 
                   onClick={handleCreatePayout}
                   disabled={payoutLoading}
-                  className="flex-[2] py-4 bg-slate-900 text-white font-black rounded-2xl shadow-xl shadow-slate-900/20 hover:scale-[1.02] active:scale-95 transition-all text-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-[2] py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-sm disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {payoutLoading ? <RefreshCw className="animate-spin" size={18} /> : <CheckCircle size={18} />}
                   {payoutLoading ? 'Relaying...' : 'Confirm Payout'}

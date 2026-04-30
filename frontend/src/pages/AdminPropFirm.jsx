@@ -285,9 +285,9 @@ const AdminPropFirm = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
           { title: 'Goal Types', value: stats.totalChallenges || challenges.length, subtitle: 'Challenge benchmarks', icon: Target, color: 'blue' },
-          { title: 'Total Accounts', value: stats.totalAccounts || 0, subtitle: 'Active participants', icon: Users, color: 'indigo' },
-          { title: 'Passed Accounts', value: stats.passedAccounts || 0, subtitle: 'Qualified traders', icon: CheckCircle, color: 'green' },
-          { title: 'Failed Accounts', value: stats.failedAccounts || 0, subtitle: 'Drawdown limit breaches', icon: XCircle, color: 'red' }
+          { title: 'Total Accounts', value: stats.totalAccounts || 0, subtitle: 'Active participants', icon: Users, color: 'blue' },
+          { title: 'Passed Accounts', value: stats.passedAccounts || 0, subtitle: 'Qualified traders', icon: CheckCircle, color: 'blue' },
+          { title: 'Failed Accounts', value: stats.failedAccounts || 0, subtitle: 'Drawdown limit breaches', icon: XCircle, color: 'blue' }
         ].map((stat, idx) => (
           <div key={idx} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden group">
             <div className="flex items-center gap-4 mb-4">
@@ -827,7 +827,7 @@ const AdminPropFirm = () => {
               </button>
               <button
                 onClick={saveChallenge}
-                className="flex-[2] py-3.5 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95"
+                className="flex-[2] py-3.5 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-600 shadow-lg shadow-slate-200 transition-all active:scale-95"
               >
                 {editingChallenge ? 'Save Changes' : 'Initialize Challenge'}
               </button>

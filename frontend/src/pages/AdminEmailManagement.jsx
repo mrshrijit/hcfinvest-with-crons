@@ -152,11 +152,11 @@ const AdminEmailManagement = () => {
         {/* We can remove the redundant header if AdminLayout handles it, but let's keep the icon sync */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-orange-500/20">
-              <Mail size={24} className="text-orange-500" />
+            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-blue-500/20">
+              <Mail size={24} className="text-blue-500" />
             </div>
             <div>
-              <h1 style={{ color: modeColors.text }} className="text-xl font-bold">Manager</h1>
+              <h1 style={{ color: modeColors.text }} className="text-xl font-semibold">Manager</h1>
               <p style={{ color: modeColors.textSecondary }} className="text-sm">Broadcast and direct user communication</p>
             </div>
           </div>
@@ -180,9 +180,9 @@ const AdminEmailManagement = () => {
           <button
             onClick={() => setActiveTab('send')}
             style={{ 
-              backgroundColor: activeTab === 'send' ? '#F97316' : modeColors.card,
+              backgroundColor: activeTab === 'send' ? '#2563EB' : modeColors.card,
               color: activeTab === 'send' ? '#FFFFFF' : modeColors.textSecondary,
-              borderColor: activeTab === 'send' ? '#F97316' : modeColors.border
+              borderColor: activeTab === 'send' ? '#2563EB' : modeColors.border
             }}
             className="px-5 py-2.5 rounded-xl font-bold transition-all text-sm sm:text-base flex items-center gap-2 border shadow-sm active:scale-[0.98]"
           >
@@ -192,9 +192,9 @@ const AdminEmailManagement = () => {
           <button
             onClick={() => setActiveTab('templates')}
             style={{ 
-              backgroundColor: activeTab === 'templates' ? '#F97316' : modeColors.card,
+              backgroundColor: activeTab === 'templates' ? '#2563EB' : modeColors.bgCard,
               color: activeTab === 'templates' ? '#FFFFFF' : modeColors.textSecondary,
-              borderColor: activeTab === 'templates' ? '#F97316' : modeColors.border
+              borderColor: activeTab === 'templates' ? '#2563EB' : modeColors.border
             }}
             className="px-5 py-2.5 rounded-xl font-bold transition-all text-sm sm:text-base flex items-center gap-2 border shadow-sm active:scale-[0.98]"
           >
@@ -204,9 +204,9 @@ const AdminEmailManagement = () => {
           <button
             onClick={() => setActiveTab('logs')}
             style={{ 
-              backgroundColor: activeTab === 'logs' ? '#F97316' : modeColors.card,
+              backgroundColor: activeTab === 'logs' ? '#2563EB' : modeColors.card,
               color: activeTab === 'logs' ? '#FFFFFF' : modeColors.textSecondary,
-              borderColor: activeTab === 'logs' ? '#F97316' : modeColors.border
+              borderColor: activeTab === 'logs' ? '#2563EB' : modeColors.border
             }}
             className="px-5 py-2.5 rounded-xl font-bold transition-all text-sm sm:text-base flex items-center gap-2 border shadow-sm active:scale-[0.98]"
           >
@@ -221,7 +221,7 @@ const AdminEmailManagement = () => {
             {/* Select User */}
             <div style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-xl p-5 border shadow-sm flex flex-col h-full">
               <h3 style={{ color: modeColors.text }} className="font-bold mb-4 flex items-center gap-2 text-base">
-                <Users size={20} className="text-orange-500" />
+                <Users size={20} className="text-blue-500" />
                 Select Recipient
               </h3>
               
@@ -233,7 +233,7 @@ const AdminEmailManagement = () => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                  className="w-full border rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-orange-500 transition-all font-medium"
+                  className="w-full border rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition-all font-medium"
                 />
               </div>
 
@@ -249,17 +249,17 @@ const AdminEmailManagement = () => {
                       key={user._id}
                       onClick={() => setSelectedUser(user)}
                       style={{ 
-                        backgroundColor: selectedUser?._id === user._id ? 'rgba(249, 115, 22, 0.05)' : modeColors.bgSecondary, 
-                        borderColor: selectedUser?._id === user._id ? '#F97316' : modeColors.border 
+                        backgroundColor: selectedUser?._id === user._id ? 'rgba(37, 99, 235, 0.1)' : modeColors.bgSecondary, 
+                        borderColor: selectedUser?._id === user._id ? '#2563EB' : modeColors.border 
                       }}
                       className="w-full text-left p-4 rounded-xl border transition-all hover:shadow-sm group"
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <p style={{ color: modeColors.text }} className="font-bold text-sm sm:text-base group-hover:text-orange-500 transition-colors">{user.firstName} {user.lastName}</p>
+                          <p style={{ color: modeColors.text }} className="font-bold text-sm sm:text-base group-hover:text-blue-500 transition-colors">{user.firstName} {user.lastName}</p>
                           <p style={{ color: modeColors.textSecondary }} className="text-xs sm:text-sm truncate max-w-[200px]">{user.email}</p>
                         </div>
-                        {selectedUser?._id === user._id && <Check size={18} className="text-orange-500" />}
+                        {selectedUser?._id === user._id && <Check size={18} className="text-blue-500" />}
                       </div>
                     </button>
                   ))
@@ -267,12 +267,12 @@ const AdminEmailManagement = () => {
               </div>
 
               {selectedUser && (
-                <div className="mt-4 p-4 bg-orange-500/10 rounded-xl border border-orange-500/20 flex items-center gap-3">
-                  <div className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center font-bold">
+                <div className="mt-4 p-4 bg-blue-500/10 rounded-xl border border-blue-500/20 flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
                     {selectedUser.firstName?.[0]}
                   </div>
                   <div>
-                    <p className="text-orange-600 font-bold text-sm">Target Recipient</p>
+                    <p className="text-blue-600 font-bold text-sm">Target Recipient</p>
                     <p style={{ color: modeColors.text }} className="text-xs font-medium">{selectedUser.email}</p>
                   </div>
                 </div>
@@ -282,7 +282,7 @@ const AdminEmailManagement = () => {
             {/* Email Content */}
             <div style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-xl p-5 border shadow-sm">
               <h3 style={{ color: modeColors.text }} className="font-bold mb-4 flex items-center gap-2 text-base">
-                <Mail size={20} className="text-orange-500" />
+                <Mail size={20} className="text-blue-500" />
                 Compose Message
               </h3>
 
@@ -293,7 +293,7 @@ const AdminEmailManagement = () => {
                   value={selectedTemplate}
                   onChange={(e) => setSelectedTemplate(e.target.value)}
                   style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                  className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-500 transition-all font-medium appearance-none cursor-pointer"
+                  className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition-all font-medium appearance-none cursor-pointer"
                 >
                   <option value="">-- Use Custom / Blank Message --</option>
                   {templates.map(template => (
@@ -315,7 +315,7 @@ const AdminEmailManagement = () => {
                       onChange={(e) => setCustomEmail({ ...customEmail, subject: e.target.value })}
                       placeholder="e.g., Important Account Update"
                       style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                      className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+                      className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                     />
                   </div>
 
@@ -327,7 +327,7 @@ const AdminEmailManagement = () => {
                       placeholder="<h1>Hello!</h1><p>Your custom message body...</p>"
                       rows={5}
                       style={{ backgroundColor: modeColors.bgSecondary, borderColor: modeColors.border, color: modeColors.text }}
-                      className="w-full border rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all resize-none"
+                      className="w-full border rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all resize-none"
                     />
                   </div>
                 </div>
@@ -337,7 +337,7 @@ const AdminEmailManagement = () => {
               <button
                 onClick={handleSendEmail}
                 disabled={loading || !selectedUser}
-                className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-3 text-base shadow-lg shadow-orange-500/20 active:scale-[0.98]"
+                className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-3 text-base shadow-lg shadow-blue-500/20 active:scale-[0.98]"
               >
                 {loading ? (
                   <RefreshCw size={20} className="animate-spin" />

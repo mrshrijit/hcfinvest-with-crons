@@ -184,9 +184,9 @@ const AdminCopyTrade = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
           { label: 'Verified Masters', value: dashboard?.masters?.active || 0, sub: `${dashboard?.masters?.pending || 0} pending`, icon: Shield, color: 'blue' },
-          { label: 'Active Followers', value: dashboard?.followers?.active || 0, sub: 'Total copy nodes', icon: Users, color: 'indigo' },
-          { label: 'Total Volume', value: dashboard?.copyTrades?.total || 0, sub: `${dashboard?.copyTrades?.open || 0} open trades`, icon: Activity, color: 'emerald' },
-          { label: 'Admin Revenue', value: `$${dashboard?.adminPool?.toFixed(2) || '0.00'}`, sub: 'Settlement pool', icon: DollarSign, color: 'purple' }
+          { label: 'Active Followers', value: dashboard?.followers?.active || 0, sub: 'Total copy nodes', icon: Users, color: 'blue' },
+          { label: 'Total Volume', value: dashboard?.copyTrades?.total || 0, sub: `${dashboard?.copyTrades?.open || 0} open trades`, icon: Activity, color: 'blue' },
+          { label: 'Admin Revenue', value: `$${dashboard?.adminPool?.toFixed(2) || '0.00'}`, sub: 'Settlement pool', icon: DollarSign, color: 'blue' }
         ].map((stat, i) => (
           <div key={i} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div className="flex justify-between items-start mb-3">

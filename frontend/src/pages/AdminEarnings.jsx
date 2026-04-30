@@ -119,7 +119,7 @@ const AdminEarnings = () => {
       {/* Header Actions */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
         <div className="flex items-center gap-4">
-          <div className="w-1.5 h-8 bg-green-500 rounded-full" />
+          <div className="w-1.5 h-8 bg-blue-600 rounded-full" />
           <div>
             <h2 style={{ color: modeColors.text }} className="font-semibold text-xl tracking-tight">Earnings Portfolio</h2>
             <p style={{ color: modeColors.textSecondary }} className="text-sm font-medium opacity-60">Real-time revenue settlement protocols</p>
@@ -168,7 +168,7 @@ const AdminEarnings = () => {
               value={summary?.today?.total} 
               subtitle={`${summary?.today?.trades || 0} settlements`}
               icon={DollarSign}
-              color="green"
+              color="blue"
             />
             <StatCard 
               title="Weekly Reach" 
@@ -182,21 +182,21 @@ const AdminEarnings = () => {
               value={summary?.thisMonth?.total} 
               subtitle={`${summary?.thisMonth?.trades || 0} settlements`}
               icon={TrendingUp}
-              color="purple"
+              color="blue"
             />
             <StatCard 
               title="Annual Volume" 
               value={summary?.thisYear?.total} 
               subtitle={`${summary?.thisYear?.trades || 0} settlements`}
               icon={BarChart3}
-              color="orange"
+              color="blue"
             />
             <StatCard 
               title="Macro Total" 
               value={summary?.allTime?.total} 
               subtitle={`${summary?.allTime?.trades || 0} settlements`}
               icon={DollarSign}
-              color="green"
+              color="blue"
             />
           </div>
 
@@ -206,7 +206,7 @@ const AdminEarnings = () => {
               { 
                 title: 'Fee Infrastructure', 
                 icon: DollarSign, 
-                color: 'green',
+                color: 'blue',
                 data: [
                   { label: 'Settled Today', value: summary?.today?.commission },
                   { label: 'Weekly Velocity', value: summary?.thisWeek?.commission },
@@ -228,7 +228,7 @@ const AdminEarnings = () => {
               { 
                 title: 'Volume Intelligence', 
                 icon: BarChart3, 
-                color: 'purple',
+                color: 'blue',
                 isVolume: true,
                 data: [
                   { label: 'Lots Today', value: summary?.today?.volume },

@@ -1556,9 +1556,9 @@ const AdminUserManagement = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {[
           { label: 'Verified Nodes', value: users.length, icon: User, color: 'blue' },
-          { label: 'Capital Requests', value: passwordResetRequests.filter(r => r.status === 'pending').length, icon: Key, color: 'orange' },
-          { label: 'Active Sessions', value: users.filter(u => !u.isBlocked && !u.isBanned).length, icon: Shield, color: 'green' },
-          { label: 'Flagged Assets', value: users.filter(u => u.isBlocked || u.isBanned).length, icon: Lock, color: 'red' }
+          { label: 'Capital Requests', value: passwordResetRequests.filter(r => r.status === 'pending').length, icon: Key, color: 'blue' },
+          { label: 'Active Sessions', value: users.filter(u => !u.isBlocked && !u.isBanned).length, icon: Shield, color: 'blue' },
+          { label: 'Flagged Assets', value: users.filter(u => u.isBlocked || u.isBanned).length, icon: Lock, color: 'blue' }
         ].map((stat, idx) => (
           <div key={idx} className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-slate-100 transition-all group">
             <div className="flex items-center justify-between mb-4">
@@ -1605,7 +1605,7 @@ const AdminUserManagement = () => {
                 </div>
                 <button 
                   onClick={() => setShowAddUserModal(true)}
-                  className="flex items-center gap-2 bg-slate-900 text-white px-6 py-3.5 rounded-2xl hover:bg-blue-600 transition-all shadow-xl shadow-slate-200 font-black text-xs uppercase tracking-widest active:scale-95 group"
+                  className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3.5 rounded-2xl hover:bg-blue-600 transition-all shadow-xl shadow-slate-200 font-black text-xs uppercase tracking-widest active:scale-95 group"
                 >
                   <Plus size={18} className="group-hover:rotate-90 transition-transform" />
                   <span>Provision New User</span>
@@ -1627,8 +1627,8 @@ const AdminUserManagement = () => {
            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-bottom-2">
              <div className="flex items-center justify-between mb-2">
                <div>
-                 <h3 className="text-slate-900 font-black text-xl uppercase tracking-tighter">Security Reset Vectors</h3>
-                 <p className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-1">Status: {resetRequestStats.pending} PENDING | {resetRequestStats.completed} RESOLVED</p>
+                 <h3 className="text-slate-900 font-semibold text-xl uppercase tracking-tighter">Security Reset Vectors</h3>
+                 <p className="text-slate-500 font-semibold text-xs uppercase tracking-widest mt-1">Status: {resetRequestStats.pending} PENDING | {resetRequestStats.completed} RESOLVED</p>
                </div>
                <button 
                  onClick={fetchPasswordResetRequests} 
@@ -1715,7 +1715,7 @@ const AdminUserManagement = () => {
                              ) : (
                                <button
                                  onClick={() => setSelectedResetRequest(request._id)}
-                                 className="px-6 py-3 bg-slate-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 transition-all shadow-xl shadow-slate-200 active:scale-95"
+                                 className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 transition-all shadow-xl shadow-blue-600/20 active:scale-95"
                                >
                                  Execute Reset
                                </button>
@@ -1777,8 +1777,8 @@ const AdminUserManagement = () => {
             </button> */}
             <button 
               onClick={() => setShowAddUserModal(true)}
-              className="px-4 py-2 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
-              style={{ backgroundColor: '#059669' }}
+              className="px-4 py-2 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
+              style={{ backgroundColor: '#2563EB' }}
             >
               <User size={18} />
               <span className="text-sm">Add New Client</span>
@@ -2288,12 +2288,12 @@ const AdminUserManagement = () => {
           <div className="bg-white rounded-2xl w-full max-w-md border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center">
-                  <User size={20} className="text-green-500" />
+                <div className="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                  <User size={20} className="text-blue-600" />
                 </div>
-                <div>
-                  <User size={20} className="text-green-600" />
-                </div>
+                {/* <div>
+                  <User size={20} className="text-blue-600" />
+                </div> */}
                 <div>
                   <h3 className="text-slate-900 font-semibold">Add New User</h3>
                   <p className="text-slate-500 text-sm">Create a new user account</p>
@@ -2323,7 +2323,7 @@ const AdminUserManagement = () => {
                     value={addUserForm.firstName}
                     onChange={(e) => setAddUserForm({ ...addUserForm, firstName: e.target.value })}
                     placeholder="John"
-                    className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-500"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                   />
                 </div>
                 <div>
@@ -2333,7 +2333,7 @@ const AdminUserManagement = () => {
                     value={addUserForm.lastName}
                     onChange={(e) => setAddUserForm({ ...addUserForm, lastName: e.target.value })}
                     placeholder="Doe"
-                    className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-500"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                   />
                 </div>
               </div>
@@ -2344,7 +2344,7 @@ const AdminUserManagement = () => {
                   value={addUserForm.email}
                   onChange={(e) => setAddUserForm({ ...addUserForm, email: e.target.value })}
                   placeholder="john@example.com"
-                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                 />
               </div>
               <div>
@@ -2354,7 +2354,7 @@ const AdminUserManagement = () => {
                   value={addUserForm.phone}
                   onChange={(e) => setAddUserForm({ ...addUserForm, phone: e.target.value })}
                   placeholder="+1234567890"
-                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                 />
               </div>
               <div>
@@ -2364,7 +2364,7 @@ const AdminUserManagement = () => {
                   value={addUserForm.password}
                   onChange={(e) => setAddUserForm({ ...addUserForm, password: e.target.value })}
                   placeholder="Minimum 6 characters"
-                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                 />
               </div>
               <div className="flex gap-2 pt-2">
@@ -2377,7 +2377,7 @@ const AdminUserManagement = () => {
                 <button 
                   onClick={handleAddUser}
                   disabled={addUserLoading}
-                  className="flex-1 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
+                  className="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   {addUserLoading ? 'Creating...' : 'Create User'}
                 </button>

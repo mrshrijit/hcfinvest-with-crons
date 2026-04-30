@@ -8,6 +8,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { API_URL } from "../config/api.js";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 const AdminCompetition = () => {
 
@@ -32,7 +33,7 @@ const AdminCompetition = () => {
     border: "#e5e7eb",
     textPrimary: "#111827",
     textSecondary: "#6b7280",
-    adminSuccess: "#16a34a",
+    adminSuccess: "#2563EB",
     adminWarning: "#f59e0b",
     adminError: "#ef4444",
     adminInfo: "#3b82f6"
@@ -170,7 +171,8 @@ const AdminCompetition = () => {
               style={{
                 margin: 0,
                 color: whiteTheme.textPrimary,
-                fontSize: '24px'
+                fontSize: '24px',
+                fontWeight: 'bold'
               }}
             >
               Trading Competitions
@@ -198,14 +200,14 @@ const AdminCompetition = () => {
             onClose={() => setOpen(false)}
           />
  */}
- <AdminCreateCompitition
-  open={open}
-  onClose={() => {
-    setOpen(false);
-    setSelectedCompetition(null); // reset
-  }}
-  editData={selectedCompetition}   // ✅ NEW PROP
-/>
+        <AdminCreateCompitition
+          open={open}
+          onClose={() => {
+            setOpen(false);
+            setSelectedCompetition(null); // reset
+          }}
+          editData={selectedCompetition}   // ✅ NEW PROP
+        />
           {/* Tabs */}
           <div
             style={{
@@ -302,26 +304,31 @@ const AdminCompetition = () => {
 
                     <td style={{ padding: "12px" }}>
 
+                      <div className="flex gap-3">
                       <button
-                        onClick={() => handleView(competition)}
-                        style={viewBtn}
-                      >
-                        View
-                      </button>
+                          onClick={() => handleView(competition)}
+                          className="text-blue-600 hover:text-blue-700 transition"
+                          title="View"
+                        >
+                          <Eye size={20} />
+                        </button>
 
-                      <button
-                        onClick={() => handleEdit(competition)}
-                        style={editBtn}
-                      >
-                        Edit
-                      </button>
+                        <button
+                          onClick={() => handleEdit(competition)}
+                          className="text-yellow-500 hover:text-yellow-600 transition"
+                          title="Edit"
+                        >
+                          <Pencil size={20} />
+                        </button>
 
-                      <button
-                        onClick={() => handleDelete(competition)}
-                        style={deleteBtn}
-                      >
-                        Delete
-                      </button>
+                        <button
+                          onClick={() => handleDelete(competition)}
+                          className="text-red-600 hover:text-red-700 transition"
+                          title="Delete"
+                        >
+                          <Trash2 size={20} />
+                        </button>
+                      </div>
 
                     </td>
 

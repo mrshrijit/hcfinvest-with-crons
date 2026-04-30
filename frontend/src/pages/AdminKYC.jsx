@@ -253,7 +253,7 @@ const AdminKYC = () => {
             <div>
               <h2
                 style={{ color: modeColors.text }}
-                className="font-black text-2xl tracking-tight"
+                className="font-semibold text-xl tracking-tight"
               >
                 Identity Nexus
               </h2>

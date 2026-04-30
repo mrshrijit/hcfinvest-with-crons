@@ -113,11 +113,11 @@ const AdminAnalytics = () => {
           <div style={{ backgroundColor: modeColors.bgCard }} className="p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 text-sm font-medium">Calendar Events</span>
-              <Calendar size={18} className="text-blue-500" />
+              <Calendar size={18} className="text-blue-600" />
             </div>
             <div className="text-2xl font-bold text-slate-900">{stats.totalEvents}</div>
             <div className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-              <Activity size={12} className="text-emerald-500" />
+              <Activity size={12} className="text-blue-600" />
               Real-time sync active
             </div>
           </div>
@@ -125,7 +125,7 @@ const AdminAnalytics = () => {
           <div style={{ backgroundColor: modeColors.bgCard }} className="p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 text-sm font-medium">High Impact</span>
-              <AlertTriangle size={18} className="text-red-500" />
+              <AlertTriangle size={18} className="text-blue-600" />
             </div>
             <div className="text-2xl font-bold text-slate-900">{stats.upcomingHigh}</div>
             <div className="text-xs text-slate-400 mt-1">Alerts enabled</div>
@@ -134,7 +134,7 @@ const AdminAnalytics = () => {
           <div style={{ backgroundColor: modeColors.bgCard }} className="p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 text-sm font-medium">Wire Reports</span>
-              <Newspaper size={18} className="text-emerald-500" />
+              <Newspaper size={18} className="text-blue-600" />
             </div>
             <div className="text-2xl font-bold text-slate-900">{stats.totalNews}</div>
             <div className="text-xs text-slate-400 mt-1">Global coverage</div>
@@ -143,7 +143,7 @@ const AdminAnalytics = () => {
           <div style={{ backgroundColor: modeColors.bgCard }} className="p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 text-sm font-medium">FMP Source</span>
-              <Database size={18} className="text-indigo-500" />
+              <Database size={18} className="text-blue-600" />
             </div>
             <div className="text-2xl font-bold text-slate-900">Active</div>
             <div className="text-xs text-slate-400 mt-1">API Key configured</div>

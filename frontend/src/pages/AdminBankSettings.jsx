@@ -806,8 +806,8 @@ const AdminBankSettings = () => {
               <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
                 <div className="flex items-center gap-4">
                   
-                  <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center shadow-inner">
-                    <Smartphone size={24} className="text-purple-600" />
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <Smartphone size={24} className="text-blue-600" />
                   </div>
 
                   <div>
@@ -842,7 +842,7 @@ const AdminBankSettings = () => {
                       <div className="flex items-center gap-5">
                         
                         <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
-                          <Smartphone size={28} className="text-purple-500" />
+                          <Smartphone size={28} className="text-blue-500" />
                         </div>
 
                         <div>
@@ -852,7 +852,7 @@ const AdminBankSettings = () => {
                           </p>
 
                           {/* VALUE */}
-                          <p className="text-purple-600 text-xl font-semibold font-mono">
+                          <p className="text-blue-600 text-xl font-semibold font-mono">
                             {upi.upiId}
                           </p>
                         </div>
@@ -899,293 +899,293 @@ const AdminBankSettings = () => {
             </div>
 
               {/* QR Codes */}
-<div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-  
-  {/* Header */}
-  <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
-    <div className="flex items-center gap-4">
-      
-      <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center shadow-inner">
-        <QrCode size={24} className="text-orange-600" />
-      </div>
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+              
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 sm:p-8 border-b border-slate-100">
+                <div className="flex items-center gap-4">
+                  
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <QrCode size={24} className="text-blue-600" />
+                  </div>
 
-      <div>
-        {/* FIXED HEADING */}
-        <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
-          QR Gateways
-        </h2>
+                  <div>
+                    {/* FIXED HEADING */}
+                    <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+                      QR Gateways
+                    </h2>
 
-        <p className="text-slate-500 text-sm font-medium">
-          Instant scan to pay profiles
-        </p>
-      </div>
+                    <p className="text-slate-500 text-sm font-medium">
+                      Instant scan to pay profiles
+                    </p>
+                  </div>
 
-    </div>
-  </div>
-
-  {/* Content */}
-  <div className="p-6 sm:p-8 space-y-4">
-
-    {qrMethods.length === 0 ? (
-      <p className="text-slate-400 text-center py-10 italic">
-        No QR scan methods configured
-      </p>
-    ) : (
-      qrMethods.map((qr) => (
-        <div
-          key={qr._id}
-          className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all group"
-        >
-          
-          {/* LEFT */}
-          <div className="flex items-center gap-5">
-
-            {qr.qrCodeImage ? (
-              <div className="relative group/qr">
-                <img
-                  src={qr.qrCodeImage}
-                  alt="QR Code"
-                  className="w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-md group-hover/qr:scale-110 transition-transform cursor-pointer"
-                />
-                <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover/qr:opacity-100 transition-opacity flex items-center justify-center">
-                  <QrCode size={20} className="text-white" />
                 </div>
               </div>
-            ) : (
-              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
-                <QrCode size={32} className="text-slate-300" />
+
+              {/* Content */}
+              <div className="p-6 sm:p-8 space-y-4">
+
+                {qrMethods.length === 0 ? (
+                  <p className="text-slate-400 text-center py-10 italic">
+                    No QR scan methods configured
+                  </p>
+                ) : (
+                  qrMethods.map((qr) => (
+                    <div
+                      key={qr._id}
+                      className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all group"
+                    >
+                      
+                      {/* LEFT */}
+                      <div className="flex items-center gap-5">
+
+                        {qr.qrCodeImage ? (
+                          <div className="relative group/qr">
+                            <img
+                              src={qr.qrCodeImage}
+                              alt="QR Code"
+                              className="w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-md group-hover/qr:scale-110 transition-transform cursor-pointer"
+                            />
+                            <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover/qr:opacity-100 transition-opacity flex items-center justify-center">
+                              <QrCode size={20} className="text-white" />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
+                            <QrCode size={32} className="text-slate-300" />
+                          </div>
+                        )}
+
+                        <div>
+                          {/* TITLE */}
+                          <p className="text-slate-900 font-semibold text-lg">
+                            Visual QR Scan
+                          </p>
+
+                          {/* SUBTEXT */}
+                          <p className="text-slate-500 text-sm">
+                            Direct deposit method via image scan
+                          </p>
+
+                          {/* BADGE */}
+                          <span className="inline-block mt-2 px-2 py-0.5 bg-blue-50 text-blue-600 text-xs font-semibold uppercase tracking-wide rounded-md border border-blue-100">
+                            Instant Verification
+                          </span>
+                        </div>
+
+                      </div>
+
+                      {/* ACTIONS */}
+                      <div className="flex items-center gap-3">
+                        
+                        <button
+                          onClick={() => handleToggleStatus(qr)}
+                          className={`px-4 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wide shadow-sm transition-all ${
+                            qr.isActive
+                              ? "bg-green-100 text-green-700"
+                              : "bg-slate-200 text-slate-500"
+                          }`}
+                        >
+                          {qr.isActive ? "Active" : "Inactive"}
+                        </button>
+
+                        <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+                        <button
+                          onClick={() => openEditModal(qr)}
+                          className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+                        >
+                          <Edit size={18} />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(qr._id)}
+                          className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+
+                      </div>
+
+                    </div>
+                  ))
+                )}
+
               </div>
-            )}
-
-            <div>
-              {/* TITLE */}
-              <p className="text-slate-900 font-semibold text-lg">
-                Visual QR Scan
-              </p>
-
-              {/* SUBTEXT */}
-              <p className="text-slate-500 text-sm">
-                Direct deposit method via image scan
-              </p>
-
-              {/* BADGE */}
-              <span className="inline-block mt-2 px-2 py-0.5 bg-orange-50 text-orange-600 text-xs font-semibold uppercase tracking-wide rounded-md border border-orange-100">
-                Instant Verification
-              </span>
             </div>
-
-          </div>
-
-          {/* ACTIONS */}
-          <div className="flex items-center gap-3">
-            
-            <button
-              onClick={() => handleToggleStatus(qr)}
-              className={`px-4 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wide shadow-sm transition-all ${
-                qr.isActive
-                  ? "bg-green-100 text-green-700"
-                  : "bg-slate-200 text-slate-500"
-              }`}
-            >
-              {qr.isActive ? "Active" : "Inactive"}
-            </button>
-
-            <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-
-            <button
-              onClick={() => openEditModal(qr)}
-              className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-            >
-              <Edit size={18} />
-            </button>
-
-            <button
-              onClick={() => handleDelete(qr._id)}
-              className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-            >
-              <Trash2 size={18} />
-            </button>
-
-          </div>
-
-        </div>
-      ))
-    )}
-
-  </div>
-</div>
 
               {/* Currency Markups Section */}
-<div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
-  
-  {/* Header */}
-  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-100">
-    
-    <div className="flex items-center gap-4">
-      <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center shadow-inner">
-        <Globe size={24} className="text-green-600" />
-      </div>
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden mb-8 shadow-sm shadow-slate-100">
+              
+              {/* Header */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-100">
+                
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <Globe size={24} className="text-blue-600" />
+                  </div>
 
-      <div>
-        {/* FIXED HEADING */}
-        <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
-          Global Forex Rates
-        </h2>
+                  <div>
+                    {/* FIXED HEADING */}
+                    <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
+                      Global Forex Rates
+                    </h2>
 
-        <p className="text-slate-500 text-sm font-medium">
-          Manage currency conversions and profit margins
-        </p>
-      </div>
-    </div>
+                    <p className="text-slate-500 text-sm font-medium">
+                      Manage currency conversions and profit margins
+                    </p>
+                  </div>
+                </div>
 
-    {/* ACTION BUTTONS */}
-    <div className="flex flex-wrap gap-2">
+                {/* ACTION BUTTONS */}
+                <div className="flex flex-wrap gap-2">
 
-      <button
-        onClick={addAllCurrencies}
-        className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all font-semibold text-xs uppercase tracking-wide"
-      >
-        <Globe size={14} />
-        Add All
-      </button>
+                  <button
+                    onClick={addAllCurrencies}
+                    className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all font-semibold text-xs uppercase tracking-wide"
+                  >
+                    <Globe size={14} />
+                    Add All
+                  </button>
 
-      <button
-        onClick={fetchLiveRates}
-        className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all font-semibold text-xs uppercase tracking-wide"
-      >
-        <RefreshCw size={14} />
-        Refetch Live
-      </button>
+                  <button
+                    onClick={fetchLiveRates}
+                    className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all font-semibold text-xs uppercase tracking-wide"
+                  >
+                    <RefreshCw size={14} />
+                    Refetch Live
+                  </button>
 
-      <button
-        onClick={() => {
-          resetCurrencyForm();
-          setEditingCurrency(null);
-          setShowCurrencyModal(true);
-        }}
-        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-100 font-semibold text-xs uppercase tracking-wide"
-      >
-        <Plus size={14} />
-        Add Custom
-      </button>
+                  <button
+                    onClick={() => {
+                      resetCurrencyForm();
+                      setEditingCurrency(null);
+                      setShowCurrencyModal(true);
+                    }}
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-600 transition-all shadow-lg shadow-blue-100 font-semibold text-xs uppercase tracking-wide"
+                  >
+                    <Plus size={14} />
+                    Add Custom
+                  </button>
 
-    </div>
-  </div>
-
-  {/* Content */}
-  <div className="p-6 sm:p-8 space-y-4">
-
-    {currencyMarkups.length === 0 ? (
-      <div className="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-        <Globe size={48} className="text-slate-300 mx-auto mb-4" />
-
-        <p className="text-slate-500 font-semibold italic mb-6">
-          No active currency configs found
-        </p>
-
-        <button
-          onClick={addAllCurrencies}
-          className="px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 font-semibold text-xs uppercase tracking-wide transition-all"
-        >
-          Load Standard Presets
-        </button>
-      </div>
-    ) : (
-      currencyMarkups.map((curr) => (
-        <div
-          key={curr._id}
-          className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-green-200 transition-all group"
-        >
-          
-          {/* LEFT */}
-          <div className="flex items-center gap-5">
-
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-2xl font-semibold text-slate-900 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
-              {curr.symbol}
-            </div>
-
-            <div>
-              {/* TITLE */}
-              <div className="flex items-center gap-3">
-                <p className="text-slate-900 font-semibold text-lg">
-                  {curr.currency}
-                </p>
-
-                <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold uppercase tracking-wide rounded">
-                  Forex Ready
-                </span>
+                </div>
               </div>
 
-              {/* DETAILS */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm">
+              {/* Content */}
+              <div className="p-6 sm:p-8 space-y-4">
 
-                <p className="text-slate-500">
-                  Live Rate:{" "}
-                  <span className="text-slate-900 font-mono">
-                    1 USD = {curr.symbol}
-                    {curr.rateToUSD?.toFixed(2)}
-                  </span>
-                </p>
+                {currencyMarkups.length === 0 ? (
+                  <div className="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                    <Globe size={48} className="text-slate-300 mx-auto mb-4" />
 
-                <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
+                    <p className="text-slate-500 font-semibold italic mb-6">
+                      No active currency configs found
+                    </p>
 
-                <p className="text-slate-500">
-                  Markup:{" "}
-                  <span className="text-blue-600 font-medium">
-                    +{curr.markup}%
-                  </span>
-                </p>
+                    <button
+                      onClick={addAllCurrencies}
+                      className="px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 font-semibold text-xs uppercase tracking-wide transition-all"
+                    >
+                      Load Standard Presets
+                    </button>
+                  </div>
+                ) : (
+                  currencyMarkups.map((curr) => (
+                    <div
+                      key={curr._id}
+                      className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-all group"
+                    >
+                      
+                      {/* LEFT */}
+                      <div className="flex items-center gap-5">
+
+                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-2xl font-semibold text-slate-900 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                          {curr.symbol}
+                        </div>
+
+                        <div>
+                          {/* TITLE */}
+                          <div className="flex items-center gap-3">
+                            <p className="text-slate-900 font-semibold text-lg">
+                              {curr.currency}
+                            </p>
+
+                            <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold uppercase tracking-wide rounded">
+                              Forex Ready
+                            </span>
+                          </div>
+
+                          {/* DETAILS */}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm">
+
+                            <p className="text-slate-500">
+                              Live Rate:{" "}
+                              <span className="text-slate-900 font-mono">
+                                1 USD = {curr.symbol}
+                                {curr.rateToUSD?.toFixed(2)}
+                              </span>
+                            </p>
+
+                            <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
+
+                            <p className="text-slate-500">
+                              Markup:{" "}
+                              <span className="text-blue-600 font-medium">
+                                +{curr.markup}%
+                              </span>
+                            </p>
+
+                          </div>
+
+                          {/* FINAL RATE */}
+                          <p className="text-blue-600 text-xs font-semibold uppercase tracking-wide mt-2 flex items-center gap-1">
+                            <Check size={12} />
+                            Final Rate: 1 USD = {curr.symbol}
+                            {(
+                              (curr.rateToUSD || 0) *
+                              (1 + (curr.markup || 0) / 100)
+                            ).toFixed(2)}
+                          </p>
+
+                        </div>
+                      </div>
+
+                      {/* ACTIONS */}
+                      <div className="flex items-center gap-3">
+
+                        <button
+                          onClick={() => updateLiveRate(curr.currency)}
+                          className="p-3 bg-white border border-slate-200 hover:border-purple-400 rounded-xl text-slate-400 hover:text-purple-600 transition-all shadow-sm"
+                          title="Sync Live Rate"
+                        >
+                          <RefreshCw size={18} />
+                        </button>
+
+                        <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
+
+                        <button
+                          onClick={() => openEditCurrencyModal(curr)}
+                          className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
+                        >
+                          <Edit size={18} />
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteCurrency(curr._id)}
+                          className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+
+                      </div>
+
+                    </div>
+                  ))
+                )}
 
               </div>
-
-              {/* FINAL RATE */}
-              <p className="text-green-600 text-xs font-semibold uppercase tracking-wide mt-2 flex items-center gap-1">
-                <Check size={12} />
-                Final Rate: 1 USD = {curr.symbol}
-                {(
-                  (curr.rateToUSD || 0) *
-                  (1 + (curr.markup || 0) / 100)
-                ).toFixed(2)}
-              </p>
-
             </div>
-          </div>
-
-          {/* ACTIONS */}
-          <div className="flex items-center gap-3">
-
-            <button
-              onClick={() => updateLiveRate(curr.currency)}
-              className="p-3 bg-white border border-slate-200 hover:border-purple-400 rounded-xl text-slate-400 hover:text-purple-600 transition-all shadow-sm"
-              title="Sync Live Rate"
-            >
-              <RefreshCw size={18} />
-            </button>
-
-            <div className="h-8 w-px bg-slate-200 hidden lg:block mx-1"></div>
-
-            <button
-              onClick={() => openEditCurrencyModal(curr)}
-              className="p-3 bg-white border border-slate-200 hover:border-blue-400 rounded-xl text-slate-400 hover:text-blue-600 transition-all shadow-sm"
-            >
-              <Edit size={18} />
-            </button>
-
-            <button
-              onClick={() => handleDeleteCurrency(curr._id)}
-              className="p-3 bg-white border border-slate-200 hover:border-red-400 rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
-            >
-              <Trash2 size={18} />
-            </button>
-
-          </div>
-
-        </div>
-      ))
-    )}
-
-  </div>
-</div>
             </>
           )}
         </>
@@ -1201,7 +1201,7 @@ const AdminBankSettings = () => {
                   <CreditCard size={28} className="text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="text-slate-900 font-black text-2xl tracking-tight">
+                  <h3 className="text-slate-900 font-semibold text-xl tracking-tight">
                     {editingMethod ? "Refine Method" : "Add Gateway"}
                   </h3>
                   <p className="text-slate-500 font-medium text-sm">
@@ -1318,7 +1318,7 @@ const AdminBankSettings = () => {
                       setForm({ ...form, upiId: e.target.value })
                     }
                     placeholder="user@bankname"
-                    className="w-full bg-purple-50 border-2 border-purple-100 rounded-2xl px-5 py-5 text-purple-700 font-mono font-black text-xl placeholder-purple-300 focus:outline-none focus:border-purple-500 focus:bg-white transition-all shadow-inner"
+                    className="w-full bg-blue-50 border-2 border-blue-100 rounded-2xl px-5 py-5 text-blue-700 font-mono font-black text-xl placeholder-blue-300 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
                   />
                   <p className="text-slate-400 text-xs mt-3 italic">
                     Direct digital wallet endpoint for instant processing
@@ -1400,11 +1400,11 @@ const AdminBankSettings = () => {
             <div className="p-8 border-b border-slate-50">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center shadow-inner">
-                    <DollarSign size={28} className="text-green-600" />
+                  <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner">
+                    <DollarSign size={28} className="text-blue-600" />
                   </div>
                   <div>
-                    <h3 className="text-slate-900 font-black text-2xl tracking-tight">
+                    <h3 className="text-slate-900 font-semibold text-xl tracking-tight">
                       {editingCurrency ? "Update Rate" : "New Currency"}
                     </h3>
                     <p className="text-slate-500 font-medium text-sm">
@@ -1440,7 +1440,7 @@ const AdminBankSettings = () => {
                       })
                     }
                     placeholder="USD, EUR, INR"
-                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all shadow-inner"
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
                   />
                 </div>
                 <div>
@@ -1457,7 +1457,7 @@ const AdminBankSettings = () => {
                       })
                     }
                     placeholder="$, €, ₹"
-                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all shadow-inner text-center"
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner text-center"
                   />
                 </div>
               </div>
@@ -1480,7 +1480,7 @@ const AdminBankSettings = () => {
                         rateToUSD: parseFloat(e.target.value),
                       })
                     }
-                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl pl-20 pr-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all shadow-inner"
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl pl-20 pr-5 py-4 text-slate-900 font-black text-xl placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-inner"
                   />
                 </div>
               </div>
@@ -1530,7 +1530,7 @@ const AdminBankSettings = () => {
               </button>
               <button
                 onClick={handleSaveCurrency}
-                className="flex-1 bg-green-600 text-white font-black py-4 rounded-2xl hover:bg-green-700 shadow-xl shadow-green-100 transition-all active:scale-95 text-xs uppercase tracking-widest"
+                className="flex-1 bg-blue-600 text-white font-black py-4 rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all active:scale-95 text-xs uppercase tracking-widest"
               >
                 {editingCurrency ? "Sync Changes" : "Activate Forex"}
               </button>

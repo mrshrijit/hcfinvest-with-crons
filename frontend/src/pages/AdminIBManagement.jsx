@@ -373,21 +373,21 @@ const AdminIBManagement = () => {
             value: dashboard?.referrals?.total || "0",
             sub: "Active network",
             icon: Users,
-            color: "slate",
+            color: "blue",
           },
           {
             label: "Commissions Paid",
             value: `$${(dashboard?.commissions?.total?.totalCommission || 0).toLocaleString()}`,
             sub: "Lifetime paid",
             icon: DollarSign,
-            color: "slate",
+            color: "blue",
           },
           {
             label: "Pending Withdrawals",
             value: `$${(dashboard?.withdrawals?.pending?.totalPending || 0).toLocaleString()}`,
             sub: "Requires Review",
             icon: Wallet,
-            color: "slate",
+            color: "blue",
           },
         ].map((stat, idx) => (
           <div
@@ -403,8 +403,8 @@ const AdminIBManagement = () => {
                 {stat.sub}
               </div>
             </div>
-            <div className="p-3 bg-slate-50 rounded-lg">
-              <stat.icon size={20} className="text-slate-400" />
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <stat.icon size={20} className="text-blue-600" />
             </div>
           </div>
         ))}
@@ -439,7 +439,7 @@ const AdminIBManagement = () => {
         {activeTab === "ibs" && (
           <div className={`${cardBase} overflow-hidden`}>
             <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Active IB Database
               </h2>
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -596,7 +596,7 @@ const AdminIBManagement = () => {
 
         {activeTab === "applications" && (
           <div className={`${cardBase} p-6`}>
-            <h2 className="text-lg font-bold text-slate-900 mb-6">
+            <h2 className="text-lg font-semibold text-slate-900 mb-6">
               Pending Applications
             </h2>
             {applications.length === 0 ? (
@@ -664,7 +664,7 @@ const AdminIBManagement = () => {
         {activeTab === "levels" && (
           <div className={`${cardBase} p-6`}>
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold text-slate-900">IB Levels</h2>
+              <h2 className="text-lg font-semibold text-slate-900">IB Levels</h2>
               <button
                 onClick={() => {
                   setEditingLevel(null);
@@ -728,7 +728,7 @@ const AdminIBManagement = () => {
         {activeTab === "plans" && (
           <div className={`${cardBase} p-6`}>
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Commission Plans
               </h2>
               <button
@@ -792,7 +792,7 @@ const AdminIBManagement = () => {
 
         {activeTab === "transfer" && (
           <div className={`${cardBase} p-8`}>
-            <h2 className="text-lg font-bold text-slate-900 mb-2">
+            <h2 className="text-lg font-semibold text-slate-900 mb-2">
               Transfer Referrals
             </h2>
             <p className="text-xs text-slate-400 mb-8">
@@ -890,7 +890,7 @@ const AdminIBManagement = () => {
 
         {activeTab === "settings" && settings && (
           <div className={`${cardBase} p-8 max-w-2xl`}>
-            <h2 className="text-lg font-bold text-slate-900 mb-6">
+            <h2 className="text-lg font-semibold text-slate-900 mb-6">
               System Settings
             </h2>
             <div className="space-y-6">

@@ -280,11 +280,11 @@ const AdminManagement = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {[
           { title: 'Command Center', value: admins.length, subtitle: 'Total authorized administrators', icon: Shield, color: 'blue' },
-          { title: 'Operational', value: admins.filter(a => a.status === 'ACTIVE').length, subtitle: 'Active status protocols', icon: Check, color: 'green' },
-          { title: 'Network Mass', value: admins.reduce((sum, a) => sum + (a.userCount || 0), 0), subtitle: 'Total sub-admin users', icon: Users, color: 'purple' },
-          { title: 'Liquidity Pool', value: `$${admins.reduce((sum, a) => sum + (a.walletBalance || 0), 0).toLocaleString()}`, subtitle: 'Total admin settlement reserves', icon: Wallet, color: 'yellow' }
+          { title: 'Operational', value: admins.filter(a => a.status === 'ACTIVE').length, subtitle: 'Active status protocols', icon: Check, color: 'blue' },
+          { title: 'Network Mass', value: admins.reduce((sum, a) => sum + (a.userCount || 0), 0), subtitle: 'Total sub-admin users', icon: Users, color: 'blue' },
+          { title: 'Liquidity Pool', value: `$${admins.reduce((sum, a) => sum + (a.walletBalance || 0), 0).toLocaleString()}`, subtitle: 'Total admin settlement reserves', icon: Wallet, color: 'blue' }
         ].map((stat, idx) => (
-          <div key={idx} style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2rem] p-6 border shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
+          <div key={idx} style={{ backgroundColor: modeColors.bgCard, borderColor: modeColors.border }} className="rounded-[2rem] p-6 border shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
             <div className="flex items-center justify-between mb-4">
               <div className={`w-12 h-12 bg-${stat.color}-500/10 rounded-2xl flex items-center justify-center border border-${stat.color}-500/20 group-hover:scale-110 transition-transform`}>
                 <stat.icon size={24} className={`text-${stat.color}-600`} />
@@ -306,24 +306,24 @@ const AdminManagement = () => {
       <div style={{ backgroundColor: modeColors.card, borderColor: modeColors.border }} className="rounded-[2.5rem] border overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500 mb-8">
         <div style={{ backgroundColor: modeColors.bgSecondary }} className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-8 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-            <h2 style={{ color: modeColors.text }} className="font-black text-[10px] uppercase tracking-[0.2em] opacity-60 text-orange-600">Administrator Protocols</h2>
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
+            <h2 style={{ color: modeColors.text }} className="font-black text-[10px] uppercase tracking-[0.2em] opacity-60 text-blue-600">Administrator Protocols</h2>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <div className="relative group">
-              <Search size={16} style={{ color: modeColors.textSecondary }} className="absolute left-5 top-1/2 -translate-y-1/2 group-focus-within:text-orange-500 transition-colors" />
+              <Search size={16} style={{ color: modeColors.textSecondary }} className="absolute left-5 top-1/2 -translate-y-1/2 group-focus-within:text-blue-500 transition-colors" />
               <input
                 type="text"
                 placeholder="PROBE REGISTRY..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{ backgroundColor: modeColors.card, borderColor: modeColors.border, color: modeColors.text }}
-                className="w-full sm:w-80 appearance-none border-2 rounded-2xl pl-12 pr-6 py-3 font-black text-[10px] tracking-widest uppercase focus:outline-none focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
+                className="w-full sm:w-80 appearance-none border-2 rounded-2xl pl-12 pr-6 py-3 font-black text-[10px] tracking-widest uppercase focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all shadow-inner"
               />
             </div>
             <button 
               onClick={() => setShowAddModal(true)}
-              className="px-8 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-orange-500/25 hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-500/25 hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2"
             >
               <Plus size={18} />
               Provision Agent

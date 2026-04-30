@@ -317,7 +317,7 @@ const AdminEmailLogs = () => {
               <button onClick={exportCurrentView} className="inline-flex items-center justify-center gap-2 bg-slate-700 text-white px-4 py-3 rounded-xl font-semibold hover:bg-slate-800 transition-colors">
                 Export CSV
               </button>
-              <button onClick={fetchLogs} className="inline-flex items-center justify-center gap-2 bg-orange-500 text-white px-4 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors">
+              <button onClick={fetchLogs} className="inline-flex items-center justify-center gap-2 bg-blue-500 text-white px-4 py-3 rounded-xl font-semibold hover:bg-blue-600 transition-colors">
                 <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                 Refresh
               </button>

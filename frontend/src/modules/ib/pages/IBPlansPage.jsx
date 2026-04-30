@@ -153,7 +153,7 @@ const IBPlansPage = () => {
             <div className="p-6 lg:p-8 space-y-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Commission Tiers</h1>
+                        <h1 className="text-xl font-semibold text-slate-900 tracking-tight">Commission Tiers</h1>
                         <p className="text-slate-500 text-sm font-medium mt-1">Active Structures: <span className="text-blue-600 font-bold">{plans?.filter(p => p.status === 'ACTIVE').length || 0}</span></p>
                     </div>
                     <IBButton 

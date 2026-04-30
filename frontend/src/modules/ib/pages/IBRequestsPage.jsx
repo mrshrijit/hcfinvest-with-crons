@@ -124,7 +124,7 @@ const IBRequestsPage = () => {
             <div className="p-6 lg:p-8 space-y-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Partner Requests</h1>
+                        <h1 className="text-xl font-semibold text-slate-900 tracking-tight">Partner Requests</h1>
                         <p className="text-slate-500 text-sm font-medium mt-1">Pending Review: <span className="text-amber-600 font-bold">{requests?.filter(r => r.status === 'PENDING').length || 0}</span></p>
                     </div>
                     <div className="flex gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">

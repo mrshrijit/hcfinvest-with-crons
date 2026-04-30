@@ -77,21 +77,21 @@ const AdminOverview = () => {
       title: 'Active (24h)', 
       value: stats.activeToday, 
       icon: Activity, 
-      color: 'emerald',
+      color: 'blue',
       subtitle: 'Real-time activity'
     },
     { 
       title: 'Net Deposits', 
       value: `$${(stats.totalDeposits || 0).toLocaleString()}`, 
       icon: Wallet, 
-      color: 'indigo',
+      color: 'blue',
       subtitle: 'Approved funds'
     },
     { 
       title: 'Net Withdrawals', 
       value: `$${(stats.totalWithdrawals || 0).toLocaleString()}`, 
       icon: CreditCard, 
-      color: 'orange',
+      color: 'blue',
       subtitle: 'Processed payouts'
     }
   ]
@@ -120,7 +120,7 @@ const AdminOverview = () => {
                 <p className="text-slate-500 text-sm font-medium mb-1">{stat.title}</p>
                 <p className="text-slate-900 text-3xl font-bold tracking-tight">{stat.value}</p>
                 <p className="text-slate-400 text-xs mt-2 flex items-center gap-1">
-                  <TrendingUp size={12} className="text-emerald-500" />
+                  <TrendingUp size={12} className="text-blue-600" />
                   {stat.subtitle}
                 </p>
               </div>
