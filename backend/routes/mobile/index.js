@@ -10,6 +10,7 @@ import analyticsRoutes from './analytics.js';
 import copyRoutes from './copy.js';
 import supportRoutes from './support.js';
 import ibRoutes from './ib.js';
+import competitionRoutes from './competitions.js';
 
 const router = express.Router();
 
@@ -25,5 +26,6 @@ router.use('/analytics', analyticsRoutes);
 router.use('/copy', copyRoutes);
 router.use('/support', supportRoutes);
 router.use('/ib', ibRoutes);
+router.use('/competitions', competitionRoutes);
 
 export default router;

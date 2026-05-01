@@ -10,8 +10,16 @@ class AnalyticsService {
     /**
      * Get trading performance analytics for a specific account
      */
-    async getTradingAnalytics(accountId, period = 'all') {
-        const query = { tradingAccountId: new mongoose.Types.ObjectId(accountId), status: 'CLOSED' };
+    async getTradingAnalytics(accountId, period = 'all', userId = null) {
+        const query = { status: 'CLOSED' };
+        
+        if (accountId) {
+            query.tradingAccountId = new mongoose.Types.ObjectId(accountId);
+        } else if (userId) {
+            query.userId = new mongoose.Types.ObjectId(userId);
+        } else {
+            return { summary: { totalTrades: 0, totalPnl: 0 }, equityCurve: [], symbolBreakdown: [], dailyPnl: [] };
+        }
         
         if (period !== 'all') {
             const days = parseInt(period);

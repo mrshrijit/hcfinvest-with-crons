@@ -11,7 +11,7 @@ export const cronHealth = {
 };
 import mongoose from "mongoose";
 import axios from "axios";
-import Competition from "../models/Compitition.js";
+import Competition from "../models/Competition.js";
 import CompetitionParticipant from "../models/competitionParticipantSchema.js";
 import TradingAccount from "../models/TradingAccount.js";
 import Trade from "../models/Trade.js";

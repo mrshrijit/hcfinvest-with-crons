@@ -1131,7 +1131,7 @@ const TradingPage = () => {
       }
     }
     checkAuthStatus()
-  }, [navigate, user._id])
+  }, [navigate, user._id, accountId])
 
   // Kill Switch synced timer - securely tracks against backend-provided UTC end time
   useEffect(() => {
@@ -1421,12 +1421,13 @@ const TradingPage = () => {
 
 
   // Fetch admin-set spreads for instruments (based on user's account type)
-  const fetchAdminSpreads = async (accountTypeId = null) => {
+  const fetchAdminSpreads = async (accountTypeId = null, tradingAccountId = null) => {
     try {
       let url = `${API_URL}/charges/spreads`
       const params = new URLSearchParams()
       if (user._id) params.append('userId', user._id)
       if (accountTypeId) params.append('accountTypeId', accountTypeId)
+      if (tradingAccountId || accountId) params.append('tradingAccountId', tradingAccountId || accountId)
       if (params.toString()) url += `?${params.toString()}`
       
       const res = await fetch(url, { headers: authHeaders() })
@@ -2133,9 +2134,7 @@ const TradingPage = () => {
           setAccount(acc)
           setLeverage(acc.leverage || '1:100')
           // Fetch spreads with account type for proper spread lookup
-          if (acc.accountTypeId?._id || acc.accountTypeId) {
-            fetchAdminSpreads(acc.accountTypeId?._id || acc.accountTypeId)
-          }
+          fetchAdminSpreads(acc.accountTypeId?._id || acc.accountTypeId || null, accountId)
         } else {
           navigate('/account')
         }

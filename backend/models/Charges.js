@@ -5,13 +5,18 @@ const chargesSchema = new mongoose.Schema({
   // Priority: USER > INSTRUMENT > SEGMENT > ACCOUNT_TYPE > GLOBAL
   level: {
     type: String,
-    enum: ['USER', 'INSTRUMENT', 'SEGMENT', 'ACCOUNT_TYPE', 'GLOBAL'],
+    enum: ['TRADING_ACCOUNT', 'USER', 'INSTRUMENT', 'SEGMENT', 'ACCOUNT_TYPE', 'GLOBAL'],
     required: true
   },
   // Reference IDs based on level
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
+    default: null
+  },
+  tradingAccountId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'TradingAccount',
     default: null
   },
   instrumentSymbol: {
@@ -41,7 +46,7 @@ const chargesSchema = new mongoose.Schema({
   },
   spreadValue: {
     type: Number,
-    default: 0
+    default: null
   },
   
   // ============ COMMISSION SETTINGS ============
@@ -53,7 +58,7 @@ const chargesSchema = new mongoose.Schema({
   },
   commissionValue: {
     type: Number,
-    default: 0
+    default: null
   },
   // When to charge commission
   commissionOnBuy: {
@@ -73,11 +78,11 @@ const chargesSchema = new mongoose.Schema({
   // Overnight fees (charged daily at rollover time)
   swapLong: {
     type: Number,
-    default: 0
+    default: null
   },
   swapShort: {
     type: Number,
-    default: 0
+    default: null
   },
   swapType: {
     type: String,
@@ -92,11 +97,11 @@ const chargesSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 // Compound index for efficient lookups
-chargesSchema.index({ level: 1, userId: 1, instrumentSymbol: 1, segment: 1, accountTypeId: 1 })
+chargesSchema.index({ level: 1, tradingAccountId: 1, userId: 1, instrumentSymbol: 1, segment: 1, accountTypeId: 1 })
 
 // Static method to get applicable charges for a trade
-// Priority: USER > INSTRUMENT > ACCOUNT_TYPE > SEGMENT > GLOBAL
-chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segment, accountTypeId, preloadedData = null) {
+// Priority: TRADING_ACCOUNT > USER > INSTRUMENT > ACCOUNT_TYPE > SEGMENT > GLOBAL
+chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segment, accountTypeId, tradingAccountId = null, preloadedData = null) {
   const normSymbol = String(symbol || '').toUpperCase().replace(/\.I$/i, '')
   
   // Build query to find all potentially applicable charges (use cache if provided)
@@ -105,6 +110,12 @@ chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segmen
   // Filter and Return merged results
   const applicable = allCharges.filter(charge => {
     const chargeSymbol = charge.instrumentSymbol ? String(charge.instrumentSymbol).toUpperCase().replace(/\.I$/i, '') : null
+
+    if (charge.level === 'TRADING_ACCOUNT') {
+      if (!charge.tradingAccountId || charge.tradingAccountId.toString() !== tradingAccountId?.toString()) return false
+      if (chargeSymbol && chargeSymbol !== normSymbol) return false
+      return true
+    }
 
     if (charge.level === 'USER') {
       if (!charge.userId || charge.userId.toString() !== userId?.toString()) return false
@@ -155,7 +166,7 @@ chargesSchema.statics.getChargesForTrade = async function(userId, symbol, segmen
 
 // Logic Helper - Can be called directly for simulation/frontend-spread-lists
 chargesSchema.statics.mergeCharges = function(applicableCharges) {
-  const priorityOrder = { 'GLOBAL': 1, 'SEGMENT': 2, 'ACCOUNT_TYPE': 3, 'INSTRUMENT': 4, 'USER': 5 }
+  const priorityOrder = { 'GLOBAL': 1, 'SEGMENT': 2, 'ACCOUNT_TYPE': 3, 'INSTRUMENT': 4, 'USER': 5, 'TRADING_ACCOUNT': 6 }
   
   // Sort least specific first so higher priority overwrites
   const sorted = [...applicableCharges].sort((a, b) => priorityOrder[a.level] - priorityOrder[b.level])

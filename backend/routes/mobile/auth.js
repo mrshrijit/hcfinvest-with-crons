@@ -62,7 +62,8 @@ router.post('/login', async (req, res) => {
         lastName: user.lastName,
         email: user.email,
         kycApproved: user.kycApproved,
-        phone: user.phone
+        phone: user.phone,
+        referralCode: user.referralCode
       }
     });
 
@@ -243,43 +244,33 @@ router.post('/signup', async (req, res) => {
 });
 
 /**
- * @route   POST /api/mobile/v1/auth/forgot-password/send-otp
- * @desc    Production-grade Mobile Native flow: send a 6-digit OTP instead of a URL link.
+ * @route   POST /api/mobile/v1/auth/forgot-password
+ * @desc    Alias for send-otp to support various mobile client implementations
  */
-router.post('/forgot-password/send-otp', async (req, res) => {
+const handleForgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email is required' });
     }
-
     const user = await User.findOne({ email: email.toLowerCase() });
-
-    // Always return success for security to prevent email enumeration
     if (!user) {
       return res.json({ success: true, message: 'If the email is registered, an OTP has been sent.' });
     }
-
-    // Generate robust 6-digit OTP via EmailOTP
     const { otp } = await EmailOTP.createOTP(email, 'password_reset', {
       ipAddress: req.ip,
       userAgent: req.get('User-Agent')
     });
-
-    try {
-      await emailService.sendOTPEmail(user.email, otp, 'password_reset');
-    } catch (emailError) {
-      console.error('[Mobile Auth] OTP Email failed:', emailError.message);
-    }
-
+    await emailService.sendOTPEmail(user.email, otp, 'password_reset');
     res.json({ success: true, message: 'If the email is registered, an OTP has been sent.' });
-
   } catch (error) {
     console.error('[Mobile Auth] Forgot Password error:', error);
     res.status(500).json({ success: false, message: 'Error sending reset OTP' });
   }
-});
+};
+
+router.post('/forgot-password', handleForgotPassword);
+router.post('/forgot-password/send-otp', handleForgotPassword);
 
 /**
  * @route   POST /api/mobile/v1/auth/reset-password

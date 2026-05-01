@@ -200,7 +200,7 @@ router.get('/history', async (req, res) => {
         
         if (account) {
           const meta = SYMBOL_REGISTRY[clean] || {};
-          const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId);
+          const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId, account._id);
           const markup = charges.spreadValue || 0;
 
           if (markup > 0) {
@@ -335,7 +335,7 @@ router.get('/current-candle', async (req, res) => {
       
       if (account) {
         const meta = SYMBOL_REGISTRY[clean] || {};
-        const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId);
+        const charges = await Charges.getChargesForTrade(decoded.id, clean, meta.type, account.accountTypeId, account._id);
         const markup = charges.spreadValue || 0;
 
         if (markup > 0) {

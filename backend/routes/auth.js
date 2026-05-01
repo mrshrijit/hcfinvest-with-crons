@@ -163,6 +163,7 @@ router.post("/signup", async (req, res) => {
         adminUrlSlug,
 
         uniqueUserId: user.uniqueUserId,
+        referralCode: user.referralCode
       },
       token,
     });
@@ -554,6 +555,7 @@ router.post("/login", async (req, res) => {
         adminUrlSlug: user.adminUrlSlug,
 
         uniqueUserId: user.uniqueUserId,
+        referralCode: user.referralCode,
       },
       token,
     });

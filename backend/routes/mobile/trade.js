@@ -315,7 +315,7 @@ router.get('/estimate', authMiddleware, async (req, res) => {
 
     // 2. Calculate Estimated Commission
     const Charges = (await import('../../models/Charges.js')).default;
-    const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId);
+    const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId, accountId);
     
     let estimatedCommission = 0;
     if (charges.commissionType === 'fixed') {

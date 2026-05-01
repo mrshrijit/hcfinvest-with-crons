@@ -40,6 +40,7 @@ router.get('/charges/:accountId', authMiddleware, async (req, res) => {
         symbol,
         meta.type,
         account.accountTypeId,
+        account._id,
         preloadedData
       );
       
@@ -129,7 +130,7 @@ router.get('/candles', authMiddleware, async (req, res) => {
         
         if (account) {
           const meta = SYMBOL_REGISTRY[symbol] || {};
-          const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId);
+          const charges = await Charges.getChargesForTrade(req.user.id, symbol, meta.type, account.accountTypeId, account._id);
           const markup = charges.spreadValue || 0;
 
              if (markup > 0) {

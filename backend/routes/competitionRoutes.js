@@ -3,7 +3,7 @@
 
 import express from "express";
 import mongoose from "mongoose";
-import Competition from "../models/Compitition.js";
+import Competition from "../models/Competition.js";
 import CompetitionParticipant from "../models/competitionParticipantSchema.js";
 import User from "../models/User.js";
 import emailService from "../services/emailService.js";

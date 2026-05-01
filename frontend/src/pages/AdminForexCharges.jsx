@@ -25,6 +25,11 @@ import { toast } from "react-toastify";
 
 // Level hierarchy configuration
 const LEVEL_CONFIG = {
+  TRADING_ACCOUNT: {
+    priority: 0,
+    label: "Specific Trading Account",
+    color: "bg-red-500/10 text-red-400 border-red-500/20",
+  },
   USER: {
     priority: 1,
     label: "Specific User",
@@ -79,12 +84,16 @@ const AdminForexCharges = () => {
   const [users, setUsers] = useState([]);
   const [accountTypes, setAccountTypes] = useState([]);
   const [supportedSymbols, setSupportedSymbols] = useState([]);
+  const [tradingAccounts, setTradingAccounts] = useState([]);
 
   // Search & Filters
   const [userSearch, setUserSearch] = useState("");
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedAccountType, setSelectedAccountType] = useState(null);
+  const [accountSearch, setAccountSearch] = useState("");
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const [selectedTradingAccount, setSelectedTradingAccount] = useState(null);
 
   const [filterLevel, setFilterLevel] = useState("ALL");
 
@@ -93,6 +102,7 @@ const AdminForexCharges = () => {
     segment: "Forex",
     instrumentSymbol: "",
     userId: "",
+    tradingAccountId: "",
     accountTypeId: "",
     spreadType: "FIXED", // PERCENTAGE removed for core mathematical safety
     spreadValue: "",
@@ -112,6 +122,7 @@ const AdminForexCharges = () => {
     fetchUsers();
     fetchAccountTypes();
     fetchSupportedSymbols();
+    fetchTradingAccounts();
   }, []);
 
   const fetchSupportedSymbols = async () => {
@@ -144,6 +155,16 @@ const AdminForexCharges = () => {
     }
   };
 
+  const fetchTradingAccounts = async () => {
+    try {
+      const res = await fetch(`${API_URL}/tradingAccounts/all`);
+      const data = await res.json();
+      if (data.success) setTradingAccounts(data.accounts || []);
+    } catch (error) {
+      console.error("Error fetching trading accounts:", error);
+    }
+  };
+
   const fetchCharges = async () => {
     setLoading(true);
     try {
@@ -166,11 +187,11 @@ const AdminForexCharges = () => {
 
       const payload = {
         ...form,
-        spreadValue: form.spreadValue !== "" ? parseFloat(form.spreadValue) : 0,
+        spreadValue: form.spreadValue !== "" ? parseFloat(form.spreadValue) : null,
         commissionValue:
-          form.commissionValue !== "" ? parseFloat(form.commissionValue) : 0,
-        swapLong: form.swapLong !== "" ? parseFloat(form.swapLong) : 0,
-        swapShort: form.swapShort !== "" ? parseFloat(form.swapShort) : 0,
+          form.commissionValue !== "" ? parseFloat(form.commissionValue) : null,
+        swapLong: form.swapLong !== "" ? parseFloat(form.swapLong) : null,
+        swapShort: form.swapShort !== "" ? parseFloat(form.swapShort) : null,
       };
 
       const res = await fetch(url, {
@@ -219,6 +240,7 @@ const AdminForexCharges = () => {
         segment: charge.segment || "Forex",
         instrumentSymbol: charge.instrumentSymbol || "",
         userId: charge.userId?._id || charge.userId || "",
+        tradingAccountId: charge.tradingAccountId?._id || charge.tradingAccountId || "",
         accountTypeId: charge.accountTypeId?._id || charge.accountTypeId || "",
         spreadType: "FIXED",
         spreadValue:
@@ -245,6 +267,13 @@ const AdminForexCharges = () => {
         );
         setSelectedAccountType(accType || null);
       } else setSelectedAccountType(null);
+
+      if (charge.level === "TRADING_ACCOUNT" && charge.tradingAccountId) {
+        const tAcc = tradingAccounts.find(
+          (a) => a._id === (charge.tradingAccountId?._id || charge.tradingAccountId),
+        );
+        setSelectedTradingAccount(tAcc || null);
+      } else setSelectedTradingAccount(null);
     } else {
       resetForm();
     }
@@ -256,7 +285,9 @@ const AdminForexCharges = () => {
     setForm(initialFormState);
     setSelectedUser(null);
     setSelectedAccountType(null);
+    setSelectedTradingAccount(null);
     setUserSearch("");
+    setAccountSearch("");
   };
 
   // Visual Helper for Table Row Target
@@ -272,6 +303,11 @@ const AdminForexCharges = () => {
     if (c.level === "USER")
       return (
         `${c.userId?.name || c.userId?.email || "User"}` +
+        (c.instrumentSymbol ? ` on ${c.instrumentSymbol}` : " (All Assets)")
+      );
+    if (c.level === "TRADING_ACCOUNT")
+      return (
+        `Account ID: ${c.tradingAccountId?.accountId || "Unknown"}` +
         (c.instrumentSymbol ? ` on ${c.instrumentSymbol}` : " (All Assets)")
       );
     return "Unknown";
@@ -435,8 +471,8 @@ const AdminForexCharges = () => {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-slate-300 text-xs italic">
-                                Default
+                              <span className="text-slate-400 text-xs italic bg-slate-100 px-2 py-1 rounded">
+                                Inherited (Default)
                               </span>
                             )}
                           </td>
@@ -468,8 +504,8 @@ const AdminForexCharges = () => {
                                 </div>
                               </div>
                             ) : (
-                              <span className="text-slate-300 text-xs italic">
-                                Default
+                              <span className="text-slate-400 text-xs italic bg-slate-100 px-2 py-1 rounded">
+                                Inherited (Default)
                               </span>
                             )}
                           </td>
@@ -550,6 +586,7 @@ const AdminForexCharges = () => {
                       <option value="ACCOUNT_TYPE">Account Tier</option>
                       <option value="INSTRUMENT">Specific Asset</option>
                       <option value="USER">Specific User</option>
+                      <option value="TRADING_ACCOUNT">Specific Trading Account</option>
                     </select>
                   </div>
 
@@ -605,10 +642,10 @@ const AdminForexCharges = () => {
                     </div>
                   )}
 
-                  {["INSTRUMENT", "USER"].includes(form.level) && (
+                  {["INSTRUMENT", "USER", "TRADING_ACCOUNT"].includes(form.level) && (
                     <div className="space-y-2 relative">
                       <label className="text-xs text-slate-500 font-bold uppercase tracking-tight ml-1">
-                        Target Symbol {form.level === "USER" && "(Optional)"}
+                        Target Symbol {["USER", "TRADING_ACCOUNT"].includes(form.level) && "(Optional)"}
                       </label>
                       <select
                         value={form.instrumentSymbol}
@@ -627,7 +664,7 @@ const AdminForexCharges = () => {
                         required={form.level === "INSTRUMENT"}
                       >
                         <option value="">
-                          {form.level === "USER"
+                          {["USER", "TRADING_ACCOUNT"].includes(form.level)
                             ? "All Assets"
                             : "Select Asset"}
                         </option>
@@ -710,6 +747,81 @@ const AdminForexCharges = () => {
                                     </span>
                                     <span className="text-slate-400 text-xs">
                                       {u.email}
+                                    </span>
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                      </div>
+                    </div>
+                  )}
+
+                  {form.level === "TRADING_ACCOUNT" && (
+                    <div className="space-y-2 md:col-span-2">
+                      <label className="text-xs text-slate-500 font-bold uppercase tracking-tight ml-1">
+                        Target Trading Account
+                      </label>
+                      <div className="relative">
+                        <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                          <Search className="w-4 h-4 text-slate-400 mr-2" />
+                          <input
+                            type="text"
+                            placeholder="Search by Account ID..."
+                            value={
+                              selectedTradingAccount
+                                ? selectedTradingAccount.accountId
+                                : accountSearch
+                            }
+                            onChange={(e) => {
+                              setAccountSearch(e.target.value);
+                              setSelectedTradingAccount(null);
+                              setShowAccountDropdown(true);
+                            }}
+                            onFocus={() => setShowAccountDropdown(true)}
+                            className="bg-transparent border-none text-slate-900 font-medium outline-none w-full placeholder-slate-300"
+                            required
+                          />
+                          {selectedTradingAccount && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedTradingAccount(null);
+                                setAccountSearch("");
+                                setForm({ ...form, tradingAccountId: "" });
+                              }}
+                            >
+                              <X className="w-4 h-4 text-slate-400" />
+                            </button>
+                          )}
+                        </div>
+                        {showAccountDropdown &&
+                          !selectedTradingAccount &&
+                          accountSearch.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-10 p-2">
+                              {tradingAccounts
+                                .filter(
+                                  (a) =>
+                                    a.accountId &&
+                                    a.accountId
+                                      .toLowerCase()
+                                      .includes(accountSearch.toLowerCase()),
+                                )
+                                .slice(0, 10)
+                                .map((a) => (
+                                  <div
+                                    key={a._id}
+                                    className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex flex-col rounded-xl transition-colors"
+                                    onClick={() => {
+                                      setSelectedTradingAccount(a);
+                                      setForm({ ...form, tradingAccountId: a._id });
+                                      setShowAccountDropdown(false);
+                                    }}
+                                  >
+                                    <span className="text-slate-900 text-sm font-bold">
+                                      {a.accountId || "Unknown Account"}
+                                    </span>
+                                    <span className="text-slate-400 text-xs">
+                                      {a.accountName || "No Name"}
                                     </span>
                                   </div>
                                 ))}

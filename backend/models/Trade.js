@@ -31,7 +31,7 @@ const tradeSchema = new mongoose.Schema({
   },
   segment: {
     type: String,
-    enum: ['Forex', 'Crypto', 'Commodities', 'Indices', 'Metals', 'FOREX', 'CRYPTO', 'COMMODITIES', 'INDICES', 'METALS'],
+    enum: ['Forex', 'Crypto', 'Commodity', 'Index', 'Indices', 'Metals', 'FOREX', 'CRYPTO', 'COMMODITY', 'COMMODITIES', 'INDEX', 'INDICES', 'METALS'],
     required: true
   },
   side: {

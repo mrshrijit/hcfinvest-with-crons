@@ -12,18 +12,19 @@ const router = express.Router();
 router.get('/trading', authMiddleware, async (req, res) => {
     try {
         const { accountId, period } = req.query;
+        let data;
 
-        if (!accountId) {
-            return res.status(400).json({ success: false, message: 'accountId is required' });
+        if (accountId) {
+            // Verify account ownership
+            const account = await TradingAccount.findOne({ _id: accountId, userId: req.user.id });
+            if (!account) {
+                return res.status(404).json({ success: false, message: 'Trading account not found or access denied' });
+            }
+            data = await analyticsService.getTradingAnalytics(accountId, period);
+        } else {
+            // Aggregate view for all user's accounts
+            data = await analyticsService.getTradingAnalytics(null, period, req.user.id);
         }
-
-        // Verify account ownership
-        const account = await TradingAccount.findOne({ _id: accountId, userId: req.user.id });
-        if (!account) {
-            return res.status(404).json({ success: false, message: 'Trading account not found or access denied' });
-        }
-
-        const data = await analyticsService.getTradingAnalytics(accountId, period);
         res.json({ success: true, data });
     } catch (error) {
         console.error('[Mobile Analytics] Trading Error:', error);

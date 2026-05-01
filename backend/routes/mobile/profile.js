@@ -59,7 +59,8 @@ router.put('/update', authMiddleware, async (req, res) => {
         address: user.address,
         city: user.city,
         country: user.country,
-        dateOfBirth: user.dateOfBirth
+        dateOfBirth: user.dateOfBirth,
+        referralCode: user.referralCode
       }
     });
   } catch (error) {

@@ -6,7 +6,7 @@ const router = express.Router()
 // GET /api/charges/spreads - Get spreads for all symbols currently known by the registry
 router.get('/spreads', async (req, res) => {
   try {
-    const { userId, accountTypeId } = req.query
+    const { userId, accountTypeId, tradingAccountId } = req.query
     
     // Get all active charges once
     const allActiveCharges = await Charges.find({ isActive: true })
@@ -31,6 +31,9 @@ router.get('/spreads', async (req, res) => {
       const applicable = allActiveCharges.filter(c => {
         const cSym = c.instrumentSymbol ? norm(c.instrumentSymbol) : null
         
+        if (c.level === 'TRADING_ACCOUNT') {
+          return c.tradingAccountId?.toString() === tradingAccountId && (!cSym || cSym === normSym)
+        }
         if (c.level === 'USER') {
           return c.userId?.toString() === userId && (!cSym || cSym === normSym)
         }
@@ -76,6 +79,7 @@ router.get('/', async (req, res) => {
 
     const charges = await Charges.find(query)
       .populate('userId', 'name email mobile')
+      .populate('tradingAccountId', 'accountId accountName')
       .sort({ level: 1, createdAt: -1 })
     res.json({ success: true, charges })
   } catch (error) {
@@ -103,6 +107,7 @@ router.post('/', async (req, res) => {
     const {
       level,
       userId,
+      tradingAccountId,
       instrumentSymbol,
       segment,
       accountTypeId,
@@ -129,18 +134,19 @@ router.post('/', async (req, res) => {
     const charge = await Charges.create({
       level,
       userId: userId || null,
+      tradingAccountId: tradingAccountId || null,
       instrumentSymbol: instrumentSymbol ? String(instrumentSymbol).toUpperCase().replace(/\.I$/i, '') : null,
       segment: segment || null,
       accountTypeId: accountTypeId || null,
       spreadType: spreadType || 'FIXED',
-      spreadValue: spreadValue || 0,
+      spreadValue: spreadValue !== undefined ? spreadValue : null,
       commissionType: commissionType || 'PER_LOT',
-      commissionValue: commissionValue || 0,
+      commissionValue: commissionValue !== undefined ? commissionValue : null,
       commissionOnBuy: commissionOnBuy !== false,
       commissionOnSell: commissionOnSell !== false,
       commissionOnClose: commissionOnClose || false,
-      swapLong: swapLong || 0,
-      swapShort: swapShort || 0,
+      swapLong: swapLong !== undefined ? swapLong : null,
+      swapShort: swapShort !== undefined ? swapShort : null,
       swapType: swapType || 'POINTS',
       isActive: true
     })
@@ -158,6 +164,7 @@ router.put('/:id', async (req, res) => {
     const {
       level,
       userId,
+      tradingAccountId,
       instrumentSymbol,
       segment,
       accountTypeId,
@@ -181,6 +188,7 @@ router.put('/:id', async (req, res) => {
 
     if (level !== undefined) charge.level = level
     if (userId !== undefined) charge.userId = userId || null
+    if (tradingAccountId !== undefined) charge.tradingAccountId = tradingAccountId || null
     if (instrumentSymbol !== undefined) charge.instrumentSymbol = instrumentSymbol ? String(instrumentSymbol).toUpperCase().replace(/\.I$/i, '') : null
     if (segment !== undefined) charge.segment = segment
     if (accountTypeId !== undefined) charge.accountTypeId = accountTypeId || null

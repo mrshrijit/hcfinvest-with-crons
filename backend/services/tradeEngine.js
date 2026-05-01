@@ -249,7 +249,7 @@ class TradeEngine {
     }
 
     // Get charges for this trade
-    const charges = await Charges.getChargesForTrade(userId, symbol, segment, account.accountTypeId?._id)
+    const charges = await Charges.getChargesForTrade(userId, symbol, segment, account.accountTypeId?._id, tradingAccountId)
     console.log(`Charges retrieved: spread=${charges.spreadValue}, commission=${charges.commissionValue}, commissionType=${charges.commissionType}`)
 
     // Calculate execution price with spread
@@ -390,7 +390,8 @@ class TradeEngine {
       trade.userId, 
       trade.symbol, 
       trade.segment, 
-      trade.tradingAccountId?.accountTypeId?._id
+      trade.tradingAccountId?.accountTypeId?._id,
+      trade.tradingAccountId?._id || trade.tradingAccountId
     )
     
     // Calculate commission on close if enabled (proportioned by quantity)

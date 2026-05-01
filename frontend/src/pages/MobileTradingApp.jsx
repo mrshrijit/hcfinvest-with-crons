@@ -328,21 +328,24 @@ const MobileTradingApp = () => {
         }
         setSelectedAccount(selectedAcc)
         // Fetch spreads with account type
-        if (selectedAcc.accountTypeId?._id || selectedAcc.accountTypeId) {
-          fetchAdminSpreads(userId, selectedAcc.accountTypeId?._id || selectedAcc.accountTypeId)
-        }
+        fetchAdminSpreads(
+          userId, 
+          selectedAcc.accountTypeId?._id || selectedAcc.accountTypeId || null, 
+          selectedAcc._id
+        )
       }
     } catch (e) {}
     setLoading(false)
   }
 
   // Fetch admin-set spreads for instruments (based on user's account type)
-  const fetchAdminSpreads = async (userId, accountTypeId) => {
+  const fetchAdminSpreads = async (userId, accountTypeId, tradingAccountId = null) => {
     try {
       let url = `${API_URL}/charges/spreads`
       const params = new URLSearchParams()
       if (userId) params.append('userId', userId)
       if (accountTypeId) params.append('accountTypeId', accountTypeId)
+      if (tradingAccountId) params.append('tradingAccountId', tradingAccountId)
       if (params.toString()) url += `?${params.toString()}`
       
       const res = await fetch(url, { headers: authHeaders() })
