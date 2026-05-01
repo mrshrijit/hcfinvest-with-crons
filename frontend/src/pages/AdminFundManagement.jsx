@@ -189,7 +189,7 @@ const AdminFundManagement = () => {
   
   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
     <div className="flex items-center gap-2 mb-2">
-      <ArrowDownRight size={18} className="text-green-600" />
+      <ArrowDownRight size={18} className="text-blue-600" />
       <p className="text-gray-600 text-sm">Total Deposits</p>
     </div>
     <p className="text-gray-900 text-2xl font-bold">
@@ -199,7 +199,7 @@ const AdminFundManagement = () => {
 
   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
     <div className="flex items-center gap-2 mb-2">
-      <ArrowUpRight size={18} className="text-red-600" />
+      <ArrowUpRight size={18} className="text-blue-600" />
       <p className="text-gray-600 text-sm">Total Withdrawals</p>
     </div>
     <p className="text-gray-900 text-2xl font-bold">
@@ -209,7 +209,7 @@ const AdminFundManagement = () => {
 
   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
     <div className="flex items-center gap-2 mb-2">
-      <Clock size={18} className="text-yellow-600" />
+      <Clock size={18} className="text-blue-600" />
       <p className="text-gray-600 text-sm">Pending Requests</p>
     </div>
     <p className="text-gray-900 text-2xl font-bold">
@@ -219,7 +219,7 @@ const AdminFundManagement = () => {
 
   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
     <div className="flex items-center gap-2 mb-2">
-      <Wallet size={18} className="text-purple-600" />
+      <Wallet size={18} className="text-blue-600" />
       <p className="text-gray-600 text-sm">Net Balance</p>
     </div>
     <p className="text-gray-900 text-2xl font-bold">

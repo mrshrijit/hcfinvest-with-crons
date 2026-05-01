@@ -167,16 +167,16 @@ const AdminCompetition = () => {
               marginBottom: '20px'
             }}
           >
-            <h1
-              style={{
-                margin: 0,
-                color: whiteTheme.textPrimary,
-                fontSize: '24px',
-                fontWeight: 'bold'
-              }}
-            >
-              Trading Competitions
-            </h1>
+<h1
+  style={{
+    margin: 0,
+    color: whiteTheme.textPrimary,
+    fontSize: '24px',
+    fontWeight: "600"   // semibold
+  }}
+>
+  Trading Competitions
+</h1>
 
             <button
               style={{

@@ -227,10 +227,10 @@ const AdminEmailLogs = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {[
-            { label: 'Total Emails', value: stats.total || 0, icon: Mail, tone: 'text-slate-700' },
-            { label: 'Sent', value: stats.sent || 0, icon: CheckCircle2, tone: 'text-green-600' },
-            { label: 'Pending', value: stats.pending || 0, icon: Clock3, tone: 'text-yellow-600' },
-            { label: 'Failed', value: stats.failed || 0, icon: AlertTriangle, tone: 'text-red-600' }
+            { label: 'Total Emails', value: stats.total || 0, icon: Mail, tone: 'text-blue-600' },
+            { label: 'Sent', value: stats.sent || 0, icon: CheckCircle2, tone: 'text-blue-600' },
+            { label: 'Pending', value: stats.pending || 0, icon: Clock3, tone: 'text-blue-600' },
+            { label: 'Failed', value: stats.failed || 0, icon: AlertTriangle, tone: 'text-blue-600' }
           ].map(card => (
             <div key={card.label} style={{ backgroundColor: modeColors.bgCard, borderColor: modeColors.border }} className="rounded-xl border p-5 shadow-sm">
               <div className="flex items-center justify-between">

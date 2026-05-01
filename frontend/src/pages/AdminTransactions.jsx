@@ -112,9 +112,9 @@ const AdminTransactions = () => {
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {[
-          { label: 'Pending Authorizations', count: transactions.filter(t => t.status === 'Pending').length, icon: Clock, color: 'yellow' },
+          { label: 'Pending Authorizations', count: transactions.filter(t => t.status === 'Pending').length, icon: Clock, color: 'blue' },
           { label: 'Deposit Volume (24h)', count: '$' + transactions.filter(t => t.type === 'Deposit').reduce((acc, curr) => acc + curr.amount, 0).toLocaleString(), icon: TrendingUp, color: 'blue' },
-          { label: 'Total Outflows', count: '$' + transactions.filter(t => t.type === 'Withdrawal').reduce((acc, curr) => acc + curr.amount, 0).toLocaleString(), icon: TrendingDown, color: 'red' }
+          { label: 'Total Outflows', count: '$' + transactions.filter(t => t.type === 'Withdrawal').reduce((acc, curr) => acc + curr.amount, 0).toLocaleString(), icon: TrendingDown, color: 'blue' }
         ].map((stat, i) => (
           <div key={i} className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-slate-100 transition-all group">
             <div className="flex items-center gap-4 mb-4">
@@ -134,11 +134,11 @@ const AdminTransactions = () => {
         <div className="p-6 sm:p-10 border-b border-slate-50 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center shadow-lg">
-                   <ShieldCheck size={28} className="text-white" />
+                <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center shadow-lg">
+                   <ShieldCheck size={28} className="text-blue-600" />
                 </div>
                 <div>
-                   <h2 className="text-slate-900 font-black text-2xl tracking-tight uppercase">Master Ledger</h2>
+                   <h2 className="text-slate-900 font-semibold text-xl tracking-tight uppercase">Master Ledger</h2>
                    <p className="text-slate-600 font-bold text-xs uppercase tracking-widest mt-1">Real-time financial stream synchronization</p>
                 </div>
              </div>

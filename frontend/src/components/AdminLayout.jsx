@@ -368,15 +368,15 @@ const AdminLayout = ({ children, title, subtitle }) => {
         {/* Logo Section */}
         <div className="h-24 flex items-center justify-center relative border-b border-slate-100 bg-white">
           <div className="flex items-center justify-center p-4">
-            <img 
-              src="/hcfinvest_orange_logo.png" 
-              alt="hcfinvest" 
-              className={`${sidebarExpanded ? 'w-16 h-16' : 'w-10 h-10'} object-contain flex-shrink-0 transition-all duration-300`}
-              onError={(e) => {
-                e.target.style.display = 'none'
-                if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'
-              }}
-            />
+
+              <img
+                src={sidebarExpanded ? "/sidebarlogo.jpeg" : "/H LOGO.jpg.jpeg"}
+                alt="hcfinvest"
+                // style={{border:'1px solid red'}}
+                className={`${
+                  sidebarExpanded ? 'w-48 h-16' : 'w-10 h-10'
+                } object-contain transition-all duration-300`}
+              />
             <div className={`${sidebarExpanded ? 'w-16 h-16' : 'w-10 h-10'} bg-orange-500 rounded-xl items-center justify-center flex-shrink-0 hidden transition-all duration-300`}>
               <span className="text-white font-bold text-sm">HCF</span>
             </div>

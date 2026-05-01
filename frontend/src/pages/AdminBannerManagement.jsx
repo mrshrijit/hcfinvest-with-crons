@@ -218,7 +218,7 @@ const AdminBannerManagement = () => {
               <Layout size={24} />
             </div>
             <div>
-              <h3 className="text-slate-900 font-bold text-lg">Marketing Stack</h3>
+              <h3 className="text-slate-900 font-semibold text-lg">Marketing Stack</h3>
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">{banners.length} Production Assets</p>
             </div>
           </div>
@@ -266,7 +266,7 @@ const AdminBannerManagement = () => {
               <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Palette className="text-blue-600" size={24} />
-                  <h2 className="text-xl font-black text-slate-900 tracking-tight">Hero Customizer</h2>
+                  <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Hero Customizer</h2>
                 </div>
                 <button onClick={() => setIsEditorOpen(false)} className="p-2 hover:bg-slate-50 text-slate-400 rounded-full"><X size={20}/></button>
               </div>

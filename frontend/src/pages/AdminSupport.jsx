@@ -207,19 +207,19 @@ const AdminSupport = () => {
             label: "Open Priority",
             value: stats.open,
             icon: AlertCircle,
-            color: "red",
+            color: "blue",
           },
           {
             label: "Active Support",
             value: stats.inProgress,
             icon: Clock,
-            color: "yellow",
+            color: "blue",
           },
           {
             label: "Resolved",
             value: stats.resolved,
             icon: CheckCircle,
-            color: "green",
+            color: "blue",
           },
         ].map((stat, idx) => (
           <div
@@ -250,7 +250,7 @@ const AdminSupport = () => {
       <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm shadow-slate-100 animate-in fade-in slide-in-from-bottom-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b border-slate-50">
           <div>
-            <h2 className="text-slate-900 font-black text-2xl tracking-tight">
+            <h2 className="text-slate-900 font-semibold text-xl tracking-tight">
               Active Inquiries
             </h2>
             <p className="text-slate-500 text-sm font-medium mt-1">
@@ -397,11 +397,11 @@ const AdminSupport = () => {
             {/* Thread Header */}
             <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-5">
-                <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
+                <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
                   <HeadphonesIcon size={28} className="text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="text-slate-900 font-black text-2xl tracking-tight uppercase">
+                  <h3 className="text-slate-900 font-semibold text-xl tracking-tight uppercase">
                     Support Thread
                   </h3>
                   <p className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-1">
@@ -443,7 +443,7 @@ const AdminSupport = () => {
                 <p className="text-blue-400 text-[10px] font-black uppercase tracking-widest mb-2 italic">
                   Initial Request Vector
                 </p>
-                <h4 className="text-slate-900 font-black text-xl mb-1">
+                <h4 className="text-slate-900 font-semibold text-xl mb-1">
                   {selectedTicket.subject}
                 </h4>
                 <p className="text-slate-500 text-sm italic">
@@ -460,8 +460,8 @@ const AdminSupport = () => {
                   <div
                     className={`max-w-[85%] rounded-[2rem] p-6 shadow-sm border ${
                       msg.sender === "ADMIN"
-                        ? "bg-slate-900 text-white border-slate-800 rounded-tr-none"
-                        : "bg-slate-50 text-slate-900 border-slate-100 rounded-tl-none"
+                        ? "bg-blue-50 text-black border-slate-800 rounded-tr-none"
+                        : "bg-blue-50 text-slate-900 border-slate-100 rounded-tl-none"
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-2 opacity-60">

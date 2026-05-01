@@ -176,27 +176,27 @@ const AdminKYC = () => {
             value: stats.pending,
             icon: Clock,
             color: "amber",
-            themeColor: "yellow",
+            themeColor: "blue",
           },
           {
             label: "Validated",
             value: stats.approved,
             icon: Check,
             color: "green",
-            themeColor: "green",
+            themeColor: "blue",
           },
           {
             label: "Flagged",
             value: stats.rejected,
             icon: X,
             color: "red",
-            themeColor: "red",
+            themeColor: "blue",
           },
         ].map((stat, idx) => (
           <div
             key={idx}
             style={{
-              backgroundColor: modeColors.card,
+              backgroundColor: modeColors.bgCard,
               borderColor: modeColors.border,
             }}
             className="rounded-[2rem] p-6 border shadow-sm group"
@@ -249,7 +249,7 @@ const AdminKYC = () => {
           className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8 border-b"
         >
           <div className="flex items-center gap-4">
-            <div className="w-1.5 h-8 bg-orange-500 rounded-full" />
+            <div className="w-1.5 h-8 bg-blue-600 rounded-full" />
             <div>
               <h2
                 style={{ color: modeColors.text }}
@@ -389,7 +389,7 @@ const AdminKYC = () => {
                       }}
                       className="flex items-center gap-3 px-4 py-2.5 rounded-2xl border"
                     >
-                      <FileText size={18} className="text-orange-500" />
+                      <FileText size={18} className="text-blue-600" />
                       <div>
                         <p
                           style={{ color: modeColors.textSecondary }}

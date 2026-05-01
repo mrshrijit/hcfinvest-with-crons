@@ -135,16 +135,16 @@ const AdminOverview = () => {
             <div style={{ backgroundColor: modeColors.bgCard }} className="rounded-3xl p-8 border border-slate-200 shadow-sm">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-slate-900 font-bold text-lg flex items-center gap-2">
-                  <Clock className="text-orange-500 w-5 h-5" />
+                  <Clock className="text-blue-600 w-5 h-5" />
                   Action Queue
                 </h2>
-                <span className="bg-orange-50 text-orange-600 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Pending</span>
+                <span className="bg-blue-50 text-blue-600 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Pending</span>
               </div>
               
               <div className="space-y-4">
                 <button 
                   onClick={() => navigate('/admin/users')}
-                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50 transition-all group"
+                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-blue-50 border border-blue-100 hover:border-blue-200 hover:bg-blue-50 transition-all group"
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
@@ -160,31 +160,31 @@ const AdminOverview = () => {
 
                 <button 
                   onClick={() => navigate('/admin/transactions')}
-                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-orange-200 hover:bg-orange-50 transition-all group"
+                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-blue-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50 transition-all group"
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <Wallet className="text-orange-600 w-5 h-5" />
+                      <Wallet className="text-blue-600 w-5 h-5" />
                     </div>
                     <div className="text-left">
                       <p className="text-slate-900 font-bold text-sm">Payout Requests</p>
                       <p className="text-slate-400 text-xs">{stats.pendingWithdrawals} pending transfer</p>
                     </div>
                   </div>
-                  <ArrowRight size={16} className="text-slate-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
                 </button>
                 
-                <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <TrendingUp className="text-indigo-600 w-5 h-5" />
+                      <TrendingUp className="text-blue-600 w-5 h-5" />
                     </div>
                     <div className="text-left">
-                      <p className="text-indigo-900 font-bold text-sm">Live Positions</p>
-                      <p className="text-indigo-400 text-xs">{stats.activeTrades} trades running</p>
+                      <p className="text-blue-900 font-bold text-sm">Live Positions</p>
+                      <p className="text-slate-400 text-xs">{stats.activeTrades} trades running</p>
                     </div>
                   </div>
-                  <span className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse" />
+                  <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
                 </div>
               </div>
             </div>
