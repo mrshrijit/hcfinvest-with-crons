@@ -28,10 +28,13 @@ const getSymbolMultiplier = (symbol) => {
  */
 export const getAdminMarkupValue = (symbol, adminSpreads, currentSpread = 0) => {
   const cleanSym = canonicalSymbol(symbol);
-  const spreadConfig = adminSpreads?.[cleanSym];
-  if (!spreadConfig || (!spreadConfig.spread && !spreadConfig.spreadValue)) return 0;
+  const spreadConfig = adminSpreads?.[cleanSym] || adminSpreads?.[symbol] || null;
+  
+  if (!spreadConfig) return 0;
+  
+  const spreadValue = parseFloat(spreadConfig.spread || spreadConfig.spreadValue || 0);
+  if (spreadValue <= 0) return 0;
 
-  const spreadValue = spreadConfig.spread || spreadConfig.spreadValue || 0;
   const spreadType = spreadConfig.spreadType || 'FIXED';
 
   let markup = 0;
@@ -40,7 +43,8 @@ export const getAdminMarkupValue = (symbol, adminSpreads, currentSpread = 0) => 
     markup = (currentSpread * (spreadValue / 100)) / 2;
   } else {
     // FIXED spread - convert from points/pips to actual price units and divide by 2 for balanced spread
-    markup = (spreadValue * getSymbolMultiplier(cleanSym)) / 2;
+    const multiplier = getSymbolMultiplier(cleanSym);
+    markup = (spreadValue * multiplier) / 2;
   }
   
   return markup;
