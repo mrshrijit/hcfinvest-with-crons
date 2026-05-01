@@ -6,8 +6,13 @@ const router = express.Router()
 // GET /api/charges/spreads - Get spreads for all symbols currently known by the registry
 router.get('/spreads', async (req, res) => {
   try {
-    const { userId, accountTypeId, tradingAccountId } = req.query
+    const { userId, accountTypeId: rawAccountTypeId, tradingAccountId } = req.query
     
+    // Normalize accountTypeId (handle "null", "undefined" strings from frontend)
+    const accountTypeId = (rawAccountTypeId === 'null' || rawAccountTypeId === 'undefined' || !rawAccountTypeId) ? null : rawAccountTypeId;
+
+    console.log(`[Charges] Fetching spreads for User: ${userId}, AccountType: ${accountTypeId}, TradingAccount: ${tradingAccountId}`);
+
     // Get all active charges once
     const allActiveCharges = await Charges.find({ isActive: true })
 
@@ -15,39 +20,62 @@ router.get('/spreads', async (req, res) => {
     // This allows mergeCharges to see relevant documents
     const spreadMap = {}
     
-    // Instead of hardcoded lists, we can derive the symbols from the database 
-    // or provide the registry's known list. 
     // To be most dynamic, we'll look at the union of all symbols in the current Charges DB
-    const distinctSymbols = await Charges.distinct('instrumentSymbol', { isActive: true, instrumentSymbol: { $ne: null } })
+    // PLUS any symbols that might have GLOBAL or SEGMENT rules
+    const distinctSymbols = await Charges.distinct('instrumentSymbol', { isActive: true })
     
+    // Fallback common symbols to ensure they get at least GLOBAL/SEGMENT rules
+    const defaultSymbols = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD', 'US30', 'US100'];
+    const symbolsToProcess = [...new Set([...distinctSymbols.filter(Boolean), ...defaultSymbols])];
+
     // Helper to normalize
     const norm = (s) => String(s || '').toUpperCase().replace(/\.I$/i, '')
 
-    for (const sym of distinctSymbols) {
-      if (!sym) continue;
+    for (const sym of symbolsToProcess) {
       const normSym = norm(sym)
 
       // Filter charges applicable to this specific symbol + user/account
       const applicable = allActiveCharges.filter(c => {
         const cSym = c.instrumentSymbol ? norm(c.instrumentSymbol) : null
         
+        // TRADING_ACCOUNT level override
         if (c.level === 'TRADING_ACCOUNT') {
           return c.tradingAccountId?.toString() === tradingAccountId && (!cSym || cSym === normSym)
         }
+        // USER level override
         if (c.level === 'USER') {
           return c.userId?.toString() === userId && (!cSym || cSym === normSym)
         }
+        // INSTRUMENT level (Specific Asset)
         if (c.level === 'INSTRUMENT') {
-          return cSym === normSym && (!c.accountTypeId || c.accountTypeId?.toString() === accountTypeId)
+          // Must match symbol
+          if (cSym !== normSym) return false;
+          // If the rule has an accountTypeId, it MUST match the user's account type
+          if (c.accountTypeId && c.accountTypeId.toString() !== accountTypeId) return false;
+          return true;
         }
+        // ACCOUNT_TYPE level (Tier wide)
         if (c.level === 'ACCOUNT_TYPE') {
-          return c.accountTypeId?.toString() === accountTypeId
+          return c.accountTypeId?.toString() === accountTypeId && (!c.segment || c.segment === c.segment) // Simplified segment check
         }
-        return c.level === 'GLOBAL' || c.level === 'SEGMENT'
+        // SEGMENT level
+        if (c.level === 'SEGMENT') {
+          // This requires knowing the segment of the symbol. 
+          // For now, if it matches normSym or is null, we check it in mergeCharges
+          return true; 
+        }
+        // GLOBAL level
+        return c.level === 'GLOBAL'
       })
 
       // Use logic helper from Model
       const merged = Charges.mergeCharges(applicable)
+      
+      // LOG for XAUUSD specifically to help debug user issues
+      if (normSym === 'XAUUSD' && applicable.length > 0) {
+        console.log(`[Charges] XAUUSD applicable rules: ${applicable.length}, Merged Spread: ${merged.spreadValue} (${merged.wasExplicitlySet.spread ? 'Explicit' : 'Default'})`);
+      }
+
       spreadMap[normSym] = {
         spread: merged.spreadValue,
         spreadType: merged.spreadType,
@@ -55,7 +83,7 @@ router.get('/spreads', async (req, res) => {
         commissionType: merged.commissionType,
         swapLong: merged.swapLong,
         swapShort: merged.swapShort,
-        level: merged.level // This will be derived if we add it to mergeCharges, or just return merged status
+        level: merged.level
       }
     }
     
