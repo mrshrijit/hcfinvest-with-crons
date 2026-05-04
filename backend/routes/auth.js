@@ -826,78 +826,63 @@ router.post("/forgot-password", async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.toLowerCase() });
 
-    // Security: always return success
+    // Security: always return success to avoid user enumeration
     if (!user) {
-      return res.json({ success: true });
+      return res.json({ 
+        success: true, 
+        message: "If the email is registered, an OTP has been sent." 
+      });
     }
 
-    // Generate reset token
-    const resetToken = crypto.randomBytes(32).toString("hex");
+    // Generate reset OTP (6 digits)
+    const { otp } = await EmailOTP.createOTP(email.toLowerCase(), 'password_reset', {
+      ipAddress: req.ip,
+      userAgent: req.get('User-Agent')
+    });
 
-    // Hash token before saving
-    const hashedToken = crypto
-      .createHash("sha256")
-      .update(resetToken)
-      .digest("hex");
-
-    // Save token + expiry
-    user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = Date.now() + 60 * 60 * 1000; // 1 hour
-    await user.save();
-
-    // Create reset URL
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
-
-    // Send email (YOU ALREADY HAVE THIS FUNCTION)
+    // Send OTP via email
     try {
-      await emailService.sendPasswordResetEmail(
-        user.email,
-        resetToken,
-        resetUrl,
-      );
-      console.log("Reset email sent");
+      await emailService.sendOTPEmail(user.email, otp, 'password_reset');
+      console.log(`[Forgot Password] OTP sent to ${user.email}`);
     } catch (emailError) {
-      console.error("Email failed:", emailError.message);
+      console.error("[Forgot Password] Email failed:", emailError.message);
     }
 
     res.json({
       success: true,
-      message: "Password reset link sent to your email",
+      message: "If the email is registered, an OTP has been sent.",
     });
   } catch (error) {
     console.error("Forgot password error:", error);
     res.status(500).json({
       success: false,
-      message: "Error sending reset link",
+      message: "Error sending reset OTP",
     });
   }
 });
 
 router.post("/reset-password", async (req, res) => {
   try {
-    const { token, password } = req.body;
+    const { email, otp, password } = req.body;
 
-    if (!token || !password) {
+    if (!email || !otp || !password) {
       return res.status(400).json({
         success: false,
-        message: "Token and password are required",
+        message: "Email, OTP and new password are required",
       });
     }
 
-    // Hash token
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    // Verify OTP
+    await EmailOTP.verifyOTP(email, otp, 'password_reset');
 
-    const user = await User.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: Date.now() },
-    });
+    const user = await User.findOne({ email: email.toLowerCase() });
 
     if (!user) {
-      return res.status(400).json({
+      return res.status(404).json({
         success: false,
-        message: "Invalid or expired token",
+        message: "User not found",
       });
     }
 
@@ -911,13 +896,13 @@ router.post("/reset-password", async (req, res) => {
 
     res.json({
       success: true,
-      message: "Password reset successful",
+      message: "Password reset successful. You can now login.",
     });
   } catch (error) {
     console.error("Reset password error:", error);
-    res.status(500).json({
+    res.status(400).json({
       success: false,
-      message: "Error resetting password",
+      message: error.message || "Error resetting password",
     });
   }
 });

@@ -270,7 +270,6 @@ const handleForgotPassword = async (req, res) => {
 };
 
 router.post('/forgot-password', handleForgotPassword);
-router.post('/forgot-password/send-otp', handleForgotPassword);
 
 /**
  * @route   POST /api/mobile/v1/auth/reset-password

@@ -11,10 +11,12 @@ const router = express.Router();
  */
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    // req.user is already populated by authMiddleware (excluding password)
+    // Explicitly select profile fields to exclude IB data and sensitive info
+    const profile = await User.findById(req.user._id).select('-password -ibPath -parentIBId -ibLevelId -ibPlanId -ibCommissionOverride');
+    
     res.json({
       success: true,
-      profile: req.user
+      profile
     });
   } catch (error) {
     console.error('[Mobile Profile] Get Error:', error);

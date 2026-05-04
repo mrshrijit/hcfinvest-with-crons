@@ -239,6 +239,8 @@ export const signup = async (req, res) => {
       return res.status(400).json({ success: false, message: "Email not verified" });
     }
 
+    const { referralCode } = req.body;
+
     // Step 3 – Country-based mobile check
     const isIndia = otpRecord.countryCode === "+91";
     if (isIndia && !otpRecord.mobileVerified) {
@@ -249,6 +251,19 @@ export const signup = async (req, res) => {
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return res.status(400).json({ success: false, message: "User already exists" });
+    }
+
+    // Handle IB Referral (Optional)
+    let parentIBId = null;
+    let referredBy = null;
+    const finalReferralCode = referralCode || otpRecord.referralCode;
+    
+    if (finalReferralCode) {
+      const referringIB = await User.findOne({ referralCode: finalReferralCode, isIB: true, ibStatus: 'ACTIVE' });
+      if (referringIB) {
+        parentIBId = referringIB._id;
+        referredBy = finalReferralCode;
+      }
     }
 
     // Step 5 – Create user
@@ -266,7 +281,9 @@ export const signup = async (req, res) => {
       emailVerifiedAt: new Date(),
       kycApproved: false,
       walletBalance: 0,
-      countryCode: otpRecord.countryCode
+      countryCode: otpRecord.countryCode,
+      parentIBId,
+      referredBy
     });
 
     // Step 7 – Generate token

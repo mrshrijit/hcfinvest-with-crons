@@ -107,23 +107,25 @@ router.get("/my-profile", authMiddleware, async (req, res) => {
 
     res.json({
       success: true,
-      isIB: true,
-      ibUser: {
-        _id: user._id,
-        firstName: user.firstName,
-        email: user.email,
-        referralCode: user.referralCode,
-        ibStatus: user.ibStatus,
-        ibLevel: user.ibLevel,
-        ibLevelOrder: user.ibLevelOrder,
-        ibLevelId: user.ibLevelId,
-        autoUpgradeEnabled: user.autoUpgradeEnabled,
-        ibPlan: user.ibPlanId,
-      },
-      wallet,
-      stats: stats.stats,
-      levelProgress,
-      commissionProfile: await ibEngine.getCommissionProfile(user),
+      data: {
+        isIB: true,
+        ibUser: {
+          _id: user._id,
+          firstName: user.firstName,
+          email: user.email,
+          referralCode: user.referralCode,
+          ibStatus: user.ibStatus,
+          ibLevel: user.ibLevel,
+          ibLevelOrder: user.ibLevelOrder,
+          ibLevelId: user.ibLevelId,
+          autoUpgradeEnabled: user.autoUpgradeEnabled,
+          ibPlan: user.ibPlanId,
+        },
+        wallet,
+        stats: stats.stats,
+        levelProgress,
+        commissionProfile: await ibEngine.getCommissionProfile(user),
+      }
     });
   } catch (error) {
     console.error("[Mobile IB] Error fetching IB profile:", error);
@@ -144,7 +146,10 @@ router.get("/my-referrals", authMiddleware, async (req, res) => {
       .select("firstName email createdAt isIB ibStatus")
       .sort({ createdAt: -1 });
 
-    res.json({ success: true, referrals });
+    res.json({ 
+      success: true, 
+      data: { referrals } 
+    });
   } catch (error) {
     console.error("[Mobile IB] Error fetching referrals:", error);
     res.status(500).json({ success: false, message: "Error fetching referrals" });
@@ -170,7 +175,10 @@ router.get("/my-commissions", authMiddleware, async (req, res) => {
 
     const total = await IBCommission.countDocuments({ ibUserId: userId });
 
-    res.json({ success: true, commissions, total });
+    res.json({ 
+      success: true, 
+      data: { commissions, total } 
+    });
   } catch (error) {
     console.error("[Mobile IB] Error fetching commissions:", error);
     res.status(500).json({ success: false, message: "Error fetching commissions" });
@@ -192,7 +200,10 @@ router.get("/my-downline", authMiddleware, async (req, res) => {
       parseInt(maxDepth),
     );
 
-    res.json({ success: true, tree });
+    res.json({ 
+      success: true, 
+      data: { tree } 
+    });
   } catch (error) {
     console.error("[Mobile IB] Error fetching downline:", error);
     res.status(500).json({ success: false, message: "Error fetching downline" });

@@ -81,16 +81,11 @@ router.post('/register-referral', authMiddleware, async (req, res) => {
   }
 })
 
-// GET /api/ib/my-profile/:userId - Get IB profile
-router.get('/my-profile/:userId', authMiddleware, async (req, res) => {
+// GET /api/ib/my-profile - Get IB profile
+router.get('/my-profile', authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params
-    if (!isValidObjectId(userId)) {
-      return res.status(400).json({ success: false, message: 'Invalid user ID' })
-    }
-    if (!ensureOwner(req.user, userId)) {
-      return res.status(403).json({ success: false, message: 'Forbidden' })
-    }
+    const userId = req.user._id
+    
     const user = await User.findById(userId).populate('ibPlanId').populate('ibLevelId')
     
     if (!user) {
@@ -98,7 +93,7 @@ router.get('/my-profile/:userId', authMiddleware, async (req, res) => {
     }
 
     if (!user.isIB) {
-      return res.json({ success: true, isIB: false })
+      return res.json({ success: true, data: { isIB: false } })
     }
 
     const wallet = await IBWallet.getOrCreateWallet(userId)
@@ -119,24 +114,26 @@ router.get('/my-profile/:userId', authMiddleware, async (req, res) => {
 
     res.json({
       success: true,
-      isIB: true,
-      ibUser: {
-        _id: user._id,
-        firstName: user.firstName,
-        email: user.email,
-        referralCode: user.referralCode,
-        ibStatus: user.ibStatus,
-        ibLevel: user.ibLevel,
-        ibLevelOrder: user.ibLevelOrder,
-        ibLevelId: user.ibLevelId,
-        autoUpgradeEnabled: user.autoUpgradeEnabled,
-        ibPlan: user.ibPlanId,
-        ibCommissionOverride: user.ibCommissionOverride || null
-      },
-      wallet,
-      stats: stats.stats,
-      levelProgress,
-      commissionProfile: await ibEngine.getCommissionProfile(user)
+      data: {
+        isIB: true,
+        ibUser: {
+          _id: user._id,
+          firstName: user.firstName,
+          email: user.email,
+          referralCode: user.referralCode,
+          ibStatus: user.ibStatus,
+          ibLevel: user.ibLevel,
+          ibLevelOrder: user.ibLevelOrder,
+          ibLevelId: user.ibLevelId,
+          autoUpgradeEnabled: user.autoUpgradeEnabled,
+          ibPlan: user.ibPlanId,
+          ibCommissionOverride: user.ibCommissionOverride || null
+        },
+        wallet,
+        stats: stats.stats,
+        levelProgress,
+        commissionProfile: await ibEngine.getCommissionProfile(user)
+      }
     })
   } catch (error) {
     console.error('Error fetching IB profile:', error)
@@ -144,37 +141,30 @@ router.get('/my-profile/:userId', authMiddleware, async (req, res) => {
   }
 })
 
-// GET /api/ib/my-referrals/:userId - Get direct referrals
-router.get('/my-referrals/:userId', authMiddleware, async (req, res) => {
+// GET /api/ib/my-referrals - Get direct referrals
+router.get('/my-referrals', authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params
-    if (!isValidObjectId(userId)) {
-      return res.status(400).json({ success: false, message: 'Invalid user ID' })
-    }
-    if (!ensureOwner(req.user, userId)) {
-      return res.status(403).json({ success: false, message: 'Forbidden' })
-    }
+    const userId = req.user._id
+    
     const referrals = await User.find({ parentIBId: userId })
       .select('firstName email createdAt isIB ibStatus')
       .sort({ createdAt: -1 })
 
-    res.json({ success: true, referrals })
+    res.json({ 
+      success: true, 
+      data: { referrals } 
+    })
   } catch (error) {
     console.error('Error fetching referrals:', error)
     res.status(500).json({ success: false, message: error.message })
   }
 })
 
-// GET /api/ib/my-commissions/:userId - Get commission history
-router.get('/my-commissions/:userId', authMiddleware, async (req, res) => {
+// GET /api/ib/my-commissions - Get commission history
+router.get('/my-commissions', authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params
-    if (!isValidObjectId(userId)) {
-      return res.status(400).json({ success: false, message: 'Invalid user ID' })
-    }
-    if (!ensureOwner(req.user, userId)) {
-      return res.status(403).json({ success: false, message: 'Forbidden' })
-    }
+    const userId = req.user._id
+    
     const { limit = 50, offset = 0 } = req.query
 
     const commissions = await IBCommission.find({ ibUserId: userId })
@@ -186,7 +176,10 @@ router.get('/my-commissions/:userId', authMiddleware, async (req, res) => {
 
     const total = await IBCommission.countDocuments({ ibUserId: userId })
 
-    res.json({ success: true, commissions, total })
+    res.json({ 
+      success: true, 
+      data: { commissions, total } 
+    })
   } catch (error) {
     console.error('Error fetching commissions:', error)
     res.status(500).json({ success: false, message: error.message })
@@ -194,15 +187,10 @@ router.get('/my-commissions/:userId', authMiddleware, async (req, res) => {
 })
 
 // GET /api/ib/my-downline/:userId - Get downline tree
-router.get('/my-downline/:userId', authMiddleware, async (req, res) => {
+// GET /api/ib/my-downline - Get downline tree
+router.get('/my-downline', authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params
-    if (!isValidObjectId(userId)) {
-      return res.status(400).json({ success: false, message: 'Invalid user ID' })
-    }
-    if (!ensureOwner(req.user, userId)) {
-      return res.status(403).json({ success: false, message: 'Forbidden' })
-    }
+    const userId = req.user._id
     const { maxDepth = 5 } = req.query
 
     const tree = await ibEngine.getIBTree(
@@ -210,7 +198,10 @@ router.get('/my-downline/:userId', authMiddleware, async (req, res) => {
       parseInt(maxDepth)
     )
 
-    res.json({ success: true, tree })
+    res.json({ 
+      success: true, 
+      data: { tree } 
+    })
   } catch (error) {
     console.error('Error fetching downline:', error)
     res.status(500).json({ success: false, message: error.message })
