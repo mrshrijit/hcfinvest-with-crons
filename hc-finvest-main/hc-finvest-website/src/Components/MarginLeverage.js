@@ -21,7 +21,7 @@ import ScrollToTopButton from "./Utilities/ScrollToTopButton";
 import { Helmet } from "react-helmet-async";
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -252,7 +252,7 @@ const MarginLeverage = () => {
             goals."
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Margin Trading :-
             </span>{" "}
             "Margin trading allows you to trade larger positions with a smaller
@@ -260,7 +260,7 @@ const MarginLeverage = () => {
             amplify your trading power and potentially increase your profits."
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Leverage Options :-
             </span>{" "}
             "Leverage is a powerful tool that enables you to control larger
@@ -273,7 +273,7 @@ const MarginLeverage = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "50px",
@@ -306,7 +306,7 @@ const MarginLeverage = () => {
               align="left"
               sx={{
                 fontSize: "2rem",
-                color: "#ff8c00",
+                color: "#172543",
                 lineHeight: "1",
                 fontWeight: "600",
               }}
@@ -339,14 +339,14 @@ const MarginLeverage = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "#fff",
         },
       }}
     >

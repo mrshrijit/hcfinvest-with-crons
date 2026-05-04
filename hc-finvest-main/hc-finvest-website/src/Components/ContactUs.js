@@ -124,7 +124,7 @@ const ContactUs = () => {
         height="50"
         viewBox="0 0 24 24"
         fill="none"
-        style={{ color: "#ff8c00" }}
+        style={{ color: "#3a5aa8" }}
       >
         <path
           d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
@@ -137,7 +137,7 @@ const ContactUs = () => {
     <div className="contact-info-text">
       <Typography
         variant="h5"
-        sx={{ fontWeight: "600", mb: 1, color: "#ff8c00" }}
+        sx={{ fontWeight: "600", mb: 1, color: "#172543" }}
       >
         Address
       </Typography>
@@ -147,7 +147,7 @@ const ContactUs = () => {
 
       <Typography
         variant="h6"
-        sx={{ fontWeight: "600", mt: 2, mb: 1, color: "#ff8c00" }}
+        sx={{ fontWeight: "600", mt: 2, mb: 1, color: "#172543" }}
       >
         (Registered Address)
       </Typography>
@@ -168,7 +168,7 @@ const ContactUs = () => {
         height="50"
         viewBox="0 0 24 24"
         fill="none"
-        style={{ color: "#ff8c00" }}
+        style={{ color: "#3a5aa8" }}
       >
         <path
           d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
@@ -181,7 +181,7 @@ const ContactUs = () => {
     <div className="contact-info-text">
       <Typography
         variant="h5"
-        sx={{ fontWeight: "600", mb: 1, color: "#ff8c00" }}
+        sx={{ fontWeight: "600", mb: 1, color: "#172543" }}
       >
         Office Time
       </Typography>
@@ -202,7 +202,7 @@ const ContactUs = () => {
         height="50"
         viewBox="0 0 24 24"
         fill="none"
-        style={{ color: "#ff8c00" }}
+        style={{ color: "#3a5aa8" }}
       >
         <path
           d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
@@ -215,7 +215,7 @@ const ContactUs = () => {
     <div className="contact-info-text">
       <Typography
         variant="h5"
-        sx={{ fontWeight: "600", mb: 1, color: "#ff8c00" }}
+        sx={{ fontWeight: "600", mb: 1, color: "#172543" }}
       >
         Email
       </Typography>
@@ -294,7 +294,7 @@ const ContactUs = () => {
               marginBottom: "25px",
               marginTop: "20px",
               fontSize: "1.8rem",
-              color: "#ff8c00",
+              color: "#172543",
             }}
           >
             Get in touch with us
@@ -368,7 +368,7 @@ const ContactUs = () => {
               width: "250px", 
               mt: "20px", 
               mb: "30px", 
-              background: "linear-gradient(135deg, #ff8c00 0%, #ff7000 100%)",
+              background: "linear-gradient(135deg, #172543 0%, #172543 100%)",
               color: "white",
               fontWeight: "600",
               padding: "12px 24px",
@@ -376,7 +376,7 @@ const ContactUs = () => {
               textTransform: "uppercase",
               letterSpacing: "1px",
               "&:hover": { 
-                background: "linear-gradient(135deg, #ff7000 0%, #ff5500 100%)",
+                background: "linear-gradient(135deg, #3a5aa8 0%, #3a5aa8 100%)",
                 transform: "translateY(-2px)"
               } 
             }}

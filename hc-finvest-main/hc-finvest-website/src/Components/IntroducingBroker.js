@@ -121,7 +121,7 @@ const IntroducingBroker = () => {
                 fontSize: "clamp(1.6rem, 3vw, 2rem)",
                 lineHeight: 1,
                 fontWeight: 600,
-                color: "#ff8c00",
+                color: "#172543",
               }}
             >
               Introducing Broker
@@ -168,7 +168,7 @@ const IntroducingBroker = () => {
                 fontSize: "clamp(1.6rem, 3vw, 2rem)",
                 lineHeight: 1,
                 fontWeight: 600,
-                color: "#ff8c00",
+                color: "#172543",
               }}
             >
               What is a Multi-Tier Network?
@@ -206,7 +206,7 @@ const IntroducingBroker = () => {
             fontSize: "clamp(1.6rem, 3vw, 2rem)",
             lineHeight: 1,
             fontWeight: 600,
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           How to Become an Introducing Broker (IB)?
@@ -245,7 +245,7 @@ const IntroducingBroker = () => {
           style={{
             fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
             fontWeight: 600,
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           Partner With Us – Earn By Referring Traders
@@ -290,7 +290,7 @@ const IntroducingBroker = () => {
                   >
                     <i
                       className={`bi ${card.icon}`}
-                      style={{ fontSize: "2.5rem", color: "#ff8c00" }}
+                      style={{ fontSize: "2.5rem", color: "#172543" }}
                     ></i>
 
                     <Typography

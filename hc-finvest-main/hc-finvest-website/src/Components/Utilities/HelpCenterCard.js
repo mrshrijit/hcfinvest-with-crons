@@ -78,7 +78,7 @@ const HelpCenterCard = ({ title, sen1, sen2, sen3 }) => {
           mt: "auto",
         }}
       >
-        <Button variant="contained" sx={{ backgroundColor: "#ff8c00" }}>
+        <Button variant="contained" sx={{ backgroundColor: "#172543", "&:hover": { backgroundColor: "#3a5aa8" } }}>
           <Link
             to={route}
             style={{ color: "#fff", fontWeight: "600", textDecoration: "none" }}

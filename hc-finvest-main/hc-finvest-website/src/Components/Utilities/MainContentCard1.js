@@ -45,7 +45,7 @@ const MainContentCard1 = ({ title, md, abc, ssf, ml }) => {
       <Box
         sx={{
           position: "relative",
-          background: "linear-gradient(135deg, #ff8c00 0%, #ff7000 100%)",
+          background: "linear-gradient(135deg, #172543 0%, #172543 100%)",
           height: "60px",
           display: "flex",
           justifyContent: "center",
@@ -110,7 +110,7 @@ const MainContentCard1 = ({ title, md, abc, ssf, ml }) => {
         <Button
           onClick={handleReadMore}
           sx={{
-            background: "linear-gradient(135deg, #ff8c00 0%, #ff7000 100%)",
+            background: "linear-gradient(135deg, #172543 0%, #172543 100%)",
             color: "white",
             padding: "10px 40px",
             borderRadius: "25px",
@@ -119,8 +119,8 @@ const MainContentCard1 = ({ title, md, abc, ssf, ml }) => {
             textTransform: "uppercase",
             letterSpacing: "1px",
             "&:hover": {
-              background: "linear-gradient(135deg, #ff7000 0%, #ff5500 100%)",
-            },
+              background: "linear-gradient(135deg, #172543 0%, #172543 100%)",
+            }
           }}
         >
           Read More

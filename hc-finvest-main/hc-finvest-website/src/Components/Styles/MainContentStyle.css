@@ -73,7 +73,7 @@
 .hero-btn {
   margin-top: 30px;
   padding: 14px 40px;
-  background: linear-gradient(135deg, #ff8c00, #ff6b00);
+  background: linear-gradient(135deg, #1d2c61, #1d2c61);
   color: #fff;
   border: none;
   border-radius: 30px;
@@ -89,8 +89,8 @@
 
 .hero-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(255, 140, 0, 0.4);
-  background: linear-gradient(135deg, #ff9500, #ff7500);
+  box-shadow: 0 10px 30px rgba(58, 90, 168, 0.4);
+  background: linear-gradient(135deg, #3a5aa8, #1d2c61);
 }
 
 /* Scroll Down Indicator */
@@ -112,7 +112,7 @@
 .scroll-indicator .mouse {
   width: 26px;
   height: 42px;
-  border: 2px solid #ff8c00;
+  border: 2px solid #3a5aa8;
   border-radius: 15px;
   position: relative;
 }
@@ -125,7 +125,7 @@
   transform: translateX(-50%);
   width: 4px;
   height: 8px;
-  background: #ff8c00;
+  background: #3a5aa8;
   border-radius: 2px;
   animation: scroll-wheel 1.5s ease-in-out infinite;
 }

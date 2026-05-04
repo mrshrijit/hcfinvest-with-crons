@@ -21,7 +21,13 @@ const cardData = [
   {
     title: "Metals",
     text: "Strategic Metals Investments",
-    icon: <img src="https://img.icons8.com/ios/100/ff8c00/gold-bars.png" alt="Gold Bars" style={{ width: 50, height: 50, objectFit: 'contain' }} />,
+    icon: (
+      <img
+        src="https://img.icons8.com/ios/100/1d2c61/gold-bars.png"
+        alt="Gold Bars"
+        style={{ width: 50, height: 50, objectFit: 'contain' }}
+      />
+    ),
     link: "/metalsMarket",
   },
   {
@@ -53,19 +59,19 @@ const MainContentCard2 = () => {
           href="https://trade.hcfinvest.com/user/signup"
           className="btn px-5 py-3 rounded-pill"
           style={{
-            backgroundColor: '#ff8c00',
+            backgroundColor: '#172543',
             color: 'white',
             fontWeight: '600',
             fontSize: '18px',
-            boxShadow: '0 4px 15px rgba(255, 140, 0, 0.3)',
+            boxShadow: '0 4px 15px rgba(29, 44, 97, 0.3)',
             transition: 'all 0.3s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#e67300';
+            e.currentTarget.style.backgroundColor = '#172543';
             e.currentTarget.style.transform = 'scale(1.05)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#ff8c00';
+            e.currentTarget.style.backgroundColor = '#172543';
             e.currentTarget.style.transform = 'scale(1)';
           }}
         >
@@ -102,30 +108,30 @@ const MainContentCard2 = () => {
                   width: '80px',
                   height: '80px',
                   borderRadius: '50%',
-                  background: 'rgba(255, 140, 0, 0.08)',
-                  color: '#ff8c00',
+                  background: 'rgba(29, 44, 97, 0.08)',
+                  color: '#1d2c61',
                 }}
               >
                 {card.icon}
               </div>
               <div className="card-body d-flex flex-column">
-                <h5 className="card-title" style={{fontWeight:'600', color: '#ff8c00', fontSize: '18px'}}>{card.title}</h5>
+                <h5 className="card-title" style={{fontWeight:'600', color: '#1d2c61', fontSize: '18px'}}>{card.title}</h5>
                 <p className="card-text mb-4" style={{ color: '#666', fontSize: '14px' }}>{card.text}</p>
                 <a
                   href={card.link}
                   className="btn mt-auto mx-auto px-4 py-2 rounded-pill"
                   style={{ 
-                    backgroundColor: '#ff8c00',
+                    backgroundColor: '#172543',
                     color: "white",
                     border: 'none',
                     fontWeight: '500',
                     transition: 'all 0.3s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#e67300';
+                    e.currentTarget.style.backgroundColor = '#16224d';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#ff8c00';
+                    e.currentTarget.style.backgroundColor = '#172543';
                   }}
                 >
                   Read More

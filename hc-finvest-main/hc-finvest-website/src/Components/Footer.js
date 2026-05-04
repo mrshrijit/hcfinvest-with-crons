@@ -12,7 +12,7 @@ const Footer = () => {
         py: { xs: 4, md: 6 },
         px: { xs: 3, sm: 6, md: 10 },
         mt: "50px",
-        borderTop: "4px solid #ff8c00",
+        borderTop: "4px solid #1d2c61",
       }}
     >
       <ScrollToTopButton />
@@ -28,7 +28,7 @@ const Footer = () => {
           md={2}
           textAlign={{ xs: "left", sm: "left" }}
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#1d2c61' }}>
             ACCOUNTS
           </Typography>
           {[
@@ -45,7 +45,7 @@ const Footer = () => {
                 sx={{
                   color: "#333",
                   fontSize: "15px",
-                  "&:hover": { textDecoration: "underline", color: "#ff8c00" },
+                  "&:hover": { textDecoration: "none", color: "#0f1838", fontWeight: "600" },
                   textAlign: "left",
                 }}
               >
@@ -65,7 +65,7 @@ const Footer = () => {
           md={2}
           textAlign="left"
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#1d2c61' }}>
             MARKETS
           </Typography>
           {[
@@ -83,7 +83,7 @@ const Footer = () => {
                 sx={{
                   color: "#333",
                   fontSize: "15px",
-                  "&:hover": { textDecoration: "underline", color: "#ff8c00" },
+                   "&:hover": { textDecoration: "none", color: "#0f1838", fontWeight: "600" },
                   textAlign: "left",
                 }}
               >
@@ -103,7 +103,7 @@ const Footer = () => {
           md={2}
           textAlign="left"
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#1d2c61' }}>
             TRADING
           </Typography>
           {[
@@ -118,7 +118,7 @@ const Footer = () => {
                 sx={{
                   color: "#333",
                   fontSize: "15px",
-                  "&:hover": { textDecoration: "underline", color: "#ff8c00" },
+                   "&:hover": { textDecoration: "none", color: "#0f1838", fontWeight: "600" },
                   textAlign: "left",
                 }}
               >
@@ -138,7 +138,7 @@ const Footer = () => {
           md={2}
           textAlign="left"
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#1d2c61' }}>
             PLATFORMS
           </Typography>
           {[
@@ -152,7 +152,7 @@ const Footer = () => {
                 sx={{
                   color: "#333",
                   fontSize: "15px",
-                  "&:hover": { textDecoration: "underline", color: "#ff8c00" },
+                   "&:hover": { textDecoration: "none", color: "#0f1838", fontWeight: "600" },
                   textAlign: "left",
                 }}
               >
@@ -172,7 +172,7 @@ const Footer = () => {
           md={4}
           textAlign="left"
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: '#1d2c61' }}>
             COMPANY
           </Typography>
           {[
@@ -187,7 +187,7 @@ const Footer = () => {
                 sx={{
                   color: "#333",
                   fontSize: "15px",
-                  "&:hover": { textDecoration: "underline", color: "#ff8c00" },
+                  "&:hover": { textDecoration: "none", color: "#0f1838", fontWeight: "600" },
                   textAlign: "left",
                 }}
               >
@@ -196,31 +196,31 @@ const Footer = () => {
             </Typography>
           ))}
 
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 3, color: '#ff8c00' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 3, color: '#1d2c61' }}>
             Connect
           </Typography>
           <Box sx={{ display: "flex", mt: 1, gap: 1 }}>
             <IconButton sx={{ 
               color: "#fff", 
-              backgroundColor: "#ff8c00",
+              backgroundColor: "#1d2c61",
               p: 1,
-              "&:hover": { backgroundColor: "#e67300" }
+              "&:hover": { backgroundColor: "#1d2c61" }
             }}>
               <Facebook />
             </IconButton>
             <IconButton sx={{ 
               color: "#fff", 
-              backgroundColor: "#ff8c00",
+              backgroundColor: "#1d2c61",
               p: 1,
-              "&:hover": { backgroundColor: "#e67300" }
+              "&:hover": { backgroundColor: "#1d2c61" }
             }}>
               <XIcon />
             </IconButton>
             <IconButton sx={{ 
               color: "#fff", 
-              backgroundColor: "#ff8c00",
+              backgroundColor: "#1d2c61",
               p: 1,
-              "&:hover": { backgroundColor: "#e67300" }
+              "&:hover": { backgroundColor: "#1d2c61" }
             }}>
               <Instagram />
             </IconButton>
@@ -233,7 +233,7 @@ const Footer = () => {
         sx={{
           mt: 6,
           pt: 4,
-          borderTop: "2px solid #ff8c00",
+          borderTop: "2px solid #1d2c61",
           color: "#333",
           fontSize: "14px",
         }}
@@ -246,7 +246,7 @@ const Footer = () => {
             >
               <li>
                 <Link
-                  sx={{ color: "#ff8c00" }}
+                  sx={{ color: "#1d2c61" }}
                   underline="none"
                   href="/privacyPolicies"
                 >
@@ -256,7 +256,7 @@ const Footer = () => {
 
               <li>
                 <Link
-                  sx={{ color: "#ff8c00" }}
+                  sx={{ color: "#1d2c61" }}
                   underline="none"
                   href="/termsConditions"
                 >
@@ -266,7 +266,7 @@ const Footer = () => {
 
               <li>
                 <Link
-                  sx={{ color: "#ff8c00" }}
+                  sx={{ color: "#1d2c61" }}
                   underline="none"
                   href="/amlPolicies"
                 >

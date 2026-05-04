@@ -36,12 +36,12 @@ const ScrollToTopButton = () => {
           position: "fixed",
           bottom: 30,
           right: 30,
-          backgroundColor: "#ff8c00",
+          backgroundColor: "#172543",
           color: "#fff",
           "&:hover": {
-            backgroundColor: "#e67300",
+            backgroundColor: "#3a5aa8",
           },
-          boxShadow: "0 4px 10px rgba(255, 140, 0, 0.4)",
+          boxShadow: "0 4px 10px rgba(29, 44, 97, 0.4)",
         }}
         aria-label="scroll back to top"
       >

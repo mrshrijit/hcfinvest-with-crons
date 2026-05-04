@@ -64,7 +64,7 @@ const DepositAndWithdrawal = () => {
         <Typography
           sx={{
             fontSize: "40px",
-            color: "#ff8c00",
+            color: "#172543",
             textAlign: "left",
             fontWeight: "bold",
             marginLeft: "80px",

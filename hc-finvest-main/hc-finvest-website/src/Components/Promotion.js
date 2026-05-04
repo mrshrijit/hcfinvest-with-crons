@@ -250,7 +250,7 @@ const Promotion = () => {
             <span className="custom-badge badge-primary mb-2" style={{backgroundColor:'#2a9df4' , color:'white' ,fontSize:'2rem', padding:'5px' , borderRadius:'10px'}}>
               <i className="fas fa-gift me-1"></i> 50% Bonus
             </span>
-            <Typography variant="h4" className="fw-bold" style={{color: "#ff8c00"}}>Get 50% Cash Deposit Bonus</Typography>
+            <Typography variant="h4" className="fw-bold" style={{color: "#172543"}}>Get 50% Cash Deposit Bonus</Typography>
             <Typography className="text-muted">
               Maximize your trading power with a 50% deposit bonus up to $2000. Boost your account instantly.
             </Typography>
@@ -274,7 +274,7 @@ const Promotion = () => {
             <span className="custom-badge badge-primary mb-2"  style={{backgroundColor:'#2a9df4' , color:'white' ,fontSize:'2rem', padding:'5px' , borderRadius:'10px'}}>
               <i className="fas fa-user-friends me-1"></i> Refer a Friend
             </span>
-            <Typography variant="h4" className="fw-bold" style={{color: "#ff8c00"}}>Earn Rewards by Referring</Typography>
+            <Typography variant="h4" className="fw-bold" style={{color: "#172543"}}>Earn Rewards by Referring</Typography>
             <Typography className="text-muted">
               Invite your friends to join and trade. Get rewarded with cash, bonuses, or rebates every time they deposit.
             </Typography>

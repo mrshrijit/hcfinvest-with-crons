@@ -26,7 +26,7 @@
 
 .feature-item .icon {
   font-size: 32px;
-  color: #ff8c00; /* orange */
+  color: #3a5aa8; /* orange */
   margin-bottom: 10px;
 }
 
@@ -51,7 +51,7 @@
 }
 
 .info-box {
-  background: #ff8c00e6;
+    background: rgba(29, 44, 97, 0.4);
   padding: 30px 20px;
   border-radius: 10px;
   box-shadow: 0 0px 15px #ff8c004a;
@@ -64,7 +64,7 @@
 }
 
 .info-box.blue-box {
-  background: #ff8c00e6; /* orange background for emphasis */
+  background: rgba(29, 44, 97, 0.4);
 }
 
 .info-title {
@@ -75,7 +75,7 @@
 .divider {
   width: 50px;
   height: 4px;
-  background: #ff8c00;
+  background: #3a5aa8;
   margin-top: 5px;
   margin-bottom: 10px;
   border-radius: 2px;

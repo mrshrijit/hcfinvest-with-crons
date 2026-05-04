@@ -1,6 +1,7 @@
 .start {
-  background: url("../../../public/Images/MainContentImages/Background\ Image\ All\ Page.jpg")
-    center/cover no-repeat;
+  /* background: url("../../../public/Images/MainContentImages/Background\ Image\ All\ Page.jpg") */
+    /* center/cover no-repeat; */
+    background-color: #172543;
   margin-top: 50px ;
   color: white;
   font-family: "Poppins", sans-serif;
@@ -56,7 +57,7 @@
 
 .step-label {
   font-size: 1.5rem;
-  color: #ff8c00;
+  color: #3a5aa8;
   font-weight: 700;
 }
 

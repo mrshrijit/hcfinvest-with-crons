@@ -30,7 +30,7 @@ import { Helmet } from "react-helmet-async";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -163,7 +163,7 @@ const Metals = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "50px",
@@ -247,14 +247,14 @@ const Metals = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "#fff",
         },
       }}
     >
@@ -394,7 +394,7 @@ const Metals = () => {
 
       <Grid>
         <div className="container" style={{ padding: "50px" , textAlign:'center' }}>
-          <Typography variant="h4" className="benefits-title" style={{ color: "#ff8c00", fontWeight:'600' }}>
+          <Typography variant="h4" className="benefits-title" style={{ color: "#172543", fontWeight:'600' }}>
             Benefits of Forex Trading
           </Typography>
           <div

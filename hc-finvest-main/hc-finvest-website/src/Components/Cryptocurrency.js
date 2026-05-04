@@ -22,7 +22,7 @@ import { Helmet } from "react-helmet-async";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -162,7 +162,7 @@ const Cryptocurrency = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "50px",
@@ -192,7 +192,7 @@ const Cryptocurrency = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "30px",
@@ -202,31 +202,31 @@ const Cryptocurrency = () => {
           </Typography>
 
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Bitcoin (BTC) :-
             </span>{" "}
             The first and most widely recognized cryptocurrency.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Ethereum (ETH) :-
             </span>{" "}
             Known for its smart contract functionality.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Ripple (XRP) :-
             </span>{" "}
             Designed for real-time cross-border payments.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Litecoin (LTC):-
             </span>{" "}
             Often considered the silver to Bitcoin's gold.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Cardano (ADA) :-
             </span>{" "}
             Focuses on scalability and sustainability.
@@ -250,7 +250,7 @@ const Cryptocurrency = () => {
               align="left"
               sx={{
                 fontSize: "2rem",
-                color: "#ff8c00",
+                color: "#172543",
                 lineHeight: "1",
                 fontWeight: "600",
               }}
@@ -282,14 +282,14 @@ const Cryptocurrency = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "#fff",
         },
       }}
     >
@@ -361,7 +361,7 @@ const Cryptocurrency = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "20px",
@@ -389,7 +389,7 @@ const Cryptocurrency = () => {
               textAlign: "left",
             }}
           >
-            <span style={{ color: "#ff8c00", fontWeight: "600" }}>
+            <span style={{ color: "#172543", fontWeight: "600" }}>
               Launched in 2009, Bitcoin
             </span>{" "}
             was the first decentralized digital cryptocurrency. Its
@@ -447,27 +447,27 @@ const Cryptocurrency = () => {
             Other than Bitcoin, important cryptocurrencies include:
           </Typography>
           <Typography
-            sx={{ color: "#ff8c00", marginTop: "20px", textAlign: "left" }}
+            sx={{ color: "#172543", marginTop: "20px", textAlign: "left" }}
           >
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Ethereum (ETH) –
             </span>{" "}
             The second-largest digital currency by market capitalization after
             Bitcoin.
           </Typography>
           <Typography
-            sx={{ color: "#ff8c00", marginTop: "20px", textAlign: "left" }}
+            sx={{ color: "#172543", marginTop: "20px", textAlign: "left" }}
           >
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Ripple (XRP) –
             </span>{" "}
             One of the most attractive digital currencies among traditional
             financial institutions, revolutionizing cross-border payments.
           </Typography>
           <Typography
-            sx={{ color: "#ff8c00", marginTop: "20px", textAlign: "left" }}
+            sx={{ color: "#172543", marginTop: "20px", textAlign: "left" }}
           >
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Litecoin (LTC) –
             </span>{" "}
             Often referred to as "silver to Bitcoin's gold."

@@ -57,7 +57,7 @@ const MainContent = () => {
       <meta name="description"  content="Begin trading with HC Finvest, a genuine ECN technology broker. Access forex, shares, indices, commodities, and equities with us." />
       <link rel="canonical" href="https://www.hcfinvest.com/" />
     </Helmet>
-      {showPopup && <RegPopupBox onClose={handleClosePopup} />}
+      {/* {showPopup && <RegPopupBox onClose={handleClosePopup} />} */}
 
       <Container
         sx={{ backgroundColor: "transparent" }}
@@ -221,7 +221,7 @@ const MainContent = () => {
             fontSize="39px"
             sx={{ paddingTop: 3 }}
           >
-            <span style={{ color: "#ff8c00" }}>HC Finvest</span> Trading
+            <span style={{ color: "#3a5aa8" }}>HC Finvest</span> Trading
             Platforms,
           </Typography>
           <Typography sx={{ marginTop: 3 }}>
@@ -243,7 +243,7 @@ const MainContent = () => {
           <Grid marginTop={2} size={12}>
             <Typography variant="h2" fontWeight="bold" fontSize="39px">
               Your Forex Journey,
-              <span style={{ color: "#ff8c00" }}> Redefined</span>
+              <span style={{ color: "#3a5aa8" }}> Redefined</span>
             </Typography>
             <Typography sx={{ marginTop: 3 }}>
               HC Finvest, a trusted broker that offers competitive trading
@@ -268,15 +268,15 @@ const MainContent = () => {
             {/* Common card data */}
             {[
               {
-                img: "Images/MainContentImages/Copy trading.webp",
+                img: "Images/MainContentImages/copytrading.png",
                 alt: "Copy Trading",
               },
               {
-                img: "Images/MainContentImages/Heddge capitals application vertex 1 1.webp",
+                img: "Images/MainContentImages/tradingApp.png",
                 alt: "Hedge Capitals",
               },
               {
-                img: "Images/MainContentImages/Trading bonus (1)New.webp",
+                img: "Images/MainContentImages/tradingBonus.png",
                 alt: "Trading Bonus",
               },
             ].map((card, index) => (
@@ -327,7 +327,7 @@ const MainContent = () => {
               variant="h2"
               sx={{ fontSize: "39px", fontWeight: "bold" }}
             >
-              <span style={{ color: "#ff8c00" }}>Latest New</span> & Update
+              <span style={{ color: "#3a5aa8" }}>Latest News</span> & Update
             </Typography>
           </Grid>
 
@@ -433,8 +433,8 @@ const MainContent = () => {
                     href="https://www.reuters.com/"
                     sx={{ 
                       borderRadius: 2,
-                      backgroundColor: '#ff8c00',
-                      '&:hover': { backgroundColor: '#e67300' }
+                      backgroundColor: '#1d2c61',
+                      '&:hover': { backgroundColor: '#16224d' }
                     }}
                   >
                     Read More
@@ -541,8 +541,8 @@ const MainContent = () => {
                     href="forexBrokerArticle"
                     sx={{ 
                       borderRadius: 2,
-                      backgroundColor: '#ff8c00',
-                      '&:hover': { backgroundColor: '#e67300' }
+                      backgroundColor: '#1d2c61',
+                      '&:hover': { backgroundColor: '#16224d' }
                     }}
                   >
                     Read More
@@ -612,7 +612,7 @@ const MainContent = () => {
               }}
             >
               Start Trading today with{" "}
-              <span style={{ color: "#ff8c00" }}>HC Finvest</span>
+              <span style={{ color: "#3a5aa8" }}>HC Finvest</span>
             </Typography>
 
             <Typography
@@ -643,7 +643,7 @@ const MainContent = () => {
                     viewBox="0 0 512 512"
                     height="35px"
                     style={{
-                      fill: "#ff8c00",
+                      fill: "#172543",
                       width: "35px",
                     }}
                   >
@@ -665,7 +665,7 @@ const MainContent = () => {
                     viewBox="0 0 512 512"
                     height="35px"
                     style={{
-                      fill: "#ff8c00",
+                      fill: "#172543",
                       width: "35px",
                     }}
                   >
@@ -685,7 +685,7 @@ const MainContent = () => {
                     viewBox="0 0 512 512"
                     height="35px"
                     style={{
-                      fill: "#ff8c00",
+                      fill: "#172543",
                       width: "35px",
                     }}
                   >

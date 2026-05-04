@@ -119,7 +119,7 @@ const WelcomeAccount = () => {
             fontWeight: 600,
             mb: 2,
             fontSize: "1.6rem",
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           Start Trading with Welcome Account
@@ -219,7 +219,15 @@ const WelcomeAccount = () => {
         <Box textAlign="center">
           <Button
             variant="contained"
-            sx={{ width: "250px", mt: "20px", mb: "10px", backgroundColor: "#ff8c00" }}
+            sx={{
+              width: "250px",
+              mt: "20px",
+              mb: "10px",
+              backgroundColor: "#172543",
+              "&:hover": {
+                backgroundColor: "#3a5aa8", // lighter blue on hover
+              },
+            }}
           >
             Submit
           </Button>

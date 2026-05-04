@@ -22,7 +22,7 @@ import { Helmet } from "react-helmet-async";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -171,7 +171,7 @@ const Commodities = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "20px",
@@ -198,7 +198,7 @@ const Commodities = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               //   fontWeight: "700",
               paddingTop: "20px",
@@ -209,21 +209,21 @@ const Commodities = () => {
           </Typography>
 
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Diversification :-
             </span>{" "}
             Adding commodities to a portfolio can help diversify investments and
             reduce risk.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Inflation Hedge :-
             </span>{" "}
             Commodities often retain their value during inflationary periods,
             making them a hedge against inflation.
           </Typography>
           <Typography sx={{ marginTop: "10px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               High Volatility :-
             </span>{" "}
             Commodities can experience significant price movements, providing
@@ -248,7 +248,7 @@ const Commodities = () => {
               align="left"
               sx={{
                 fontSize: "2rem",
-                color: "#ff8c00",
+                color: "#172543",
                 lineHeight: "1",
                 fontWeight: "600",
               }}
@@ -282,14 +282,14 @@ const Commodities = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "#fff",
         },
       }}
     >
@@ -361,7 +361,7 @@ const Commodities = () => {
             variant="h2"
             //   align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "50px",
@@ -395,25 +395,25 @@ const Commodities = () => {
           </Typography>
 
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Supply and Demand :
             </span>{" "}
             Prices are largely determined by shifts in supply and demand.
           </Typography>
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Technological Advances :
             </span>{" "}
             New technology impacts how commodities are sourced and processed.
           </Typography>
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Geopolitical Tensions :
             </span>{" "}
             Political instability can lead to fluctuations in commodity prices.
           </Typography>
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Weather Conditions & Natural Disasters :
             </span>{" "}
             Severe weather and disasters can disrupt supply chains.
@@ -436,21 +436,21 @@ const Commodities = () => {
           </Typography>
 
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Diversification :
             </span>{" "}
             Commodities offer a valuable tool for portfolio diversification.
           </Typography>
 
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Low Margin & Hedging :
             </span>{" "}
             HC Finvest offers low margin requirements and hedging strategies for
             price exposure management.
           </Typography>
           <Typography sx={{ marginTop: "20px", textAlign: "left" }}>
-            <span style={{ color: "#ff8c00", fontWeight: "bold" }}>
+            <span style={{ color: "#172543", fontWeight: "bold" }}>
               Award-winning Broker :
             </span>{" "}
             Trade with confidence through HC Finvest, an awarded multi-asset
@@ -476,7 +476,7 @@ const Commodities = () => {
         
         {/* Text Section */}
         <div className="col-lg-6 mb-4 mb-lg-0">
-          <Typography variant="h4" className="fw-bold" style={{ fontWeight:'600', color: "#ff8c00" }}>
+          <Typography variant="h4" className="fw-bold" style={{ fontWeight:'600', color: "#172543" }}>
             Getting Started with Commodity Trading
           </Typography>
 

@@ -96,7 +96,7 @@ const styles = {
     flexDirection: "column",
   },
   header: {
-    backgroundColor: "#ff8c00", // orange color
+    backgroundColor: "#172543", // orange color
     color: "white",
     fontWeight: "600",
     textAlign: "center",

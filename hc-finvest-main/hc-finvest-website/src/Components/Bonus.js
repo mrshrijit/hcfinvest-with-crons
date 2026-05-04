@@ -110,7 +110,7 @@ const BonusPage = () => {
             sx={{
               display: "inline-flex",
               alignItems: "center",
-              bgcolor: "#ff8c00",
+              bgcolor: "#172543",
               px: 2,
               py: 1,
               borderRadius: "30px",
@@ -129,7 +129,7 @@ const BonusPage = () => {
 
           <Typography sx={{ mt: 2 }}>
             Maximize your trading power with a{" "}
-            <span style={{ color: "#ff8c00" }}>
+            <span style={{ color: "#3a5aa8" }}>
               50% deposit bonus up to $2000
             </span>
             . Boost your account instantly.
@@ -195,7 +195,7 @@ const BonusPage = () => {
             variant="h4"
             sx={{
               fontWeight: 800,
-              color: "#ff8c00",
+              color: "#172543",
               fontFamily: "Poppins, sans-serif",
             }}
           >
@@ -226,7 +226,7 @@ const BonusPage = () => {
               }}
             >
               <LaptopMacIcon
-                sx={{ fontSize: "2.7rem", color: "#ff8c00", mb: 1 }}
+                sx={{ fontSize: "2.7rem", color: "#3a5aa8", mb: 1 }}
               />
               <Typography variant="h6" fontWeight={600} mb={1}>
                 Advanced Multi-Device Platforms
@@ -258,7 +258,7 @@ const BonusPage = () => {
                 },
               }}
             >
-              <SpeedIcon sx={{ fontSize: "2.7rem", color: "#ff8c00", mb: 1 }} />
+              <SpeedIcon sx={{ fontSize: "2.7rem", color: "#3a5aa8", mb: 1 }} />
               <Typography variant="h6" fontWeight={600} mb={1}>
                 Lightning-Fast Order Execution
               </Typography>
@@ -289,7 +289,7 @@ const BonusPage = () => {
               }}
             >
               <PsychologyIcon
-                sx={{ fontSize: "2.7rem", color: "#ff8c00", mb: 1 }}
+                sx={{ fontSize: "2.7rem", color: "#3a5aa8", mb: 1 }}
               />
               <Typography variant="h6" fontWeight={600} mb={1}>
                 Smart Trading & Market Insights

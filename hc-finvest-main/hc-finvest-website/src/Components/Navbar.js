@@ -82,8 +82,8 @@ const Navbar = () => {
           {/* LOGO */}
           <Link to="/" style={{ display: "flex", alignItems: "center" }}>
             <img
-              src="/mainlogo.png"
-              height="80px"
+              src="Images\sidebarlogo.jpeg"
+              height="35px"
               alt="HCF Invest Logo"
               style={{ maxWidth: "280px", border: "0px solid red" }}
             />
@@ -127,12 +127,12 @@ const Navbar = () => {
             <Button
               variant="outlined"
               sx={{
-                color: "#ff8c00",
-                borderColor: "#ff8c00",
+                color: "#172543",
+                borderColor: "#172543",
                 "&:hover": {
-                  backgroundColor: "#ff8c00",
+                  backgroundColor: "#172543",
                   color: "white",
-                  borderColor: "#ff8c00",
+                  borderColor: "#172543",
                 },
               }}
               href="https://trade.hcfinvest.com/user/login"
@@ -144,9 +144,9 @@ const Navbar = () => {
             <Button
               variant="contained"
               sx={{
-                backgroundColor: "#ff8c00 !important",
+                backgroundColor: "#172543 !important",
                 "&:hover": {
-                  backgroundColor: "#e67300 !important",
+                  backgroundColor: "#3a5aa8 !important",
                   color: "white",
                 },
               }}

@@ -89,7 +89,7 @@ const ProTrader = () => {
               className="account-box p-3 mb-3"
               style={{
                 borderRadius: "10px",
-                backgroundColor: "#ff8c00",
+                backgroundColor: "#172543",
                 boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                 color:'white'
               }}
@@ -122,7 +122,7 @@ const ProTrader = () => {
         {/* Right Side */}
         <div className="col-12 col-lg-7">
           <Typography variant="h4" sx={{fontWeight:'600'}} className="mb-4">
-            Why choose our <span style={{ color: "#ff8c00" }}>Pro Trader Account</span>
+            Why choose our <span style={{ color: "#3a5aa8" }}>Pro Trader Account</span>
           </Typography>
 
           <Typography style={{ lineHeight: 1.6 }}>
@@ -138,14 +138,14 @@ const ProTrader = () => {
           <div className="d-flex flex-column flex-sm-row justify-content-lg-end gap-2 mt-3">
             <a
               href="https://trade.hcfinvest.com/user/signup"
-              className="btn mb-2 mb-sm-0" style={{ backgroundColor: "#ff8c00", color: "white", border: "none" }}
+              className="btn mb-2 mb-sm-0" style={{ backgroundColor: "#172543", color: "white", border: "none" }}
             >
               Create Live Account
             </a>
             <a
               href="https://trade.hcfinvest.com/user/signup"
               className="btn"
-              style={{ backgroundColor: "#ff8c00", color: "white" }}
+              style={{ backgroundColor: "#172543", color: "white" }}
             >
               Create Demo Account
             </a>
@@ -172,7 +172,7 @@ const ProTrader = () => {
           }}
         >
           Access some of the most{" "}
-          <span style={{ color: "#ff8c00" }}> POPULAR INSTRUMENTS </span> of the
+          <span style={{ color: "#3a5aa8" }}> POPULAR INSTRUMENTS </span> of the
           Market
         </Typography>
             <MainContentCard2/>

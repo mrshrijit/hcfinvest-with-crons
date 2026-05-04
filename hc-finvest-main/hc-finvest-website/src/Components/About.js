@@ -101,7 +101,7 @@ const About = () => {
               <div className="icon">{f.icon}</div>
               <div className="text">
                 <h4>{f.title}</h4>
-                <p>{f.subtitle}</p>
+                <h6>{f.subtitle}</h6>
               </div>
             </div>
           ))}
@@ -128,12 +128,12 @@ const About = () => {
               <Typography
               variant="h3"
                 className="mb-1 fw-bold"
-                style={{ fontSize: "2rem", color: "#ff8c00" }}
+                style={{ fontSize: "2rem", color: "#172543" }}
               >
                 About HC Finvest :-
               </Typography>
 
-              <Typography className="fs-4" style={{ color: "#ff8c00" }}>
+              <Typography className="fs-4" style={{ color: "#172543" }}>
                 Your Partner in Strategic Investment and Financial Growth
               </Typography>
 
@@ -172,7 +172,7 @@ const About = () => {
 
             {/* Text */}
             <div className="col-lg-8 text-muted" style={{ fontSize: "16px", lineHeight: "32px" }}>
-              <Typography variant="h3" className="fw-semibold mb-4" style={{ color: "#ff8c00" , fontSize:'2rem' }}>
+              <Typography variant="h3" className="fw-semibold mb-4" style={{ color: "#172543", fontSize: '2rem' }}>
                 Trustworthy, Transparent, and Fair Trading with{" "}
                 <span className="fw-bold">HC Finvest</span>.
               </Typography>

@@ -33,7 +33,7 @@ import { Helmet } from "react-helmet-async";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -275,7 +275,7 @@ const Forex = () => {
           variant="h2"
           align="left"
           sx={{
-            color: "#ff8c00",
+            color: "#172543",
             fontSize: "35px",
             fontWeight: "700",
             paddingTop: "50px",
@@ -310,7 +310,7 @@ const Forex = () => {
           variant="h2"
           align="left"
           sx={{
-            color: "#ff8c00",
+            color: "#172543",
             fontSize: "35px",
             fontWeight: "700",
             marginBottom: "10px",
@@ -321,17 +321,17 @@ const Forex = () => {
         </Typography>
 
         <Typography align="left">
-          <span style={{ color: "#ff8c00" }}>Accessibility :- </span>
+          <span style={{ color: "#3a5aa8" , fontWeight:'600' }}>Accessibility :- </span>
           The forex market is accessible to retail traders, with many online
           platforms available.
         </Typography>
         <Typography align="left">
-          <span style={{ color: "#ff8c00" }}>Flexibility :- </span>
+          <span style={{ color: "#3a5aa8" , fontWeight:'600' }}>Flexibility :- </span>
           The 24-hour nature of the market allows for trading at convenient
           times.
         </Typography>
         <Typography align="left">
-          <span style={{ color: "#ff8c00" }}>Diverse Opportunities :- </span>
+          <span style={{ color: "#3a5aa8" , fontWeight:'600'  }}>Diverse Opportunities :- </span>
           With many currency pairs available, there are numerous opportunities
           to trade based on global economic events.
         </Typography>
@@ -393,14 +393,14 @@ const Forex = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "white",
         },
       }}
     >
@@ -629,7 +629,7 @@ const Forex = () => {
           <Typography
           variant="h4"
             className="benefits-title"
-            style={{ color: "#ff8c00", textAlign: "center" , fontWeight:'600' }}
+            style={{ color: "#172543", textAlign: "center" , fontWeight:'600' }}
           >
             Benefits of Forex Trading
           </Typography>

@@ -52,7 +52,7 @@ const RegulationAndLicence = () => {
       <div className="container">
         
         {/* Heading */}
-        <div className="text-center mb-5 py-4" style={{ backgroundColor: "#ff8c00" }}>
+        <div className="text-center mb-5 py-4" style={{ backgroundColor: "#172543" }}>
           <Typography variant="h3" className="text-white fw-bold mb-0">Group Licenses</Typography>
         </div>
 

@@ -9,7 +9,7 @@ const TradingDetailsBox = () => {
           {/* --- Heading Section --- */}
           <h2 className="mb-3 text-white" style={{ fontSize: "2rem" }}>
             Begin Your Trading Experience with{" "}
-            <span style={{ color: "#ff8c00", fontWeight: 700 }}>
+            <span style={{ color: "#3a5aa8", fontWeight: 700 }}>
               HC Finvest
             </span>
           </h2>
@@ -208,7 +208,7 @@ const TradingDetailsBox = () => {
 
           {/* --- Footer Buttons --- */}
           <div className="big-buttons mt-5 d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
-            <button className="btn" style={{ backgroundColor: "#ff8c00", color: "white", border: "none" }}>
+            <button className="btn" style={{ backgroundColor: "#3a5aa8", color: "white", border: "none" }}>
               <a
                 href="https://trade.hcfinvest.com/user/signup"
                 style={{

@@ -110,7 +110,7 @@ const handleWheel = (e) => {
               variant="h2"
               sx={{ fontSize: "39px", fontWeight: "bold" }}
             >
-              <span style={{ color: "#ff8c00" }}>Customer</span> Reviews
+              <span style={{ color: "#3a5aa8" }}>Customer</span> Reviews
             </Typography>
 
         {/* ADD BUTTON */}
@@ -118,7 +118,7 @@ const handleWheel = (e) => {
           <Button
             variant="contained"
             size="large"
-            sx={{backgroundColor:'#ff8c00 !important'}}
+            sx={{backgroundColor:'#172543 !important'}}
             onClick={() => setOpen(true)}
           >
             + Add Review

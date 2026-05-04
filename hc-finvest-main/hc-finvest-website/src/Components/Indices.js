@@ -55,7 +55,7 @@ const comparisonData = [
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#ff8c00",
+    backgroundColor: "#172543",
     color: theme.palette.common.white,
   },
   [`&.${tableCellClasses.body}`]: {
@@ -193,7 +193,7 @@ const Indices = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           Trade Indices With Precision
@@ -209,7 +209,7 @@ const Indices = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           And Confidence
@@ -225,7 +225,7 @@ const Indices = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            color: "#ff8c00",
+            color: "#172543",
           }}
         >
           Diversify Your Portfolio With Expertly Managed Indices
@@ -238,7 +238,7 @@ const Indices = () => {
             variant="h2"
             align="left"
             sx={{
-              color: "#ff8c00",
+              color: "#172543",
               fontSize: "35px",
               fontWeight: "700",
               paddingTop: "50px",
@@ -295,7 +295,7 @@ const Indices = () => {
               align="left"
               sx={{
                 fontSize: "2rem",
-                color: "#ff8c00",
+                color: "#172543",
                 lineHeight: "1",
                 fontWeight: "600",
               }}
@@ -328,14 +328,14 @@ const Indices = () => {
       variant="contained"
       onClick={() => setActive(btn.id)}
       sx={{
-        backgroundColor: active === btn.id ? "#ff8c00" : "white",
-        color: active === btn.id ? "white" : "#ff8c00",
-        border: "1px solid #ff8c00",
+        backgroundColor: active === btn.id ? "#172543" : "white",
+        color: active === btn.id ? "white" : "#172543",
+        border: "1px solid #172543",
         textTransform: "none",
         fontWeight: "bold",
         minWidth: { xs: "100%", sm: "auto" }, // full width on xs screens, auto on sm+
         "&:hover": {
-          backgroundColor: active === btn.id ? "#ff8c00" : "#fff5e6",
+          backgroundColor: active === btn.id ? "#172543" : "#fff",
         },
       }}
     >
@@ -405,7 +405,7 @@ const Indices = () => {
 
       <Grid>
         <div className="container" style={{ padding: "50px" , textAlign:'center' }}>
-          <Typography  variant="h4" className="benefits-title" style={{ color: "#ff8c00" , fontWeight:'600' }}>
+          <Typography  variant="h4" className="benefits-title" style={{ color: "#172543" , fontWeight:'600' }}>
             Benefits of Forex Trading
           </Typography>
           <div
@@ -445,24 +445,24 @@ const Indices = () => {
           variant="h2"
           sx={{ fontSize: "40px", padding: "30px", fontWeight: "700" }}
         >
-          <span style={{ color: "#ff8c00" }}>Global Indices</span> – Trading
+          <span style={{ color: "#172543" }}>Global Indices</span> – Trading
           Hours Overview
         </Typography>
         <Table sx={{ width: "80%", margin: "0 auto" }}>
           <TableHead>
             <TableRow>
               <StyledTableCell
-                sx={{ color: "white", backgroundColor: "#ff8c00" }}
+                sx={{ color: "white", backgroundColor: "#172543" }}
               >
                 Index
               </StyledTableCell>
               <StyledTableCell
-                sx={{ color: "white", backgroundColor: "#ff8c00" }}
+                sx={{ color: "white", backgroundColor: "#172543" }}
               >
                 GMT+1 Trading Hours
               </StyledTableCell>
               {/* <StyledTableCell
-                sx={{ color: "white", backgroundColor: "#ff8c00" }}
+                sx={{ color: "white", backgroundColor: "#172543" }}
               >
                 Other Platforms
               </StyledTableCell> */}
