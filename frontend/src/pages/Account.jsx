@@ -11,6 +11,10 @@ import NavbarClient from "../components/NavbarClient";
 import { useSidebar } from "../context/SidebarContext";
 import Footer from "../components/Footer";
 import { toast } from "react-toastify";
+import marketDataApiService from "../services/marketDataApi";
+import { getContractSizeBySymbol } from "../utils/symbolUtils";
+import { getAdminMarkupValue } from "../utils/priceUtils";
+import { authHeaders } from "../utils/auth";
 
 export default function Account() {
   const navigate = useNavigate();
@@ -24,6 +28,9 @@ export default function Account() {
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
 
   const [wallet, setWallet] = useState(null);
+  const [livePrices, setLivePrices] = useState({});
+  const [adminSpreads, setAdminSpreads] = useState({});
+  const pollingInterval = useRef(null);
 
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
 
@@ -107,9 +114,65 @@ export default function Account() {
   useEffect(() => {
     if (user._id) {
       fetchAccounts();
-      fetchWallet(); // ✅ ADDED
+      fetchWallet();
     }
   }, [user._id]);
+
+  const fetchAdminSpreads = async (accountTypeId = null, tradingAccountId = null) => {
+    try {
+      const query = new URLSearchParams();
+      if (user._id) query.append('userId', user._id);
+      if (accountTypeId) query.append('accountTypeId', accountTypeId);
+      if (tradingAccountId) query.append('tradingAccountId', tradingAccountId);
+
+      const res = await fetch(`${API_URL}/charges/spreads?${query.toString()}`, {
+        headers: authHeaders()
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAdminSpreads(data.spreads || {});
+      }
+    } catch (err) {
+      console.error("Error fetching spreads", err);
+    }
+  };
+
+  const fetchLivePrices = async () => {
+    if (openTrades.length === 0) return;
+    const symbols = [...new Set(openTrades.map(t => t.symbol))];
+    if (symbols.length === 0) return;
+
+    try {
+      const prices = await marketDataApiService.getAllPrices(symbols);
+      if (prices && Object.keys(prices).length > 0) {
+        setLivePrices(prev => ({ ...prev, ...prices }));
+      }
+    } catch (err) {
+      console.error("Error fetching live prices", err);
+    }
+  };
+
+  useEffect(() => {
+    if (openTrades.length > 0) {
+      fetchLivePrices();
+      if (pollingInterval.current) clearInterval(pollingInterval.current);
+      pollingInterval.current = setInterval(fetchLivePrices, 3000);
+    } else {
+      if (pollingInterval.current) clearInterval(pollingInterval.current);
+    }
+    return () => {
+      if (pollingInterval.current) clearInterval(pollingInterval.current);
+    };
+  }, [openTrades.length]);
+
+  useEffect(() => {
+    if (selectedAccount) {
+      fetchAdminSpreads(
+        selectedAccount.accountTypeId?._id || selectedAccount.accountTypeId,
+        selectedAccount._id
+      );
+    }
+  }, [selectedAccount]);
 
   useEffect(() => {
     if (selectedAccount) {
@@ -120,9 +183,29 @@ export default function Account() {
   const balance = selectedAccount?.balance || 0;
   const credit = selectedAccount?.credit || 0;
   const leverage = selectedAccount?.leverage || "-";
-  const walletBalance = wallet?.balance || 0; // ✅ ADDED
-  const equity = balance + credit;
-  const freeMargin = equity;
+  const walletBalance = wallet?.balance || 0;
+
+  // Calculate total floating PnL
+  const totalFloatingPnl = openTrades.reduce((total, trade) => {
+    const priceData = livePrices[trade.symbol] || livePrices[trade.symbol.toUpperCase()];
+    if (!priceData || !priceData.bid) return total;
+
+    const side = trade.side.toUpperCase();
+    const contractSize = getContractSizeBySymbol(trade.symbol);
+    
+    // Apply markup for accurate PnL
+    const markup = getAdminMarkupValue(trade.symbol, adminSpreads, (priceData.ask || priceData.bid) - priceData.bid);
+    const currentPrice = side === 'BUY' ? (priceData.bid - markup) : ((priceData.ask || priceData.bid) + markup);
+
+    const pnl = side === 'BUY'
+      ? (currentPrice - trade.openPrice) * trade.quantity * contractSize
+      : (trade.openPrice - currentPrice) * trade.quantity * contractSize;
+
+    return total + (pnl - (trade.commission || 0) - (trade.swap || 0));
+  }, 0);
+
+  const equity = balance + credit + totalFloatingPnl;
+  const freeMargin = equity - openTrades.reduce((acc, t) => acc + (t.marginUsed || 0), 0);
 
   // ✅ ADD THIS ABOVE return()
 
@@ -458,10 +541,36 @@ export default function Account() {
                           TP: {trade.takeProfit || "-"}
                         </td>
 
-                        <td className="text-blue-500">
-                          {trade.realizedPnl
-                            ? `$${trade.realizedPnl.toFixed(2)}`
-                            : "Live"}
+                        <td className={`font-semibold ${(() => {
+                          const priceData = livePrices[trade.symbol] || livePrices[trade.symbol.toUpperCase()];
+                          if (!priceData || !priceData.bid) return "text-gray-400";
+                          
+                          const side = trade.side.toUpperCase();
+                          const contractSize = getContractSizeBySymbol(trade.symbol);
+                          const markup = getAdminMarkupValue(trade.symbol, adminSpreads, (priceData.ask || priceData.bid) - priceData.bid);
+                          const currentPrice = side === 'BUY' ? (priceData.bid - markup) : ((priceData.ask || priceData.bid) + markup);
+                          
+                          const pnl = (side === 'BUY'
+                            ? (currentPrice - trade.openPrice) * trade.quantity * contractSize
+                            : (trade.openPrice - currentPrice) * trade.quantity * contractSize) - (trade.commission || 0) - (trade.swap || 0);
+                          
+                          return pnl >= 0 ? "text-green-500" : "text-red-500";
+                        })()}`}>
+                          {(() => {
+                            const priceData = livePrices[trade.symbol] || livePrices[trade.symbol.toUpperCase()];
+                            if (!priceData || !priceData.bid) return "Loading...";
+                            
+                            const side = trade.side.toUpperCase();
+                            const contractSize = getContractSizeBySymbol(trade.symbol);
+                            const markup = getAdminMarkupValue(trade.symbol, adminSpreads, (priceData.ask || priceData.bid) - priceData.bid);
+                            const currentPrice = side === 'BUY' ? (priceData.bid - markup) : ((priceData.ask || priceData.bid) + markup);
+                            
+                            const pnl = (side === 'BUY'
+                              ? (currentPrice - trade.openPrice) * trade.quantity * contractSize
+                              : (trade.openPrice - currentPrice) * trade.quantity * contractSize) - (trade.commission || 0) - (trade.swap || 0);
+                            
+                            return `$${pnl.toFixed(2)}`;
+                          })()}
                         </td>
                       </tr>
                     ))
