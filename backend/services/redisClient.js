@@ -50,3 +50,43 @@ redisClient.on('close', () => {
 });
 
 export default redisClient;
+
+/* 
+// MOCK REDIS CLIENT TO DISABLE REDIS (Commented out instead of deleted per request)
+const mockRedisOptions = {
+    host: process.env.REDIS_HOST || '127.0.0.1',
+    port: process.env.REDIS_PORT || 6379,
+    password: process.env.REDIS_PASSWORD || undefined,
+};
+
+const mockRedisClient = {
+    options: mockRedisOptions,
+    on: () => {},
+    get: async () => null,
+    set: async () => {},
+    setex: async () => {},
+    del: async () => {},
+    hgetall: async () => ({}),
+    hset: async () => {},
+    hget: async () => null,
+    publish: async () => {},
+    zadd: async () => {},
+    zrangebyscore: async () => [],
+    zremrangebyscore: async () => {},
+    zrevrange: async () => [],
+    subscribe: async () => {},
+    unsubscribe: async () => {},
+    quit: async () => {},
+    duplicate: function() { return this; },
+    multi: () => new Proxy({
+        exec: async () => []
+    }, {
+        get(target, prop) {
+            if (prop === 'exec') return target.exec;
+            return function() { return this; };
+        }
+    })
+};
+
+// export default mockRedisClient;
+*/

@@ -568,6 +568,7 @@ import paymentMethodsRoutes from "./routes/paymentMethods.js";
 import tradeRoutes from "./routes/trade.js";
 import walletTransferRoutes from "./routes/walletTransfer.js";
 import adminTradeRoutes from "./routes/adminTrade.js";
+import dividendScheduleRoutes from "./routes/dividendScheduleRoutes.js";
 import copyTradingRoutes from "./routes/copyTrading.js";
 import ibRoutes from "./routes/ibNew.js";
 import propTradingRoutes from "./routes/propTrading.js";
@@ -618,6 +619,17 @@ import tvDatafeedRoutes from "./routes/tvDatafeed.js";
 import mobileTvDatafeedRoutes from "./routes/mobileTvDatafeed.js";
 import candleEngine from "./charting/CandleEngine.js";
 import syncWorker from "./charting/SyncWorker.js";
+
+// ─── Module 3: MarketSessionControlCron ──────────────────────────────────────
+import {
+  initWeekendFreezeCron,
+  runBootstrapMarketSessionCheck
+} from './crons/weekendFreezeCron.js'
+
+// ─── Module 6: DividendAdjustmentCron ────────────────────────────────────────
+import {
+  initDividendAdjustmentCron
+} from './crons/dividendAdjustmentCron.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1223,6 +1235,7 @@ app.use("/api/payment-methods", paymentMethodsRoutes);
 app.use("/api/trade", tradeRoutes);
 app.use("/api/wallet-transfer", walletTransferRoutes);
 app.use("/api/admin/trade", adminTradeRoutes);
+app.use("/api/admin/dividend-schedule", dividendScheduleRoutes);
 app.use("/api/copy", copyTradingRoutes);
 app.use("/api/ib", ibRoutes);
 app.use("/api/modular-ib", modularIbRoutes);
@@ -1350,6 +1363,23 @@ httpServer.listen(PORT, "0.0.0.0", () => {
       // 5. Initialize Maintenance Jobs (Swaps, Daily Resets)
       const { initMaintenanceJobs } = await import("./utils/maintenanceJobs.js");
       initMaintenanceJobs();
+
+      // ─── Module 3: MarketSessionControlCron ─────────────────────────────────
+
+      // 6. Bootstrap Market Session Check
+      //    Runs once on start-up: if the server (re)starts inside the weekend
+      //    freeze window, this corrects the DB state immediately so no trades
+      //    can slip through during a cold restart.
+      await runBootstrapMarketSessionCheck()
+
+      // 7. Register Weekend Freeze Cron Jobs
+      //    Friday  22:00 UTC → isTradingEnabled = false (WEEKEND_FREEZE)
+      //    Sunday  22:00 UTC → isTradingEnabled = true  (WEEKEND_RESUME)
+      initWeekendFreezeCron()
+      
+      // 8. Register Dividend Adjustment Cron
+      initDividendAdjustmentCron()
+      // ───────────────────────────────────────────────────────────────────────
 
       console.log("[System] Background services initialized.");
     } catch (err) {

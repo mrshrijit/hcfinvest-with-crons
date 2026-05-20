@@ -1,4 +1,4 @@
-import { Queue } from 'bullmq';
+// import { Queue } from 'bullmq';
 import redisClient from '../../../services/redisClient.js';
 
 /**
@@ -13,18 +13,13 @@ const REDIS_CONNECTION = {
     maxRetriesPerRequest: null // Required by BullMQ
 };
 
-const commissionQueue = new Queue('tradeCommissionQueue', {
-    connection: REDIS_CONNECTION,
-    defaultJobOptions: {
-        attempts: 3,
-        backoff: {
-            type: 'exponential',
-            delay: 1000,
-        },
-        removeOnComplete: true,
-        removeOnFail: false
+// MOCK QUEUE TO DISABLE REDIS/BULLMQ
+const commissionQueue = {
+    add: async (name, data, opts) => {
+        console.log(`[IB Queue Mock] Enqueued commission job for trade: ${data.tradeId}`);
+        return true;
     }
-});
+};
 
 /**
  * Adds a trade to the commission processing queue.

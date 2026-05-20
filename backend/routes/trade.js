@@ -12,13 +12,15 @@ import MasterTrader from '../models/MasterTrader.js'
 import redisClient from '../services/redisClient.js'
 import alltickApiService from '../services/alltickApiService.js'
 import { isMarketOpen, isPriceFresh } from '../utils/marketHours.js'
+import MarketSession from '../models/MarketSession.js' // Module 3: MarketSessionControlCron
 
 import { authMiddleware } from '../middleware/auth.js'
+import tradeFreeze from '../middleware/tradeFreeze.js'
 
 const router = express.Router()
 
 // POST /api/trade/open - Open a new trade
-router.post('/open', async (req, res) => {
+router.post('/open', tradeFreeze, async (req, res) => {
   try {
     const { 
       userId, 
@@ -265,8 +267,8 @@ router.post('/open', async (req, res) => {
   }
 })
 
-// POST /api/trade/close - Close a trade
-router.post('/close', async (req, res) => {
+// POST /api/trade/close - Close a trade (tradeFreeze: blocked during weekend freeze)
+router.post('/close', tradeFreeze, async (req, res) => {
   try {
     const { tradeId, bid, ask, quantity } = req.body
 
@@ -386,8 +388,8 @@ router.post('/close', async (req, res) => {
   }
 })
 
-// PUT /api/trade/modify - Modify trade SL/TP
-router.put('/modify', async (req, res) => {
+// PUT /api/trade/modify - Modify trade SL/TP (tradeFreeze: blocked during weekend freeze)
+router.put('/modify', tradeFreeze, async (req, res) => {
   try {
     const { tradeId, sl, tp } = req.body
     console.log('Modify trade request:', { tradeId, sl, tp })
@@ -1029,6 +1031,56 @@ router.post('/check-pending', async (req, res) => {
     res.status(500).json({ 
       success: false, 
       message: error.message 
+    })
+  }
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/trade/market-status — Module 3: MarketSessionControlCron
+// ─────────────────────────────────────────────────────────────────────────────
+// Returns the current trading-enabled state from the MarketSession singleton.
+// This endpoint is intentionally public (no auth) so the frontend can poll it
+// without requiring a user token — used for banners and pre-login guards.
+//
+// Response shape:
+//   {
+//     success: true,
+//     isTradingEnabled: boolean,
+//     adminOverride: boolean,
+//     message: string
+//   }
+// ─────────────────────────────────────────────────────────────────────────────
+// (MarketSession already imported at top of file — Module 3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+router.get('/market-status', async (req, res) => {
+  try {
+    const session = await MarketSession.findOne({})
+
+    // Defaults when no document has been created yet (first boot)
+    const isTradingEnabled = session ? session.isTradingEnabled : true
+    const adminOverride    = session ? session.adminOverride    : false
+
+    let message
+    if (adminOverride) {
+      message = 'Trading is currently active (admin override in effect — weekend freeze bypassed).'
+    } else if (!isTradingEnabled) {
+      message = 'Market is closed for the weekend. Trading will resume Sunday 22:00 GMT.'
+    } else {
+      message = 'Market is open. Trading is currently active.'
+    }
+
+    return res.status(200).json({
+      success: true,
+      isTradingEnabled,
+      adminOverride,
+      message
+    })
+  } catch (err) {
+    console.error('[market-status] Error fetching MarketSession:', err.message)
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to determine market status. Please try again.'
     })
   }
 })
